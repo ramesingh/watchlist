@@ -705,22 +705,6 @@ function fmtCur(val, m) {
   return (m === "US" ? "$" : "₹") + Number(val).toLocaleString(m === "US" ? "en-US" : "en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-/*function getStockUrl(s, market) {
-  const rawTicker = s.ticker.trim();
-  const ex = (s.ex || "").toUpperCase();
-
-  // Indian stocks (NSE / BSE) -> Screener.in consolidated page
-  if (market === "INDIA") {
-    const bseMatch = ex.match(/BSE:\s*(\d+)/);
-    const slug = bseMatch ? bseMatch.at(1) : encodeURIComponent(rawTicker.toUpperCase());
-    return [window.location.protocol + "/", "www.screener" + ".in", "company", slug, "consolidated", ""].join("/");
-  }
-
-  // US stocks (NASDAQ / NYSE) -> Morningstar quote page
-  const ticker = encodeURIComponent(rawTicker.toLowerCase());
-  const mic = ex.includes("NYSE") ? "xnys" : "xnas";
-  return [window.location.protocol + "/", "www.morningstar" + ".com", "stocks", mic, ticker, "quote"].join("/");
-}*/
 function getStockUrl(s, market) {
   const rawTicker = s.ticker.trim().toUpperCase();
   const ex = (s.ex || "").toUpperCase();
@@ -1238,20 +1222,25 @@ function saveGoldRow() {
 
 let sortAsc = true;
 function sortBy(k) {
+  sortAsc = !sortAsc;
+
   if (k === "magic") {
     const magicMap = computeMagicFormulaMap(state[activeTab]);
     state[activeTab].sort((a, b) => {
       const ma = magicMap[a.ticker];
       const mb = magicMap[b.ticker];
-      const ra = ma && ma.valid ? ma.rank : 9999;
-      const rb = mb && mb.valid ? mb.rank : 9999;
-      return ra - rb;
+      const va = ma && ma.valid;
+      const vb = mb && mb.valid;
+      if (!va && !vb) return 0;
+      if (!va) return 1;
+      if (!vb) return -1;
+      return (ma.rank - mb.rank) * (sortAsc ? 1 : -1);
     });
     saveState();
     renderTable();
     return;
   }
-  sortAsc = !sortAsc;
+
   state[activeTab].sort((a, b) => {
     const va = k === "mos" ? calcMetrics(a).mos : a[k];
     const vb = k === "mos" ? calcMetrics(b).mos : b[k];
