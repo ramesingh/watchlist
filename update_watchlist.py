@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 import yfinance as yf
 
 DEFAULT_US_TICKERS = [
-    "AAPL", "MSFT", "NVDA", "GOOGL", "ANT", "COST",
+    "AAPL", "MSFT", "NVDA", "GOOGL", "ANT", "COST", "ADBE",
     "SNPS", "CDNS", "AMZN", "META", "TSLA", "AVGO", "BRK-B", "V"
 ]
 
