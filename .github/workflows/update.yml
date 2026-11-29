@@ -28,7 +28,11 @@ jobs:
         run: pip install yfinance requests beautifulsoup4
 
       - name: Fetch latest stock & gold prices
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
         run: python update_watchlist.py
+
 
       - name: Commit updated live_data.js
         run: |
