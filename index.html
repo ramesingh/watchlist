@@ -472,6 +472,7 @@ function backfillCatalogFields() {
 
 const GIST_API = ["https:/", "api.github.com", "gists"].join("/");
 let gistTimer = null;
+let lastSyncedHash = "";
 
 function saveState(skipCloud = false) {
   const s = JSON.stringify(state);
@@ -550,6 +551,7 @@ async function pushToGist(notify = false) {
       body: JSON.stringify(body)
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
+    lastSyncedHash = JSON.stringify(state, null, 2);
     const data = await res.json();
     if (!c.gistId && data.id) {
       localStorage.setItem("wl_gist_cfg", JSON.stringify({ token: c.token, gistId: data.id }));
@@ -562,7 +564,7 @@ async function pushToGist(notify = false) {
   }
 }
 
-async function pullFromGist(notify = false) {
+/*async function pullFromGist(notify = false) {
   const c = getGistCfg();
   if (!c.token || !c.gistId) return;
   try {
@@ -586,6 +588,51 @@ async function pullFromGist(notify = false) {
       renderTable();
       if (notify) showToast("Pulled latest watchlist from Secret Gist!");
     }
+  } catch (e) {
+    if (notify) showToast("Gist pull error: " + e.message);
+  }
+}*/
+async function pullFromGist(notify = false) {
+  const c = getGistCfg();
+  if (!c.token || !c.gistId) return;
+
+  // Pause background auto-pull while typing in search or editing inside a modal
+  const activeTag = document.activeElement && document.activeElement.tagName;
+  const modalOpen = [...document.querySelectorAll(".modal-bg")].some(m => m.style.display === "flex");
+  if (!notify && (activeTag === "INPUT" || modalOpen)) return;
+
+  try {
+    const res = await fetch(`${GIST_API}/${c.gistId}?t=${Date.now()}`, {
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": "token " + c.token
+      }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    const raw = data.files && data.files["watchlist_state.json"] && data.files["watchlist_state.json"].content;
+    if (!raw) return;
+
+    // Skip re-render if cloud Gist matches local state
+    if (raw === lastSyncedHash || raw === JSON.stringify(state, null, 2)) {
+      lastSyncedHash = raw;
+      if (notify) showToast("Already up to date!");
+      return;
+    }
+
+    const parsed = JSON.parse(raw);
+    if ((!parsed.US || parsed.US.length === 0) && (!parsed.INDIA || parsed.INDIA.length === 0)) {
+      await pushToGist(notify);
+      return;
+    }
+
+    state = parsed;
+    lastSyncedHash = raw;
+    if (typeof backfillCatalogFields === "function") backfillCatalogFields();
+    saveState(true);
+    applyLiveData();
+    renderTable();
+    showToast(notify ? "Pulled latest watchlist from Secret Gist!" : "Synced latest changes from other device!");
   } catch (e) {
     if (notify) showToast("Gist pull error: " + e.message);
   }
@@ -1280,6 +1327,17 @@ checkOwnerMode();
 applyLiveData();
 renderTable();
 pullFromGist(false);
+// Auto-sync immediately when switching back to this tab or unlocking phone
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") pullFromGist(false);
+});
+window.addEventListener("focus", () => pullFromGist(false));
+
+// Poll Secret Gist every 15 seconds while the page is visible
+setInterval(() => {
+  if (document.visibilityState === "visible") pullFromGist(false);
+}, 15000);
+
 </script>
 </body>
 </html>
