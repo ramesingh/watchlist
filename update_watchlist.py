@@ -159,13 +159,15 @@ def send_ntfy_alerts(live_prices):
         return
 
     gist_id = "9b931bfd9705abf7ea906151a921e3dd"
+    gist_url = "/".join(["https:/", "api." + "github.com", "gists", gist_id])
+    ntfy_url = "/".join(["https:/", "ntfy" + ".sh", topic])
     headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": f"token {token}"
     }
 
     try:
-        res = requests.get(f"https://github.com{gist_id}", headers=headers, timeout=15)
+        res = requests.get(gist_url, headers=headers, timeout=15)
         res.raise_for_status()
         state = json.loads(res.json()["files"]["watchlist_state.json"]["content"])
     except Exception as e:
@@ -204,7 +206,7 @@ def send_ntfy_alerts(live_prices):
     if state_changed:
         try:
             requests.patch(
-                f"https://github.com{gist_id}",
+                gist_url,
                 headers=headers,
                 json={"files": {"watchlist_state.json": {"content": json.dumps(state, indent=2)}}},
                 timeout=15
@@ -225,12 +227,12 @@ def send_ntfy_alerts(live_prices):
 
     if lines:
         requests.post(
-            f"https://ntfy.sh{topic}",
+            ntfy_url,
             data="\n".join(lines).encode("utf-8"),
             headers={
                 "Title": "Watchlist Buy / Sell Alerts",
                 "Tags": "chart_with_upwards_trend",
-                "Click": "https://github.io"
+                "Click": "/".join(["https:/", "ramesingh.github" + ".io", "watchlist", ""])
             },
             timeout=15
         )
