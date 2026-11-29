@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Interactive Watchlist • Value Investing Matrix & DCF Calculator</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
 <script id="liveDataScript" src="live_data.js" onerror="window.LIVE_LOAD_FAILED=true"></script>
 <style>
   :root {
@@ -352,6 +353,7 @@ const CATALOG={
     {ticker:"TSLA",name:"Tesla Inc.",aliases:["tesla"],ex:"NASDAQ",price:258.40,revGrowth:14.20,profGrowth:18.60,roic:12.4,tangible:"$96.40B",ncav:"$24.10B",fcf:"$6.85B",dcf:195.00,dcfParams:{baseFcf:12.5,growth:20,wacc:10.5,terminal:3.5,netCash:26,shares:3.21},def:false},
     {ticker:"AVGO",name:"Broadcom Inc.",aliases:["broadcom"],ex:"NASDAQ",price:184.20,revGrowth:38.50,profGrowth:44.20,roic:18.6,tangible:"$52.30B",ncav:"-$48.90B",fcf:"$24.80B",dcf:218.00,dcfParams:{baseFcf:28.5,growth:16,wacc:9.2,terminal:3,netCash:-54,shares:4.68},def:false},
     {ticker:"BRK.B",name:"Berkshire Hathaway",aliases:["berkshire"],ex:"NYSE",price:468.90,revGrowth:9.40,profGrowth:12.10,roic:11.5,tangible:"$985.00B",ncav:"$215.00B",fcf:"$34.20B",dcf:540.00,dcfParams:{baseFcf:34.2,growth:8.5,wacc:8.2,terminal:2.8,netCash:280,shares:2.15},def:false},
+    {ticker:"ADBE",name:"Adobe Inc.",aliases:["adobe","photoshop","acrobat"],ex:"NASDAQ",price:234.79,revGrowth:12.90,profGrowth:3.10,roic:34.2,tangible:"-$1.45B",ncav:"-$12.58B",fcf:"$9.35B",dcf:454.29,dcfParams:{baseFcf:9.35,growth:9.5,years:5,wacc:10.0,terminal:3.0,netCash:-1.15,shares:0.395},magicParams:{ebit:9.27,nwc:0.4,nfa:2.1},def:false},
     {ticker:"V",name:"Visa Inc.",aliases:["visa"],ex:"NYSE",price:312.60,revGrowth:10.20,profGrowth:13.40,roic:36.8,tangible:"$38.90B",ncav:"$8.40B",fcf:"$20.40B",dcf:365.00,dcfParams:{baseFcf:20.4,growth:11.5,wacc:8.5,terminal:3,netCash:-4.5,shares:1.98},def:false}
   ],
   INDIA:[
@@ -392,6 +394,7 @@ const MAGIC_DEFAULTS = {
   "TSM": { ebit: 54.2, nwc: 22.0, nfa: 108.0 },
   "KO": { ebit: 14.8, nwc: 3.4, nfa: 10.2 },
   "AXP": { isBank: true },
+  "ADBE": { ebit: 9.27, nwc: 0.4, nfa: 2.1 },
 
   // INDIA (₹ Crores): { ebit, nwc, nfa, isBank }
   "RELIANCE": { ebit: 145000, nwc: 48000, nfa: 685000 },
@@ -564,34 +567,6 @@ async function pushToGist(notify = false) {
   }
 }
 
-/*async function pullFromGist(notify = false) {
-  const c = getGistCfg();
-  if (!c.token || !c.gistId) return;
-  try {
-    const res = await fetch(`${GIST_API}/${c.gistId}?t=${Date.now()}`, {
-      headers: { "Accept": "application/vnd.github+json", "Authorization": `token ${c.token}` }
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    const raw = data.files && data.files["watchlist_state.json"] && data.files["watchlist_state.json"].content;
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      // Guard: never overwrite local stocks with an empty cloud Gist
-      if ((!parsed.US || parsed.US.length === 0) && (!parsed.INDIA || parsed.INDIA.length === 0)) {
-        await pushToGist(notify);
-        return;
-      }
-      state = parsed;
-      const updated = backfillCatalogFields();
-      saveState(!updated);
-      applyLiveData();
-      renderTable();
-      if (notify) showToast("Pulled latest watchlist from Secret Gist!");
-    }
-  } catch (e) {
-    if (notify) showToast("Gist pull error: " + e.message);
-  }
-}*/
 async function pullFromGist(notify = false) {
   const c = getGistCfg();
   if (!c.token || !c.gistId) return;
