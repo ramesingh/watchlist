@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "29 Nov 2026, 04:14 PM IST",
+  "updated_at": "29 Nov 2026, 04:34 PM IST",
   "us_prices": {
     "AAPL": 358.54,
     "AMZN": 254.12,
