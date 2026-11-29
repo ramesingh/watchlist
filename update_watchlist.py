@@ -149,7 +149,92 @@ def main():
     with open("live_data.js", "w", encoding="utf-8") as f:
         f.write("window.LIVE_WATCHLIST_DATA = " + json.dumps(payload, indent=2) + ";\n")
 
+    send_ntfy_alerts({"US": us_prices, "INDIA": india_prices})
     print(f"Done! Updated {len(us_prices)} US stocks, {len(india_prices)} India stocks, and {len(gold_sessions)} gold sessions.")
+
+def send_ntfy_alerts(live_prices):
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    token = os.environ.get("GIST_TOKEN", "").strip()
+    if not topic or not token:
+        return
+
+    gist_id = "9b931bfd9705abf7ea906151a921e3dd"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"token {token}"
+    }
+
+    try:
+        res = requests.get(f"https://github.com{gist_id}", headers=headers, timeout=15)
+        res.raise_for_status()
+        state = json.loads(res.json()["files"]["watchlist_state.json"]["content"])
+    except Exception as e:
+        print(f"Skipping ntfy alert check (Gist read failed): {e}")
+        return
+
+    new_triggers, active_buys, active_sells = [], [], []
+    state_changed = False
+
+    for market, cur_sym in [("US", "$"), ("INDIA", "₹")]:
+        for stock in state.get(market, []):
+            ticker = stock.get("ticker", "")
+            dcf = float(stock.get("dcf") or 0)
+            old_price = float(stock.get("price") or 0)
+            new_price = float(live_prices.get(market, {}).get(ticker) or old_price)
+            if new_price <= 0 or dcf <= 0:
+                continue
+
+            old_mos = ((dcf - old_price) / dcf) * 100
+            new_mos = ((dcf - new_price) / dcf) * 100
+            old_sig = "BUY" if old_mos >= 20 else ("HOLD" if old_mos >= 0 else "SELL")
+            new_sig = "BUY" if new_mos >= 20 else ("HOLD" if new_mos >= 0 else "SELL")
+
+            if new_sig == "BUY":
+                active_buys.append(f"{ticker} ({cur_sym}{new_price:,.2f} vs DCF {cur_sym}{dcf:,.2f}, +{new_mos:.1f}%)")
+            elif new_sig == "SELL":
+                active_sells.append(f"{ticker} ({cur_sym}{new_price:,.2f} > DCF {cur_sym}{dcf:,.2f}, {new_mos:.1f}%)")
+
+            if new_sig != old_sig and new_sig in ("BUY", "SELL"):
+                new_triggers.append(f"• {ticker}: {old_sig} → {new_sig} at {cur_sym}{new_price:,.2f}")
+
+            if new_price != old_price:
+                stock["price"] = new_price
+                state_changed = True
+
+    if state_changed:
+        try:
+            requests.patch(
+                f"https://github.com{gist_id}",
+                headers=headers,
+                json={"files": {"watchlist_state.json": {"content": json.dumps(state, indent=2)}}},
+                timeout=15
+            )
+        except Exception as e:
+            print(f"Gist price patch warning: {e}")
+
+    lines = []
+    if new_triggers:
+        lines.append("🔔 NEW SIGNAL SHIFTS:")
+        lines.extend(new_triggers)
+    if active_buys:
+        lines.append("\n✅ BUY ZONE (MOS ≥ 20%):")
+        lines.extend([f"• {b}" for b in active_buys])
+    if active_sells:
+        lines.append("\n🚨 OVERVALUED / SELL ZONE:")
+        lines.extend([f"• {s}" for s in active_sells])
+
+    if lines:
+        requests.post(
+            f"https://ntfy.sh{topic}",
+            data="\n".join(lines).encode("utf-8"),
+            headers={
+                "Title": "Watchlist Buy / Sell Alerts",
+                "Tags": "chart_with_upwards_trend",
+                "Click": "https://github.io"
+            },
+            timeout=15
+        )
+        print("Sent ntfy push notification.")
 
 if __name__ == "__main__":
     main()
