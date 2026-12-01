@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "01 Dec 2026, 03:18 AM IST",
+  "updated_at": "01 Dec 2026, 09:31 AM IST",
   "us_prices": {
     "AAPL": 354.0,
     "ADBE": 226.43,
@@ -18,18 +18,18 @@ window.LIVE_WATCHLIST_DATA = {
     "V": 428.75
   },
   "india_prices": {
-    "RELIANCE": 1383.4,
-    "TCS": 2600.2,
-    "INFY": 1184.4,
-    "HDFCBANK": 874.3,
-    "BSE": 4052.6,
-    "TRENT": 3309.0,
-    "DMART": 3614.8,
-    "ICICIBANK": 1685.1,
-    "ITC": 310.55,
-    "BHARTIARTL": 2146.3,
-    "BAJFINANCE": 1097.45,
-    "SUNPHARMA": 1970.0
+    "RELIANCE": 1371.8,
+    "TCS": 2622.3,
+    "INFY": 1181.2,
+    "HDFCBANK": 870.95,
+    "BSE": 4086.7,
+    "TRENT": 3322.8,
+    "DMART": 3586.4,
+    "ICICIBANK": 1651.7,
+    "ITC": 309.6,
+    "BHARTIARTL": 2099.4,
+    "BAJFINANCE": 1085.5,
+    "SUNPHARMA": 1919.7
   },
   "gold_sessions": [
     {
