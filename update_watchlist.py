@@ -175,11 +175,14 @@ def send_ntfy_alerts(live_prices):
     topic = os.environ.get("NTFY_TOPIC", "").strip()
     token = os.environ.get("GIST_TOKEN", "").strip()
     if not topic or not token:
+        print("Skipping ntfy alert check (NTFY_TOPIC or GIST_TOKEN not set).")
         return
 
     gist_id = "9b931bfd9705abf7ea906151a921e3dd"
     gist_url = "/".join(["https:/", "api." + "github.com", "gists", gist_id])
     ntfy_url = "/".join(["https:/", "ntfy" + ".sh", topic])
+    click_url = "/".join(["https:/", "ramesingh.github" + ".io", "watchlist", ""])
+
     headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": f"token {token}"
@@ -197,6 +200,9 @@ def send_ntfy_alerts(live_prices):
     state_changed = False
 
     for market, cur_sym in [("US", "$"), ("INDIA", "₹")]:
+        buy_threshold = 25 if market == "US" else 20
+        default_wacc = 9.5 if market == "US" else 10.5
+
         for stock in state.get(market, []):
             ticker = stock.get("ticker", "")
             dcf = float(stock.get("dcf") or 0)
@@ -204,8 +210,8 @@ def send_ntfy_alerts(live_prices):
             new_price = float(live_prices.get(market, {}).get(ticker) or old_price)
             if new_price <= 0 or dcf <= 0:
                 continue
-                
-            wacc = float((stock.get("dcfParams") or {}).get("wacc") or (9.5 if market == "US" else 10.5))
+
+            wacc = float((stock.get("dcfParams") or {}).get("wacc") or default_wacc)
             is_bank = bool((stock.get("magicParams") or {}).get("isBank"))
             roic = stock.get("roic")
             roic_breach = (not is_bank) and (roic is not None) and (float(roic) < wacc)
@@ -219,9 +225,14 @@ def send_ntfy_alerts(live_prices):
             if new_sig == "BUY":
                 active_buys.append(f"{ticker} ({cur_sym}{new_price:,.2f} vs DCF {cur_sym}{dcf:,.2f}, +{new_mos:.1f}%)")
             elif new_sig == "SELL":
-                reason = f"ROIC {roic}% < WACC {wacc}%" if roic_breach else f"{new_mos:.1f}% MOS"
+                if roic_breach and new_mos <= -20:
+                    reason = f"ROIC {roic}% < WACC {wacc}% & {new_mos:.1f}% MOS"
+                elif roic_breach:
+                    reason = f"ROIC {roic}% < WACC {wacc}%"
+                else:
+                    reason = f"{new_mos:.1f}% MOS"
                 active_sells.append(f"{ticker} ({cur_sym}{new_price:,.2f}, {reason})")
-            
+
             if new_sig != old_sig and new_sig in ("BUY", "SELL"):
                 new_triggers.append(f"• {ticker}: {old_sig} → {new_sig} at {cur_sym}{new_price:,.2f}")
 
@@ -245,10 +256,10 @@ def send_ntfy_alerts(live_prices):
         lines.append("🔔 NEW SIGNAL SHIFTS:")
         lines.extend(new_triggers)
     if active_buys:
-        lines.append("\n✅ BUY ZONE (MOS ≥ 20%):")
+        lines.append("\n✅ BUY ZONE (US ≥25% / IN ≥20% MOS):")
         lines.extend([f"• {b}" for b in active_buys])
     if active_sells:
-        lines.append("\n🚨 OVERVALUED / SELL ZONE:")
+        lines.append("\n🚨 SELL ZONE (≤-20% MOS or ROIC < WACC):")
         lines.extend([f"• {s}" for s in active_sells])
 
     if lines:
@@ -258,11 +269,13 @@ def send_ntfy_alerts(live_prices):
             headers={
                 "Title": "Watchlist Buy / Sell Alerts",
                 "Tags": "chart_with_upwards_trend",
-                "Click": "/".join(["https:/", "ramesingh.github" + ".io", "watchlist", ""])
+                "Click": click_url
             },
             timeout=15
         )
         print("Sent ntfy push notification.")
+    else:
+        print("No BUY or SELL alerts triggered.")
 
 if __name__ == "__main__":
     main()
