@@ -1,21 +1,21 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "30 Nov 2026, 12:23 PM IST",
+  "updated_at": "01 Dec 2026, 03:18 AM IST",
   "us_prices": {
-    "AAPL": 358.54,
-    "ADBE": 234.79,
-    "AMZN": 254.12,
-    "ANT": 91.88,
-    "AVGO": 312.34,
-    "BRK.B": 580.79,
-    "CDNS": 303.91,
-    "COST": 1097.81,
-    "GOOGL": 274.96,
-    "META": 628.96,
-    "MSFT": 492.85,
-    "NVDA": 150.49,
-    "SNPS": 420.07,
-    "TSLA": 400.0,
-    "V": 429.56
+    "AAPL": 354.0,
+    "ADBE": 226.43,
+    "AMZN": 258.74,
+    "ANT": 106.45,
+    "AVGO": 324.3,
+    "BRK.B": 574.12,
+    "CDNS": 306.92,
+    "COST": 1079.73,
+    "GOOGL": 295.16,
+    "META": 633.47,
+    "MSFT": 487.2,
+    "NVDA": 152.55,
+    "SNPS": 427.39,
+    "TSLA": 413.73,
+    "V": 428.75
   },
   "india_prices": {
     "RELIANCE": 1383.4,
@@ -33,6 +33,11 @@ window.LIVE_WATCHLIST_DATA = {
   },
   "gold_sessions": [
     {
+      "date": "30/11/2026",
+      "am": 125292,
+      "pm": 125131
+    },
+    {
       "date": "27/11/2026",
       "am": 125316,
       "pm": 126299
@@ -46,11 +51,6 @@ window.LIVE_WATCHLIST_DATA = {
       "date": "25/11/2026",
       "am": 121310,
       "pm": 121038
-    },
-    {
-      "date": "23/11/2026",
-      "am": 125123,
-      "pm": 124945
     }
   ]
 };
