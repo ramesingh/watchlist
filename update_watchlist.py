@@ -205,16 +205,32 @@ def send_ntfy_alerts(live_prices):
             if new_price <= 0 or dcf <= 0:
                 continue
 
+            #old_mos = ((dcf - old_price) / dcf) * 100
+            #new_mos = ((dcf - new_price) / dcf) * 100
+            #old_sig = "BUY" if old_mos >= 20 else ("HOLD" if old_mos >= 0 else "SELL")
+            #new_sig = "BUY" if new_mos >= 20 else ("HOLD" if new_mos >= 0 else "SELL")
+
+            #if new_sig == "BUY":
+            #    active_buys.append(f"{ticker} ({cur_sym}{new_price:,.2f} vs DCF {cur_sym}{dcf:,.2f}, +{new_mos:.1f}%)")
+            #elif new_sig == "SELL":
+            #    active_sells.append(f"{ticker} ({cur_sym}{new_price:,.2f} > DCF {cur_sym}{dcf:,.2f}, {new_mos:.1f}%)")
+                        wacc = float((stock.get("dcfParams") or {}).get("wacc") or (9.5 if market == "US" else 10.5))
+            is_bank = bool((stock.get("magicParams") or {}).get("isBank"))
+            roic = stock.get("roic")
+            roic_breach = (not is_bank) and (roic is not None) and (float(roic) < wacc)
+
             old_mos = ((dcf - old_price) / dcf) * 100
             new_mos = ((dcf - new_price) / dcf) * 100
-            old_sig = "BUY" if old_mos >= 20 else ("HOLD" if old_mos >= 0 else "SELL")
-            new_sig = "BUY" if new_mos >= 20 else ("HOLD" if new_mos >= 0 else "SELL")
+
+            old_sig = "SELL" if (roic_breach or old_mos <= -20) else ("BUY" if old_mos >= 20 else "HOLD")
+            new_sig = "SELL" if (roic_breach or new_mos <= -20) else ("BUY" if new_mos >= 20 else "HOLD")
 
             if new_sig == "BUY":
                 active_buys.append(f"{ticker} ({cur_sym}{new_price:,.2f} vs DCF {cur_sym}{dcf:,.2f}, +{new_mos:.1f}%)")
             elif new_sig == "SELL":
-                active_sells.append(f"{ticker} ({cur_sym}{new_price:,.2f} > DCF {cur_sym}{dcf:,.2f}, {new_mos:.1f}%)")
-
+                reason = f"ROIC {roic}% < WACC {wacc}%" if roic_breach else f"{new_mos:.1f}% MOS"
+                active_sells.append(f"{ticker} ({cur_sym}{new_price:,.2f}, {reason})")
+            
             if new_sig != old_sig and new_sig in ("BUY", "SELL"):
                 new_triggers.append(f"• {ticker}: {old_sig} → {new_sig} at {cur_sym}{new_price:,.2f}")
 
