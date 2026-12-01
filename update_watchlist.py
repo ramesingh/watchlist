@@ -204,17 +204,8 @@ def send_ntfy_alerts(live_prices):
             new_price = float(live_prices.get(market, {}).get(ticker) or old_price)
             if new_price <= 0 or dcf <= 0:
                 continue
-
-            #old_mos = ((dcf - old_price) / dcf) * 100
-            #new_mos = ((dcf - new_price) / dcf) * 100
-            #old_sig = "BUY" if old_mos >= 20 else ("HOLD" if old_mos >= 0 else "SELL")
-            #new_sig = "BUY" if new_mos >= 20 else ("HOLD" if new_mos >= 0 else "SELL")
-
-            #if new_sig == "BUY":
-            #    active_buys.append(f"{ticker} ({cur_sym}{new_price:,.2f} vs DCF {cur_sym}{dcf:,.2f}, +{new_mos:.1f}%)")
-            #elif new_sig == "SELL":
-            #    active_sells.append(f"{ticker} ({cur_sym}{new_price:,.2f} > DCF {cur_sym}{dcf:,.2f}, {new_mos:.1f}%)")
-                        wacc = float((stock.get("dcfParams") or {}).get("wacc") or (9.5 if market == "US" else 10.5))
+                
+            wacc = float((stock.get("dcfParams") or {}).get("wacc") or (9.5 if market == "US" else 10.5))
             is_bank = bool((stock.get("magicParams") or {}).get("isBank"))
             roic = stock.get("roic")
             roic_breach = (not is_bank) and (roic is not None) and (float(roic) < wacc)
@@ -222,8 +213,8 @@ def send_ntfy_alerts(live_prices):
             old_mos = ((dcf - old_price) / dcf) * 100
             new_mos = ((dcf - new_price) / dcf) * 100
 
-            old_sig = "SELL" if (roic_breach or old_mos <= -20) else ("BUY" if old_mos >= 20 else "HOLD")
-            new_sig = "SELL" if (roic_breach or new_mos <= -20) else ("BUY" if new_mos >= 20 else "HOLD")
+            old_sig = "SELL" if (roic_breach or old_mos <= -20) else ("BUY" if old_mos >= buy_threshold else "HOLD")
+            new_sig = "SELL" if (roic_breach or new_mos <= -20) else ("BUY" if new_mos >= buy_threshold else "HOLD")
 
             if new_sig == "BUY":
                 active_buys.append(f"{ticker} ({cur_sym}{new_price:,.2f} vs DCF {cur_sym}{dcf:,.2f}, +{new_mos:.1f}%)")
