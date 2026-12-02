@@ -121,6 +121,7 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
       <div class="actions">
         <button class="btn" id="moveUpBtn" disabled onclick="moveSelected(-1)">▲ Move Up</button>
         <button class="btn" id="moveDownBtn" disabled onclick="moveSelected(1)">▼ Move Down</button>
+        <button class="btn" id="btnCompare" onclick="openCompareModal()" disabled style="background:rgba(56,189,248,0.18);border-color:var(--accent);color:var(--accent)">⚖ Compare</button>
         <button class="btn btn-danger" id="bulkDelBtn" disabled onclick="deleteSelected()">Delete Selected (0)</button>
         <button class="btn" onclick="exportJSON()">Export JSON</button>
         <button class="btn" onclick="document.getElementById('importFile').click()">Import JSON</button>
@@ -293,6 +294,29 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
       <button class="btn" id="btnOpenDcfFromAnalysis">Edit DCF ✎</button>
       <button class="btn" style="background:var(--accent);color:#0f172a" onclick="document.getElementById('analysisModal').style.display='none'">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="compareModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal" style="max-width:880px;width:95%;overflow-x:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div>
+        <h3 style="margin:0" id="compareTitle">Side-by-Side Stock Comparison</h3>
+        <div style="font-size:.8rem;color:var(--muted);margin-top:3px" id="compareSubtitle"></div>
+      </div>
+      <button class="btn" style="padding:4px 9px" onclick="document.getElementById('compareModal').style.display='none'">✕</button>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table class="analysis-table" id="compareTable">
+        <thead id="compareHead"></thead>
+        <tbody id="compareBody"></tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="btn" style="background:var(--accent);color:#0f172a" onclick="document.getElementById('compareModal').style.display='none'">Close</button>
     </div>
   </div>
 </div>
@@ -1121,6 +1145,128 @@ function openAnalysisModal(idx) {
   document.getElementById("analysisModal").style.display = "flex";
 }
 
+function getPortfolioRole(s) {
+  const { mos, signal, roicBreach } = calcMetrics(s);
+  const dp = s.dcfParams || {};
+  const isBank = s.magicParams && s.magicParams.isBank;
+  const roic = s.roic != null ? Number(s.roic) : null;
+  const revG = s.revGrowth != null ? Number(s.revGrowth) : null;
+  const profG = s.profGrowth != null ? Number(s.profGrowth) : null;
+  const buyThreshold = activeTab === "US" ? 25 : 20;
+  const isCompounder = !isBank && roic != null && roic >= 20 && (profG || 0) > 0;
+  const sellThreshold = isCompounder ? -50 : -20;
+
+  if (roicBreach || (!isCompounder && mos <= sellThreshold && (profG || 0) <= 0)) {
+    return (roic != null && roic >= 30 && (revG == null || revG <= 5) && (profG == null || profG <= 0))
+      ? "Stagnant Dividend Payout (EXIT/REPLACE)"
+      : "Value Trap / Overvalued (EXIT/AVOID)";
+  }
+  if (isBank) {
+    return mos >= buyThreshold
+      ? "Undervalued Financial Franchise (ACCUMULATE)"
+      : ((roic != null && roic >= 15) ? "Core Financial Compounder (CORE/HOLD)" : "Cyclical Lender (MONITOR)");
+  }
+  if (roic != null && roic >= 35 && (revG == null || revG <= 6) && (profG != null && profG > 0 && profG <= 12)) {
+    return "Steady Defensive Cash Cow (HOLD)";
+  }
+  if (roic != null && roic >= 40 && (revG == null || revG <= 5) && (profG == null || profG <= 0)) {
+    return "Stagnant Dividend Payout (EXIT/REPLACE)";
+  }
+  if (isCompounder && (revG || 0) >= 10 && (profG || 0) >= 10) {
+    return mos >= buyThreshold
+      ? "Discounted Reinvesting Compounder (CORE BUY)"
+      : (mos > sellThreshold ? "True Reinvesting Compounder (CORE)" : "Expensive Compounder (TRIM/HOLD)");
+  }
+  if (mos >= buyThreshold) return "Discounted Value Opportunity (ACCUMULATE)";
+  if (mos <= sellThreshold) return "Overextended Valuation (TRIM/EXIT)";
+  return "Watchlist Hold (" + signal + ")";
+}
+
+function openCompareModal() {
+  if (activeTab === "GOLD") return;
+  // Support both ticker-based and index-based selection sets
+  const picks = state[activeTab].filter((s, idx) => selected.has(s.ticker) || selected.has(idx));
+  if (picks.length < 2) return;
+
+  const magicMap = computeMagicFormulaMap(state[activeTab]);
+  const unit = activeTab === "US" ? "$" : "₹";
+  const suf = activeTab === "US" ? "B" : " Cr";
+
+  document.getElementById("compareTitle").textContent =
+    "Side-by-Side Comparison: " + picks.map(s => s.ticker).join(" vs. ");
+  document.getElementById("compareSubtitle").textContent =
+    "Comparing " + picks.length + " selected " + (activeTab === "US" ? "US" : "Indian") + " stocks across Valuation, Capital Efficiency, Growth & Portfolio Role";
+
+  const headHtml = "<tr><th style='min-width:165px'>Metric</th>" +
+    picks.map(s => "<th style='min-width:155px'><strong>" + s.name + " (" + s.ticker + ")</strong></th>").join("") +
+    "</tr>";
+  document.getElementById("compareHead").innerHTML = headHtml;
+
+  const metricRows = [
+    {
+      label: "Market Price / DCF Value",
+      fn: s => "<strong>" + fmtCur(s.price, activeTab) + "</strong> vs. " + fmtCur(s.dcf, activeTab) + " DCF"
+    },
+    {
+      label: "Margin of Safety (MOS)",
+      fn: s => {
+        const { mos } = calcMetrics(s);
+        const cls = mos >= 0 ? "pos" : "neg";
+        return "<span class='" + cls + "'><strong>" + (mos >= 0 ? "+" : "") + mos.toFixed(1) + "%</strong></span>";
+      }
+    },
+    {
+      label: "ROIC / Capital Return",
+      fn: s => s.roic != null ? "<strong>" + Number(s.roic).toFixed(1) + "%</strong>" : "N/A"
+    },
+    {
+      label: "YoY Sales / Profit Growth",
+      fn: s => {
+        const rg = s.revGrowth != null ? (s.revGrowth >= 0 ? "+" : "") + Number(s.revGrowth).toFixed(1) + "%" : "N/A";
+        const pg = s.profGrowth != null ? (s.profGrowth >= 0 ? "+" : "") + Number(s.profGrowth).toFixed(1) + "%" : "N/A";
+        return "<strong>" + rg + " / " + pg + "</strong>";
+      }
+    },
+    {
+      label: "Free Cash Flow & Net Cash",
+      fn: s => {
+        const nc = (s.dcfParams && s.dcfParams.netCash != null)
+          ? (s.dcfParams.netCash >= 0 ? "+" : "") + unit + s.dcfParams.netCash + suf
+          : "N/A";
+        return (s.fcf || "N/A") + " FCF • " + nc + " Net Cash";
+      }
+    },
+    {
+      label: "Magic Formula Rank",
+      fn: s => {
+        const mf = magicMap[s.ticker];
+        return (mf && mf.valid)
+          ? "<strong>#" + mf.rank + "</strong> (ROC " + mf.roc.toFixed(0) + "% • EY " + mf.ey.toFixed(1) + "%)"
+          : "N/A (Bank)";
+      }
+    },
+    {
+      label: "Watchlist Advice",
+      fn: s => {
+        const { signal, reason } = calcMetrics(s);
+        return "<span class='sig sig-" + signal + "' title='" + reason + "'>" + signal + "</span>";
+      }
+    },
+    {
+      label: "Portfolio Role",
+      fn: s => "<strong style='color:var(--accent)'>" + getPortfolioRole(s) + "</strong>"
+    }
+  ];
+
+  document.getElementById("compareBody").innerHTML = metricRows.map(row =>
+    "<tr><td><strong>" + row.label + "</strong></td>" +
+    picks.map(s => "<td>" + row.fn(s) + "</td>").join("") +
+    "</tr>"
+  ).join("");
+
+  document.getElementById("compareModal").style.display = "flex";
+}
+
 function renderTable() {
   if (activeTab === "GOLD") return renderGold();
   const tbody = document.getElementById("tableBody");
@@ -1394,6 +1540,11 @@ function updateToolbarBtns() {
   delBtn.textContent = `Delete Selected (${count})`;
   document.getElementById("moveUpBtn").disabled = count === 0;
   document.getElementById("moveDownBtn").disabled = count === 0;
+  const cmpBtn = document.getElementById("btnCompare");
+  if (cmpBtn) {
+    cmpBtn.disabled = selected.size < 2;
+    cmpBtn.textContent = selected.size >= 2 ? "⚖ Compare (" + selected.size + ")" : "⚖ Compare";
+  }
 }
 
 function deleteOne(idx) {
