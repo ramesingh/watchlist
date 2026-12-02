@@ -1084,8 +1084,33 @@ function openAnalysisModal(idx) {
     "<tr><td><strong>" + r.at(0) + "</strong></td><td>" + r.at(2) + "</td></tr>"
   ).join("");
 
+    // Determine Portfolio Role based on ROIC, growth, and Margin of Safety
+  let portfolioRole = "Watchlist Hold (MONITOR)";
+  if (roicBreach || (!isCompounder && mos <= sellThreshold && (profG || 0) <= 0)) {
+    portfolioRole = (roic != null && roic >= 30 && (revG == null || revG <= 5) && (profG == null || profG <= 0))
+      ? "Stagnant Dividend Payout (EXIT/REPLACE)"
+      : "Value Trap / Overvalued (EXIT/AVOID)";
+  } else if (isBank) {
+    portfolioRole = mos >= buyThreshold
+      ? "Undervalued Financial Franchise (ACCUMULATE)"
+      : ((roic != null && roic >= 15) ? "Core Financial Compounder (CORE/HOLD)" : "Cyclical Lender (MONITOR)");
+  } else if (roic != null && roic >= 35 && (revG == null || revG <= 6) && (profG != null && profG > 0 && profG <= 12)) {
+    portfolioRole = "Steady Defensive Cash Cow (HOLD)";
+  } else if (roic != null && roic >= 40 && (revG == null || revG <= 5) && (profG == null || profG <= 0)) {
+    portfolioRole = "Stagnant Dividend Payout (EXIT/REPLACE)";
+  } else if (isCompounder && (revG || 0) >= 10 && (profG || 0) >= 10) {
+    portfolioRole = mos >= buyThreshold
+      ? "Discounted Reinvesting Compounder (CORE BUY)"
+      : (mos > sellThreshold ? "True Reinvesting Compounder (CORE)" : "Expensive Compounder (TRIM/HOLD)");
+  } else if (mos >= buyThreshold) {
+    portfolioRole = "Discounted Value Opportunity (ACCUMULATE)";
+  } else if (mos <= sellThreshold) {
+    portfolioRole = "Overextended Valuation (TRIM/EXIT)";
+  }
+
   const verdictColor = signal === "BUY" ? "var(--buy)" : (signal === "SELL" ? "var(--sell)" : "var(--hold)");
   document.getElementById("analysisVerdict").innerHTML =
+    "<div style='margin-bottom:4px'><strong style='color:var(--accent)'>Portfolio Role:</strong> <strong>" + portfolioRole + "</strong></div>" +
     "<strong style='color:" + verdictColor + "'>Bottom-Line Signal: " + signal + "</strong> — " + reason + ".";
 
   document.getElementById("btnOpenDcfFromAnalysis").onclick = function () {
