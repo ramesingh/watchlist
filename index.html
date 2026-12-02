@@ -83,6 +83,13 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
   .dcf-preview .val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
   .ticker-link { color: var(--text); text-decoration: none; font-weight: 700; }
   .ticker-link:hover { color: var(--accent); text-decoration: underline; }
+  .sig { cursor: pointer; transition: transform 0.12s ease, filter 0.15s ease; }
+  .sig:hover { transform: scale(1.06); filter: brightness(1.18); }
+  .analysis-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.84rem; }
+  .analysis-table th { text-align: left; color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  .analysis-table td { padding: 10px; border-bottom: 1px solid rgba(51,65,85,0.55); vertical-align: top; line-height: 1.45; }
+  .analysis-table tr:last-child td { border-bottom: none; }
+  .analysis-verdict { margin-top: 12px; padding: 11px 13px; border-radius: 8px; background: rgba(15,23,42,0.75); border: 1px solid var(--border); font-size: 0.85rem; line-height: 1.45; }
 </style>
 </head>
 <body>
@@ -257,6 +264,36 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
         <button class="btn" onclick="closeDcfModal()">Cancel</button>
         <button class="btn" style="background:var(--accent);color:#0f172a;" onclick="applyDcfModal()">Apply & Save DCF</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div id="analysisModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal" style="max-width:740px;width:94%">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div>
+        <h3 style="margin:0" id="analysisTitle">Stock Framework Analysis</h3>
+        <div style="font-size:.8rem;color:var(--muted);margin-top:3px" id="analysisSubtitle"></div>
+      </div>
+      <button class="btn" style="padding:4px 9px" onclick="document.getElementById('analysisModal').style.display='none'">✕</button>
+    </div>
+
+    <table class="analysis-table">
+      <thead>
+        <tr>
+          <th style="width:24%">Evaluation Lens</th>
+          <th style="width:30%">Stock Metrics</th>
+          <th style="width:46%">What It Means for Your Portfolio</th>
+        </tr>
+      </thead>
+      <tbody id="analysisBody"></tbody>
+    </table>
+
+    <div class="analysis-verdict" id="analysisVerdict"></div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="btn" id="btnOpenDcfFromAnalysis">Edit DCF ✎</button>
+      <button class="btn" style="background:var(--accent);color:#0f172a" onclick="document.getElementById('analysisModal').style.display='none'">Close</button>
     </div>
   </div>
 </div>
@@ -939,6 +976,127 @@ function applyMagicModal() {
   renderTable();
 }
 
+function openAnalysisModal(idx) {
+  const s = state[activeTab][idx];
+  const { mos, signal, roicBreach, reason } = calcMetrics(s);
+  const magicMap = computeMagicFormulaMap(state[activeTab]);
+  const mf = magicMap[s.ticker];
+  const dp = s.dcfParams || {};
+  const isBank = s.magicParams && s.magicParams.isBank;
+  const roic = s.roic != null ? Number(s.roic) : null;
+  const revG = s.revGrowth != null ? Number(s.revGrowth) : null;
+  const profG = s.profGrowth != null ? Number(s.profGrowth) : null;
+  const wacc = dp.wacc != null ? Number(dp.wacc) : (activeTab === "US" ? 9.5 : 10.5);
+  const buyThreshold = activeTab === "US" ? 25 : 20;
+  const isCompounder = !isBank && roic != null && roic >= 20 && (profG || 0) > 0;
+  const sellThreshold = isCompounder ? -50 : -20;
+
+  document.getElementById("analysisTitle").textContent = s.name + " (" + s.ticker + ") — Watchlist Frameworks";
+  document.getElementById("analysisSubtitle").textContent =
+    s.ex + " • Price: " + fmtCur(s.price, activeTab) + " • DCF: " + fmtCur(s.dcf, activeTab) +
+    " • MOS: " + (mos >= 0 ? "+" : "") + mos.toFixed(1) + "%";
+
+  // 1. Buffett Moat & Capital Efficiency
+  let moatMetrics = isBank
+    ? "ROE/ROA: " + (roic != null ? roic.toFixed(1) + "%" : "N/A") + " • Bank / NBFC"
+    : "ROIC: " + (roic != null ? roic.toFixed(1) + "%" : "N/A") + " vs WACC " + wacc + "%";
+  if (dp.netCash != null) {
+    const unit = activeTab === "US" ? "$" : "₹";
+    const suf = activeTab === "US" ? "B" : " Cr";
+    moatMetrics += " • Net Cash: " + (dp.netCash >= 0 ? "+" : "") + unit + dp.netCash + suf;
+  }
+
+  let moatNote = "";
+  if (isBank) {
+    moatNote = (roic != null && roic >= 15)
+      ? "Strong lending profitability (≥15% ROE), indicating disciplined underwriting and low-cost deposit/funding franchise."
+      : "Moderate banking return on equity; monitor credit costs, net interest margins, and capital adequacy.";
+  } else if (roic != null && roic >= 25) {
+    moatNote = "Wide-moat capital efficiency (ROIC ≥ 25%), signaling strong brand/network pricing power and low incremental capital needs.";
+  } else if (roic != null && roic >= wacc) {
+    moatNote = "Earns above its " + wacc + "% cost of capital, creating economic value, though with a narrower competitive moat than 25%+ franchises.";
+  } else {
+    moatNote = "ROIC is below its " + wacc + "% WACC, indicating capital intensity or weak pricing power that destroys economic value if sustained.";
+  }
+
+  // 2. Reinvestment & Cash Generation
+  const capMetrics = "FCF: " + (s.fcf || "N/A") + " • Tangible: " + (s.tangible || "N/A") + " • NCAV: " + (s.ncav || "N/A");
+  let capNote = "";
+  if (roic != null && roic >= 40 && (revG != null && revG < 8)) {
+    capNote = "Asset-light model generates high optical ROIC, but low single-digit sales growth shows limited reinvestment runway (typical of high-payout dividend cows).";
+  } else if (isCompounder) {
+    capNote = "High ROIC paired with positive profit growth gives the business a strong runway to reinvest retained earnings at high rates.";
+  } else {
+    capNote = "Compare Free Cash Flow against capex needs and balance-sheet net cash to verify earnings convert cleanly into owner cash.";
+  }
+
+  // 3. Growth Trajectory
+  const growthMetrics =
+    "Rev Growth: " + (revG != null ? (revG >= 0 ? "+" : "") + revG.toFixed(1) + "%" : "N/A") +
+    " • Profit Growth: " + (profG != null ? (profG >= 0 ? "+" : "") + profG.toFixed(1) + "%" : "N/A");
+  let growthNote = "";
+  if (revG != null && profG != null && revG > 12 && profG > revG) {
+    growthNote = "Operating leverage is kicking in—profits are compounding faster than strong top-line revenue growth.";
+  } else if (revG != null && revG > 10 && (profG == null || profG <= 0)) {
+    growthNote = "Top-line demand is healthy, but margin compression or higher expenses are weighing on bottom-line profit growth.";
+  } else if ((revG != null && revG <= 5) && (profG != null && profG <= 0)) {
+    growthNote = "Stagnant top-line and contracting profits limit long-term compounding and expose the stock to P/E compression.";
+  } else {
+    growthNote = "Steady operational trajectory; watch quarterly margins to ensure earnings growth keeps pace with revenue.";
+  }
+
+  // 4. Valuation vs Intrinsic Value
+  const valMetrics =
+    "Price " + fmtCur(s.price, activeTab) + " vs DCF " + fmtCur(s.dcf, activeTab) +
+    " (" + (mos >= 0 ? "+" : "") + mos.toFixed(1) + "% MOS)";
+  let valNote = "";
+  if (mos >= buyThreshold) {
+    valNote = "Trades at a " + mos.toFixed(1) + "% discount to intrinsic value—clearing your +" + buyThreshold + "% Margin of Safety hurdle for a disciplined entry.";
+  } else if (mos >= 0) {
+    valNote = "Trades at a modest discount to DCF, below your +" + buyThreshold + "% Buy threshold—fairly priced to hold rather than aggressively accumulate.";
+  } else if (mos > sellThreshold) {
+    valNote = isCompounder
+      ? "Trades at a " + Math.abs(mos).toFixed(1) + "% DCF premium, but qualifies for your Quality Compounder runway (up to -50% MOS) without triggering a sell."
+      : "Trades modestly above 5-year DCF value, within your -20% HOLD tolerance band.";
+  } else {
+    valNote = "Exceeds your " + sellThreshold + "% overvaluation ceiling, leaving negative Margin of Safety if growth or multiples normalize.";
+  }
+
+  // 5. Magic Formula & Watchlist Rule
+  const mfMetrics = (mf && mf.valid)
+    ? "Magic Rank #" + mf.rank + " (ROC " + mf.roc.toFixed(0) + "% • EY " + mf.ey.toFixed(1) + "%)"
+    : "Magic Rank: N/A (Financial / Excluded)";
+  const ruleNote =
+    "Classified as " + signal + " (" + reason + "). " +
+    ((mf && mf.valid)
+      ? "Greenblatt rank combines operating return on tangible capital (" + mf.roc.toFixed(0) + "%) with pre-tax earnings yield (" + mf.ey.toFixed(1) + "%)."
+      : "Banks and financial lenders are excluded from Greenblatt's ROC/EV screen.");
+
+  const rows = [
+    ["Buffett Moat & Return on Capital", moatMetrics, moatNote],
+    ["Capital Efficiency & Cash Flow", capMetrics, capNote],
+    ["Growth Trajectory", growthMetrics, growthNote],
+    ["Valuation vs. Intrinsic Value", valMetrics, valNote],
+    ["Magic Formula & Watchlist Rule", mfMetrics, ruleNote]
+  ];
+
+  const tbody = document.getElementById("analysisBody");
+  tbody.innerHTML = rows.map(r =>
+    "<tr><td><strong>" + r.at(0) + "</strong></td><td style='color:var(--accent)'>" + r.at(1) + "</td><td>" + r.at(2) + "</td></tr>"
+  ).join("");
+
+  const verdictColor = signal === "BUY" ? "var(--buy)" : (signal === "SELL" ? "var(--sell)" : "var(--hold)");
+  document.getElementById("analysisVerdict").innerHTML =
+    "<strong style='color:" + verdictColor + "'>Bottom-Line Signal: " + signal + "</strong> — " + reason + ".";
+
+  document.getElementById("btnOpenDcfFromAnalysis").onclick = function () {
+    document.getElementById("analysisModal").style.display = "none";
+    openDcfModal(idx);
+  };
+
+  document.getElementById("analysisModal").style.display = "flex";
+}
+
 function renderTable() {
   if (activeTab === "GOLD") return renderGold();
   const tbody = document.getElementById("tableBody");
@@ -990,7 +1148,7 @@ function renderTable() {
 </td>
       <td><span class="dcf-link" title="Click to adjust WACC, growth & DCF parameters" onclick="openDcfModal(${idx})">${fmtCur(s.dcf, activeTab)} ✎</span></td>
       <td class="${mos >= 0 ? 'pos' : 'neg'}">${(mos >= 0 ? '+' : '') + mos.toFixed(1)}%</td>
-      <td><span class="sig sig-${signal}" title="${reason}">${signal}</span></td>
+      <td><span class="sig sig-${signal}" onclick="openAnalysisModal(${idx})" title="${reason} • Click for full framework analysis">${signal}</span></td>
     `;
     tbody.appendChild(tr);
   });
