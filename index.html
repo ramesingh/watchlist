@@ -281,9 +281,8 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
     <table class="analysis-table">
       <thead>
         <tr>
-          <th style="width:24%">Evaluation Lens</th>
-          <th style="width:30%">Stock Metrics</th>
-          <th style="width:46%">What It Means for Your Portfolio</th>
+          <th style="width:32%">Evaluation Lens</th>
+          <th style="width:68%">What It Means for Your Portfolio</th>
         </tr>
       </thead>
       <tbody id="analysisBody"></tbody>
@@ -1082,7 +1081,7 @@ function openAnalysisModal(idx) {
 
   const tbody = document.getElementById("analysisBody");
   tbody.innerHTML = rows.map(r =>
-    "<tr><td><strong>" + r.at(0) + "</strong></td><td style='color:var(--accent)'>" + r.at(1) + "</td><td>" + r.at(2) + "</td></tr>"
+    "<tr><td><strong>" + r.at(0) + "</strong></td><td>" + r.at(2) + "</td></tr>"
   ).join("");
 
   const verdictColor = signal === "BUY" ? "var(--buy)" : (signal === "SELL" ? "var(--sell)" : "var(--hold)");
