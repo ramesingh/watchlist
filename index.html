@@ -1145,9 +1145,8 @@ function openAnalysisModal(idx) {
   document.getElementById("analysisModal").style.display = "flex";
 }
 
-function getPortfolioRole(s) {
+/*function getPortfolioRole(s, peers = []) {
   const { mos, signal, roicBreach } = calcMetrics(s);
-  const dp = s.dcfParams || {};
   const isBank = s.magicParams && s.magicParams.isBank;
   const roic = s.roic != null ? Number(s.roic) : null;
   const revG = s.revGrowth != null ? Number(s.revGrowth) : null;
@@ -1172,11 +1171,99 @@ function getPortfolioRole(s) {
   if (roic != null && roic >= 40 && (revG == null || revG <= 5) && (profG == null || profG <= 0)) {
     return "Stagnant Dividend Payout (EXIT/REPLACE)";
   }
-  if (isCompounder && (revG || 0) >= 10 && (profG || 0) >= 10) {
+
+  // Check if a stronger peer is selected in the Compare table
+  const strongerPeer = peers.find(p =>
+    p.ticker !== s.ticker &&
+    p.roic != null && roic != null && (Number(p.roic) - roic) >= 8 &&
+    p.profGrowth != null && profG != null && (Number(p.profGrowth) - profG) >= 10
+  );
+  if (strongerPeer) {
+    return "Secondary Peer (PREFER " + strongerPeer.ticker + ")";
+  }
+
+  // Tier 1 Core Compounder: ROIC >= 25% AND Profit Growth >= 15%
+  if (isCompounder && roic >= 25 && (revG || 0) >= 12 && (profG || 0) >= 15) {
     return mos >= buyThreshold
       ? "Discounted Reinvesting Compounder (CORE BUY)"
       : (mos > sellThreshold ? "True Reinvesting Compounder (CORE)" : "Expensive Compounder (TRIM/HOLD)");
   }
+
+  // Tier 2 Moderate Compounder (e.g. 20-25% ROIC or 10-15% profit growth)
+  if (isCompounder && (revG || 0) >= 10 && (profG || 0) >= 10) {
+    return mos >= buyThreshold
+      ? "Discounted Moderate Compounder (BUY)"
+      : "Moderate Compounder / Secondary Peer (HOLD)";
+  }
+
+  if (mos >= buyThreshold) return "Discounted Value Opportunity (ACCUMULATE)";
+  if (mos <= sellThreshold) return "Overextended Valuation (TRIM/EXIT)";
+  return "Watchlist Hold (" + signal + ")";
+}*/
+function getPortfolioRole(s, peers = []) {
+  const { mos, signal, roicBreach } = calcMetrics(s);
+  const isBank = s.magicParams && s.magicParams.isBank;
+  const roic = s.roic != null ? Number(s.roic) : null;
+  const revG = s.revGrowth != null ? Number(s.revGrowth) : null;
+  const profG = s.profGrowth != null ? Number(s.profGrowth) : null;
+  const buyThreshold = activeTab === "US" ? 25 : 20;
+  const isCompounder = !isBank && roic != null && roic >= 20 && (profG || 0) > 0;
+  const sellThreshold = isCompounder ? -50 : -20;
+
+  if (roicBreach || (!isCompounder && mos <= sellThreshold && (profG || 0) <= 0)) {
+    return (roic != null && roic >= 30 && (revG == null || revG <= 5) && (profG == null || profG <= 0))
+      ? "Stagnant Dividend Payout (EXIT/REPLACE)"
+      : "Value Trap / Overvalued (EXIT/AVOID)";
+  }
+  if (isBank) {
+    return mos >= buyThreshold
+      ? "Undervalued Financial Franchise (ACCUMULATE)"
+      : ((roic != null && roic >= 15) ? "Core Financial Compounder (CORE/HOLD)" : "Cyclical Lender (MONITOR)");
+  }
+  if (roic != null && roic >= 35 && (revG != null && revG > 0 && revG <= 6) && (profG != null && profG > 0 && profG <= 12)) {
+    return "Steady Defensive Cash Cow (HOLD)";
+  }
+  if (roic != null && roic >= 40 && (revG == null || revG <= 5) && (profG == null || profG <= 0)) {
+    return "Stagnant Dividend Payout (EXIT/REPLACE)";
+  }
+
+  // 1. Peer comparison: strictly inferior on BOTH ROIC (by >= 8%) AND Profit Growth (by >= 10%)
+  // (Protects wide-moat leaders like NSE whose ROIC is higher than BSE's)
+  const strongerQualityPeer = peers.find(p =>
+    p.ticker !== s.ticker &&
+    p.roic != null && roic != null && (Number(p.roic) - roic) >= 8 &&
+    p.profGrowth != null && profG != null && (Number(p.profGrowth) - profG) >= 10
+  );
+  if (strongerQualityPeer) {
+    return "Secondary Peer (PREFER " + strongerQualityPeer.ticker + ")";
+  }
+
+  // 2. Wide-Moat Monopoly / Franchise (ROIC >= 35%) in a temporary cyclical earnings dip
+  if (roic != null && roic >= 35 && ((revG != null && revG < 0) || (profG != null && profG < 0))) {
+    return mos >= buyThreshold
+      ? "Wide-Moat Tollbooth on Cyclical Dip (ACCUMULATE)"
+      : "Wide-Moat Tollbooth / Cyclical Dip (CORE HOLD)";
+  }
+
+  // 3. Tier 1 Core Compounder: ROIC >= 24% AND Rev Growth >= 12% AND Profit Growth >= 15%
+  if (isCompounder && roic >= 24 && (revG || 0) >= 12 && (profG || 0) >= 15) {
+    return mos >= buyThreshold
+      ? "Discounted Reinvesting Compounder (CORE BUY)"
+      : (mos > sellThreshold ? "True Reinvesting Compounder (CORE)" : "Expensive Compounder (TRIM/HOLD)");
+  }
+
+  // 4. Tier 2 Moderate Compounder
+  if (isCompounder && (revG || 0) >= 10 && (profG || 0) >= 10) {
+    return mos >= buyThreshold
+      ? "Discounted Moderate Compounder (BUY)"
+      : "Moderate Compounder (HOLD)";
+  }
+
+  // 5. Narrower-Moat High-ROIC Business (25-35%) experiencing contraction
+  if (roic != null && roic >= 25 && ((revG != null && revG < 0) || (profG != null && profG < 0))) {
+    return "Contracting High-ROIC Business (MONITOR)";
+  }
+
   if (mos >= buyThreshold) return "Discounted Value Opportunity (ACCUMULATE)";
   if (mos <= sellThreshold) return "Overextended Valuation (TRIM/EXIT)";
   return "Watchlist Hold (" + signal + ")";
@@ -1254,7 +1341,7 @@ function openCompareModal() {
     },
     {
       label: "Portfolio Role",
-      fn: s => "<strong style='color:var(--accent)'>" + getPortfolioRole(s) + "</strong>"
+      fn: s => "<strong style='color:var(--accent)'>" + getPortfolioRole(s, picks) + "</strong>"
     }
   ];
 
