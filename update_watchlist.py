@@ -214,23 +214,23 @@ def send_ntfy_alerts(live_prices):
             wacc = float((stock.get("dcfParams") or {}).get("wacc") or default_wacc)
             is_bank = bool((stock.get("magicParams") or {}).get("isBank"))
             roic = stock.get("roic")
-            roic_breach = (not is_bank) and (roic is not None) and (float(roic) < wacc)
+            roic_val = float(roic) if roic is not None else None
+            prof_growth = float(stock.get("profGrowth") or 0)
+
+            is_compounder = (not is_bank) and (roic_val is not None) and (roic_val >= 20) and (prof_growth > 0)
+            sell_threshold = -50 if is_compounder else -20
+            roic_breach = (not is_bank) and (roic_val is not None) and (roic_val < (wacc - 2.0))
 
             old_mos = ((dcf - old_price) / dcf) * 100
             new_mos = ((dcf - new_price) / dcf) * 100
 
-            old_sig = "SELL" if (roic_breach or old_mos <= -20) else ("BUY" if old_mos >= buy_threshold else "HOLD")
-            new_sig = "SELL" if (roic_breach or new_mos <= -20) else ("BUY" if new_mos >= buy_threshold else "HOLD")
+            old_sig = "SELL" if (roic_breach or old_mos <= sell_threshold) else ("BUY" if old_mos >= buy_threshold else "HOLD")
+            new_sig = "SELL" if (roic_breach or new_mos <= sell_threshold) else ("BUY" if new_mos >= buy_threshold else "HOLD")
 
             if new_sig == "BUY":
                 active_buys.append(f"{ticker} ({cur_sym}{new_price:,.2f} vs DCF {cur_sym}{dcf:,.2f}, +{new_mos:.1f}%)")
             elif new_sig == "SELL":
-                if roic_breach and new_mos <= -20:
-                    reason = f"ROIC {roic}% < WACC {wacc}% & {new_mos:.1f}% MOS"
-                elif roic_breach:
-                    reason = f"ROIC {roic}% < WACC {wacc}%"
-                else:
-                    reason = f"{new_mos:.1f}% MOS"
+                reason = f"ROIC {roic_val}% < WACC {wacc}%" if roic_breach else f"{new_mos:.1f}% MOS (limit {sell_threshold}%)"
                 active_sells.append(f"{ticker} ({cur_sym}{new_price:,.2f}, {reason})")
 
             if new_sig != old_sig and new_sig in ("BUY", "SELL"):
