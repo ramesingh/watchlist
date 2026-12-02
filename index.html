@@ -655,7 +655,6 @@ async function pullFromGist(notify = false) {
   }
 }
 
-
 function applyLiveData() {
   if (!window.LIVE_WATCHLIST_DATA) return;
   const d = window.LIVE_WATCHLIST_DATA;
@@ -761,12 +760,6 @@ async function refreshLivePrices() {
 /*function calcMetrics(s) {
   const mos = s.dcf > 0 ? ((s.dcf - s.price) / s.dcf) * 100 : -100;
   const buyThreshold = activeTab === "US" ? 25 : 20;
-  const signal = mos >= buyThreshold ? "BUY" : (mos >= 0 ? "HOLD" : "SELL");
-  return { mos, signal };
-}*/
-function calcMetrics(s) {
-  const mos = s.dcf > 0 ? ((s.dcf - s.price) / s.dcf) * 100 : -100;
-  const buyThreshold = activeTab === "US" ? 25 : 20;
   const wacc = (s.dcfParams && s.dcfParams.wacc) ? Number(s.dcfParams.wacc) : (activeTab === "US" ? 9.5 : 10.5);
   const isBank = s.magicParams && s.magicParams.isBank;
   const roicBreach = !isBank && s.roic != null && Number(s.roic) < wacc;
@@ -783,6 +776,39 @@ function calcMetrics(s) {
   } else if (mos <= -20) {
     signal = "SELL";
     reason = "Overvalued by >20% (" + mos.toFixed(1) + "% MOS)";
+  } else if (mos >= buyThreshold) {
+    signal = "BUY";
+    reason = "Margin of Safety ≥ " + buyThreshold + "% (+" + mos.toFixed(1) + "%)";
+  }
+
+  return { mos, signal, roicBreach, reason };
+}*/
+function calcMetrics(s) {
+  const mos = s.dcf > 0 ? ((s.dcf - s.price) / s.dcf) * 100 : -100;
+  const buyThreshold = activeTab === "US" ? 25 : 20;
+  const wacc = (s.dcfParams && s.dcfParams.wacc) ? Number(s.dcfParams.wacc) : (activeTab === "US" ? 9.5 : 10.5);
+  const isBank = s.magicParams && s.magicParams.isBank;
+  const roic = s.roic != null ? Number(s.roic) : null;
+  const profGrowth = s.profGrowth != null ? Number(s.profGrowth) : 0;
+
+  // Quality compounder: ROIC >= 20% with positive earnings growth gets wider -50% MOS runway
+  const isCompounder = !isBank && roic != null && roic >= 20 && profGrowth > 0;
+  const sellThreshold = isCompounder ? -50 : -20;
+
+  // Require ROIC to fall more than 2% below WACC to avoid flagging temporary capex cycles
+  const roicBreach = !isBank && roic != null && roic < (wacc - 2.0);
+
+  let signal = "HOLD";
+  let reason = isCompounder
+    ? "Compounder Hold (ROIC " + roic + "%, runway up to -50% MOS)"
+    : "Hold range (" + sellThreshold + "% to +" + buyThreshold + "% MOS)";
+
+  if (roicBreach) {
+    signal = "SELL";
+    reason = "Value Trap: ROIC (" + roic + "%) well below WACC (" + wacc + "%)";
+  } else if (mos <= sellThreshold) {
+    signal = "SELL";
+    reason = (isCompounder ? "Extreme Bubble: Overvalued >50% (" : "Overvalued >20% (") + mos.toFixed(1) + "% MOS)";
   } else if (mos >= buyThreshold) {
     signal = "BUY";
     reason = "Margin of Safety ≥ " + buyThreshold + "% (+" + mos.toFixed(1) + "%)";
@@ -823,6 +849,7 @@ function getStockUrl(s, market) {
     ""
   ].join("/");
 }
+
 let magicEditIdx = null;
 
 function computeMagicFormulaMap(list) {
@@ -1064,10 +1091,16 @@ function recalcDcfModal() {
   const mos = val > 0 ? ((val - s.price) / val) * 100 : -100;
   const buyThreshold = activeTab === "US" ? 25 : 20;
   const isBank = s.magicParams && s.magicParams.isBank;
-  const roicBreach = !isBank && s.roic != null && Number(s.roic) < wacc;
+  const curWacc = parseFloat(document.getElementById("dWacc").value) || 0;
+  const roic = s.roic != null ? Number(s.roic) : null;
+  const profGrowth = s.profGrowth != null ? Number(s.profGrowth) : 0;
+
+  const isCompounder = !isBank && roic != null && roic >= 20 && profGrowth > 0;
+  const sellThreshold = isCompounder ? -50 : -20;
+  const roicBreach = !isBank && roic != null && roic < (curWacc - 2.0);
 
   let sig = "HOLD";
-  if (roicBreach || mos <= -20) {
+  if (roicBreach || mos <= sellThreshold) {
     sig = "SELL";
   } else if (mos >= buyThreshold) {
     sig = "BUY";
