@@ -160,8 +160,9 @@ def main():
     print("Fetching dynamic DCF fundamentals...")
     dcf_fundamentals = {"US": {}, "INDIA": {}}
 
-    for ticker, yf_sym in DEFAULT_US_TICKERS.items():
+    for ticker in DEFAULT_US_TICKERS:
         if ticker in us_prices:
+            yf_sym = ticker.replace(".", "-")
             data = fetch_dynamic_dcf_inputs(yf_sym, "US")
             if data:
                 dcf_fundamentals["US"][ticker] = data
