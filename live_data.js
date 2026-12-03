@@ -1,21 +1,21 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "03 Dec 2026, 04:50 PM IST",
+  "updated_at": "03 Dec 2026, 04:54 PM IST",
   "us_prices": {
-    "AAPL": 345.03,
-    "ADBE": 217.83,
-    "AMZN": 259.26,
-    "ANT": 120.9,
-    "AVGO": 344.27,
-    "BRK.B": 571.11,
-    "CDNS": 311.14,
-    "COST": 1095.74,
-    "GOOGL": 290.99,
-    "META": 632.73,
-    "MSFT": 467.89,
-    "NVDA": 151.18,
-    "SNPS": 431.64,
-    "TSLA": 430.33,
-    "V": 430.33
+    "AAPL": 344.98,
+    "ADBE": 217.43,
+    "AMZN": 259.12,
+    "ANT": 120.39,
+    "AVGO": 343.54,
+    "BRK.B": 570.81,
+    "CDNS": 311.02,
+    "COST": 1096.6,
+    "GOOGL": 290.79,
+    "META": 631.92,
+    "MSFT": 467.98,
+    "NVDA": 150.66,
+    "SNPS": 431.51,
+    "TSLA": 428.76,
+    "V": 429.83
   },
   "india_prices": {
     "RELIANCE": 1335.7,
@@ -164,13 +164,13 @@ window.LIVE_WATCHLIST_DATA = {
       "RELIANCE": {
         "baseFcf": 11866.13,
         "netCash": -241735.01,
-        "shares": null,
+        "shares": 1353.247,
         "growth": 5.2
       },
       "TCS": {
         "baseFcf": 39459.75,
         "netCash": 39216.0,
-        "shares": null,
+        "shares": 361.809,
         "growth": 5.0
       },
       "HDFCBANK": {
