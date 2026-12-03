@@ -264,6 +264,7 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
       <div style="display:flex;gap:8px;">
         <button class="btn" onclick="closeDcfModal()">Cancel</button>
         <button class="btn" style="background:var(--accent);color:#0f172a;" onclick="applyDcfModal()">Apply & Save DCF</button>
+        <button class="btn" id="btnUnlockDcf" onclick="unlockDcfModal()" title="Clear manual lock and use live Yahoo Finance FCF, Shares, Net Cash & Growth">↻ Use Auto-DCF</button>
       </div>
     </div>
   </div>
@@ -715,7 +716,7 @@ async function pullFromGist(notify = false) {
   }
 }
 
-function applyLiveData() {
+/*function applyLiveData() {
   if (!window.LIVE_WATCHLIST_DATA) return;
   const d = window.LIVE_WATCHLIST_DATA;
   document.getElementById("syncStatus").textContent = "Live Sync: " + d.updated_at;
@@ -724,6 +725,50 @@ function applyLiveData() {
     state[m].forEach(row => { if (map && map[row.ticker]) row.price = map[row.ticker]; });
     CATALOG[m].forEach(row => { if (map && map[row.ticker]) row.price = map[row.ticker]; });
   });
+  if (d.gold_sessions && d.gold_sessions.length) state.GOLD = d.gold_sessions;
+  saveState();
+}*/
+function applyLiveData() {
+  if (!window.LIVE_WATCHLIST_DATA) return;
+  const d = window.LIVE_WATCHLIST_DATA;
+  document.getElementById("syncStatus").textContent = "Live Sync: " + d.updated_at;
+
+  const syncRow = (row, m, map) => {
+    if (map && map[row.ticker]) row.price = map[row.ticker];
+
+    const liveDcf = d.dcfFundamentals && d.dcfFundamentals[m] && d.dcfFundamentals[m][row.ticker];
+    if (liveDcf && row.dcfParams && !row.dcfParams.manualLock) {
+      const p = row.dcfParams;
+      const isBank = row.magicParams && row.magicParams.isBank;
+
+      if (liveDcf.baseFcf) {
+        p.baseFcf = liveDcf.baseFcf;
+        row.fcf = m === "US"
+          ? ("$" + liveDcf.baseFcf + "B")
+          : ("₹" + Number(liveDcf.baseFcf).toLocaleString("en-IN") + " Cr");
+      }
+      if (liveDcf.shares) p.shares = liveDcf.shares;
+      if (!isBank && liveDcf.netCash != null) p.netCash = liveDcf.netCash;
+      if (liveDcf.growth != null) p.growth = liveDcf.growth;
+
+      const newDcf = computeTwoStageDcf(
+        Number(p.baseFcf) || 0,
+        Number(p.growth) || 10,
+        Number(p.wacc) || (m === "US" ? 9.5 : 10.5),
+        Number(p.terminal) || (m === "US" ? 3.0 : 4.5),
+        Number(p.netCash) || 0,
+        Number(p.shares) || 1
+      );
+      if (newDcf > 0) row.dcf = Number(newDcf.toFixed(2));
+    }
+  };
+
+  ["US", "INDIA"].forEach(m => {
+    const map = m === "US" ? d.us_prices : d.india_prices;
+    state[m].forEach(row => syncRow(row, m, map));
+    CATALOG[m].forEach(row => syncRow(row, m, map));
+  });
+
   if (d.gold_sessions && d.gold_sessions.length) state.GOLD = d.gold_sessions;
   saveState();
 }
@@ -1539,9 +1584,22 @@ function applyDcfModal() {
   const unitPrefix = activeTab === "US" ? "$" : "₹";
   const unitSuffix = activeTab === "US" ? "B" : " Cr";
   s.fcf = `${unitPrefix}${res.params.baseFcf.toLocaleString(activeTab === "US" ? "en-US" : "en-IN")}${unitSuffix}`;
+  s.dcfParams.manualLock = true;
   saveState();
   closeDcfModal();
   renderTable();
+}
+
+function unlockDcfModal() {
+  const s = state[activeTab][dcfEditIdx];
+  if (s && s.dcfParams) {
+    delete s.dcfParams.manualLock;
+  }
+  applyLiveData();
+  saveState();
+  document.getElementById("dcfModal").style.display = "none";
+  renderTable();
+  showToast("Reset " + s.ticker + " to live Auto-DCF inputs!");
 }
 
 function resetStockDcf() {
