@@ -4,6 +4,7 @@ import datetime
 import re
 import glob
 import requests
+import statistics
 from bs4 import BeautifulSoup
 import yfinance as yf
 
@@ -154,7 +155,23 @@ def main():
             bo_price = fetch_price(f"{key}.BO")
             if bo_price is not None:
                 india_prices[key] = bo_price
+        
+    # 3. Fetch dynamic DCF fundamentals (baseFcf, netCash, shares, 20%-haircut median growth)
+    print("Fetching dynamic DCF fundamentals...")
+    dcf_fundamentals = {"US": {}, "INDIA": {}}
 
+    for ticker, yf_sym in DEFAULT_US_TICKERS.items():
+        if ticker in us_prices:
+            data = fetch_dynamic_dcf_inputs(yf_sym, "US")
+            if data:
+                dcf_fundamentals["US"][ticker] = data
+
+    for ticker, yf_sym in DEFAULT_INDIA_TICKERS.items():
+        if ticker in india_prices:
+            data = fetch_dynamic_dcf_inputs(yf_sym, "INDIA")
+            if data:
+                dcf_fundamentals["INDIA"][ticker] = data
+        
     print("Fetching IBJA 24K Gold rates...")
     gold_sessions = fetch_ibja_gold()
 
@@ -163,15 +180,37 @@ def main():
         "us_prices": us_prices,
         "india_prices": india_prices,
         "gold_sessions": gold_sessions
+        "dcfFundamentals": dcf_fundamentals
     }
 
     with open("live_data.js", "w", encoding="utf-8") as f:
         f.write("window.LIVE_WATCHLIST_DATA = " + json.dumps(payload, indent=2) + ";\n")
 
-    send_ntfy_alerts({"US": us_prices, "INDIA": india_prices})
+    send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals)
     print(f"Done! Updated {len(us_prices)} US stocks, {len(india_prices)} India stocks, and {len(gold_sessions)} gold sessions.")
 
-def send_ntfy_alerts(live_prices):
+def compute_dcf_per_share(dp):
+    base_fcf = float(dp.get("baseFcf") or 0)
+    g = float(dp.get("growth") or 10) / 100.0
+    years = int(dp.get("years") or 5)
+    wacc = float(dp.get("wacc") or 10) / 100.0
+    term = float(dp.get("terminal") or 3) / 100.0
+    net_cash = float(dp.get("netCash") or 0)
+    shares = float(dp.get("shares") or 1)
+    if base_fcf <= 0 or shares <= 0 or wacc <= term:
+        return 0.0
+
+    pv_fcf = 0.0
+    fcf = base_fcf
+    for yr in range(1, years + 1):
+        fcf *= (1.0 + g)
+        pv_fcf += fcf / ((1.0 + wacc) ** yr)
+
+    term_val = (fcf * (1.0 + term)) / (wacc - term)
+    pv_term = term_val / ((1.0 + wacc) ** years)
+    return round((pv_fcf + pv_term + net_cash) / shares, 2)
+
+def send_ntfy_alerts(live_prices, dcf_fundamentals=None):
     topic = os.environ.get("NTFY_TOPIC", "").strip()
     token = os.environ.get("GIST_TOKEN", "").strip()
     if not topic or not token:
@@ -203,11 +242,40 @@ def send_ntfy_alerts(live_prices):
         buy_threshold = 25 if market == "US" else 20
         default_wacc = 9.5 if market == "US" else 10.5
 
+        #for stock in state.get(market, []):
+        #    ticker = stock.get("ticker", "")
+        #    dcf = float(stock.get("dcf") or 0)
+        #    old_price = float(stock.get("price") or 0)
+        #    new_price = float(live_prices.get(market, {}).get(ticker) or old_price)
+        #    if new_price <= 0 or dcf <= 0:
+        #        continue
         for stock in state.get(market, []):
             ticker = stock.get("ticker", "")
-            dcf = float(stock.get("dcf") or 0)
             old_price = float(stock.get("price") or 0)
             new_price = float(live_prices.get(market, {}).get(ticker) or old_price)
+
+            dp = stock.setdefault("dcfParams", {})
+            is_bank = bool((stock.get("magicParams") or {}).get("isBank"))
+            live_dcf_in = (dcf_fundamentals or {}).get(market, {}).get(ticker, {})
+
+            # Dynamically update DCF inputs unless manually locked in the UI modal
+            if live_dcf_in and not dp.get("manualLock"):
+                if live_dcf_in.get("baseFcf"):
+                    dp["baseFcf"] = live_dcf_in["baseFcf"]
+                    stock["fcf"] = f"${dp['baseFcf']}B" if market == "US" else f"₹{dp['baseFcf']:,.0f} Cr"
+                if live_dcf_in.get("shares"):
+                    dp["shares"] = live_dcf_in["shares"]
+                if not is_bank and live_dcf_in.get("netCash") is not None:
+                    dp["netCash"] = live_dcf_in["netCash"]
+                if live_dcf_in.get("growth") is not None:
+                    dp["growth"] = live_dcf_in["growth"]
+
+                new_dcf = compute_dcf_per_share(dp)
+                if new_dcf > 0 and new_dcf != float(stock.get("dcf") or 0):
+                    stock["dcf"] = new_dcf
+                    state_changed = True
+
+            dcf = float(stock.get("dcf") or 0)
             if new_price <= 0 or dcf <= 0:
                 continue
 
@@ -276,6 +344,69 @@ def send_ntfy_alerts(live_prices):
         print("Sent ntfy push notification.")
     else:
         print("No BUY or SELL alerts triggered.")
+
+def fetch_dynamic_dcf_inputs(yf_symbol, market):
+    scale = 1e9 if market == "US" else 1e7  # $ Billions for US, ₹ Crores for India
+    try:
+        t = yf.Ticker(yf_symbol)
+        info = t.info or {}
+
+        # 1. Diluted / Outstanding Shares
+        raw_shares = info.get("impliedSharesOutstanding") or info.get("sharesOutstanding")
+        shares = round(float(raw_shares) / scale, 3) if raw_shares and raw_shares > 0 else None
+
+        # 2. Net Cash (Total Cash - Total Debt)
+        cash = info.get("totalCash")
+        debt = info.get("totalDebt")
+        net_cash = round((float(cash or 0) - float(debt or 0)) / scale, 2) if (cash is not None or debt is not None) else None
+
+        # 3. Trailing Free Cash Flow (TTM)
+        raw_fcf = info.get("freeCashflow")
+        if not raw_fcf:
+            ocf = info.get("operatingCashflow")
+            cf = t.cashflow
+            if ocf and cf is not None and not cf.empty and "Capital Expenditure" in cf.index:
+                capex = abs(float(cf.loc["Capital Expenditure"].dropna().iloc[0]))
+                raw_fcf = float(ocf) - capex
+        base_fcf = round(float(raw_fcf) / scale, 2) if raw_fcf and float(raw_fcf) > 0 else None
+
+        # 4. Multi-year median Sales & Earnings growth with 20% haircut (0.80x)
+        growth_samples = []
+        fin = t.financials
+        if fin is not None and not fin.empty:
+            for row_name in ["Total Revenue", "Net Income"]:
+                if row_name in fin.index:
+                    vals = [float(v) for v in fin.loc[row_name].dropna().tolist() if v is not None]
+                    # Yahoo columns are newest -> oldest; compute YoY rates
+                    for i in range(len(vals) - 1):
+                        curr_v, prev_v = vals[i], vals[i + 1]
+                        if prev_v > 0 and curr_v > 0:
+                            yoy = ((curr_v / prev_v) - 1.0) * 100.0
+                            if -30.0 <= yoy <= 80.0:
+                                growth_samples.append(yoy)
+
+        # Fallback to trailing quarterly rev/earnings growth if annual rows unavailable
+        if not growth_samples:
+            for k in ["revenueGrowth", "earningsGrowth"]:
+                g = info.get(k)
+                if g is not None and -0.30 <= float(g) <= 0.80:
+                    growth_samples.append(float(g) * 100.0)
+
+        haircut_growth = None
+        if growth_samples:
+            med_growth = statistics.median(growth_samples)
+            # Apply 20% margin-of-safety haircut and clamp to sensible [5%, 25%] range
+            haircut_growth = round(max(5.0, min(25.0, med_growth * 0.80)), 1)
+
+        return {
+            "baseFcf": base_fcf,
+            "netCash": net_cash,
+            "shares": shares,
+            "growth": haircut_growth
+        }
+    except Exception as e:
+        print(f"DCF fundamentals fetch skipped for {yf_symbol}: {e}")
+        return {}
 
 if __name__ == "__main__":
     main()
