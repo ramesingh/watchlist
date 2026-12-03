@@ -179,7 +179,7 @@ def main():
         "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
         "us_prices": us_prices,
         "india_prices": india_prices,
-        "gold_sessions": gold_sessions
+        "gold_sessions": gold_sessions,
         "dcfFundamentals": dcf_fundamentals
     }
 
