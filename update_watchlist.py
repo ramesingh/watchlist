@@ -346,65 +346,76 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None):
     else:
         print("No BUY or SELL alerts triggered.")
 
-def fetch_dynamic_dcf_inputs(yf_symbol, market):
+def _extract_native_currency_dcf(yf_symbol, market):
+    expected_cur = "USD" if market == "US" else "INR"
     scale = 1e9 if market == "US" else 1e7  # $ Billions for US, ₹ Crores for India
+
+    t = yf.Ticker(yf_symbol)
+    info = t.info or {}
+    fin_cur = info.get("financialCurrency") or info.get("currency") or expected_cur
+
+    # Reject cross-listed ADR currency mismatches (e.g., USD fields on an .NS/.BO ticker)
+    if fin_cur != expected_cur:
+        return None
+
+    # 1. Diluted / Outstanding Shares
+    raw_shares = info.get("impliedSharesOutstanding") or info.get("sharesOutstanding")
+    shares = round(float(raw_shares) / scale, 3) if raw_shares and float(raw_shares) > 0 else None
+
+    # 2. Net Cash (Total Cash - Total Debt) in native INR / USD
+    cash = info.get("totalCash")
+    debt = info.get("totalDebt")
+    net_cash = (
+        round((float(cash or 0) - float(debt or 0)) / scale, 2)
+        if (cash is not None or debt is not None) else None
+    )
+
+    # 3. Trailing Free Cash Flow (TTM) in native INR / USD
+    raw_fcf = info.get("freeCashflow")
+    if not raw_fcf:
+        ocf = info.get("operatingCashflow")
+        cf = t.cashflow
+        if ocf and cf is not None and not cf.empty and "Capital Expenditure" in cf.index:
+            capex = abs(float(cf.loc["Capital Expenditure"].dropna().iloc[0]))
+            raw_fcf = float(ocf) - capex
+    base_fcf = round(float(raw_fcf) / scale, 2) if raw_fcf and float(raw_fcf) > 0 else None
+
+    # 4. Multi-year Sales & Net Income CAGR (oldest -> newest) with 20% haircut (0.80x)
+    cagr_samples = []
+    fin = t.financials
+    if fin is not None and not fin.empty:
+        for row_name in ["Total Revenue", "Net Income"]:
+            if row_name in fin.index:
+                vals = [float(v) for v in fin.loc[row_name].dropna().tolist() if v is not None]
+                # Yahoo columns are newest -> oldest; compute full-span CAGR if >= 2 years
+                if len(vals) >= 2 and vals[0] > 0 and vals[-1] > 0:
+                    n_years = len(vals) - 1
+                    cagr = (((vals[0] / vals[-1]) ** (1.0 / n_years)) - 1.0) * 100.0
+                    if -20.0 <= cagr <= 60.0:
+                        cagr_samples.append(cagr)
+
+    haircut_growth = None
+    if len(cagr_samples) >= 2:
+        med_cagr = statistics.median(cagr_samples)
+        haircut_growth = round(max(5.0, min(25.0, med_cagr * 0.80)), 1)
+
+    return {
+        "baseFcf": base_fcf,
+        "netCash": net_cash,
+        "shares": shares,
+        "growth": haircut_growth
+    }
+
+
+def fetch_dynamic_dcf_inputs(yf_symbol, market):
     try:
-        t = yf.Ticker(yf_symbol)
-        info = t.info or {}
-
-        # 1. Diluted / Outstanding Shares
-        raw_shares = info.get("impliedSharesOutstanding") or info.get("sharesOutstanding")
-        shares = round(float(raw_shares) / scale, 3) if raw_shares and raw_shares > 0 else None
-
-        # 2. Net Cash (Total Cash - Total Debt)
-        cash = info.get("totalCash")
-        debt = info.get("totalDebt")
-        net_cash = round((float(cash or 0) - float(debt or 0)) / scale, 2) if (cash is not None or debt is not None) else None
-
-        # 3. Trailing Free Cash Flow (TTM)
-        raw_fcf = info.get("freeCashflow")
-        if not raw_fcf:
-            ocf = info.get("operatingCashflow")
-            cf = t.cashflow
-            if ocf and cf is not None and not cf.empty and "Capital Expenditure" in cf.index:
-                capex = abs(float(cf.loc["Capital Expenditure"].dropna().iloc[0]))
-                raw_fcf = float(ocf) - capex
-        base_fcf = round(float(raw_fcf) / scale, 2) if raw_fcf and float(raw_fcf) > 0 else None
-
-        # 4. Multi-year median Sales & Earnings growth with 20% haircut (0.80x)
-        growth_samples = []
-        fin = t.financials
-        if fin is not None and not fin.empty:
-            for row_name in ["Total Revenue", "Net Income"]:
-                if row_name in fin.index:
-                    vals = [float(v) for v in fin.loc[row_name].dropna().tolist() if v is not None]
-                    # Yahoo columns are newest -> oldest; compute YoY rates
-                    for i in range(len(vals) - 1):
-                        curr_v, prev_v = vals[i], vals[i + 1]
-                        if prev_v > 0 and curr_v > 0:
-                            yoy = ((curr_v / prev_v) - 1.0) * 100.0
-                            if -30.0 <= yoy <= 80.0:
-                                growth_samples.append(yoy)
-
-        # Fallback to trailing quarterly rev/earnings growth if annual rows unavailable
-        if not growth_samples:
-            for k in ["revenueGrowth", "earningsGrowth"]:
-                g = info.get(k)
-                if g is not None and -0.30 <= float(g) <= 0.80:
-                    growth_samples.append(float(g) * 100.0)
-
-        haircut_growth = None
-        if growth_samples:
-            med_growth = statistics.median(growth_samples)
-            # Apply 20% margin-of-safety haircut and clamp to sensible [5%, 25%] range
-            haircut_growth = round(max(5.0, min(25.0, med_growth * 0.80)), 1)
-
-        return {
-            "baseFcf": base_fcf,
-            "netCash": net_cash,
-            "shares": shares,
-            "growth": haircut_growth
-        }
+        res = _extract_native_currency_dcf(yf_symbol, market)
+        # If NSE (.NS) returned ADR USD currency, retry on BSE (.BO) for native INR statements
+        if res is None and market == "INDIA":
+            alt_sym = yf_symbol.replace(".NS", ".BO") if yf_symbol.endswith(".NS") else yf_symbol.replace(".BO", ".NS")
+            if alt_sym != yf_symbol:
+                res = _extract_native_currency_dcf(alt_sym, market)
+        return res or {}
     except Exception as e:
         print(f"DCF fundamentals fetch skipped for {yf_symbol}: {e}")
         return {}
