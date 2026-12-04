@@ -155,15 +155,6 @@ def main():
             bo_price = fetch_price(f"{key}.BO")
             if bo_price is not None:
                 india_prices[key] = bo_price
-
-    # For any ticker in DEFAULT_INDIA_TICKERS that yfinance missed (like "NSE": "544937.BO"), call fetch_screener_india_fallback
-    for ticker, yf_sym in DEFAULT_INDIA_TICKERS.items():
-        if ticker not in india_prices:
-            fb = fetch_screener_india_fallback(ticker, yf_sym)
-            if fb.get("price"):
-                india_prices[ticker] = fb["price"]
-            if fb:
-                dcf_fundamentals["INDIA"][ticker] = fb
     
     # 3. Fetch dynamic DCF fundamentals (baseFcf, netCash, shares, 20%-haircut median growth)
     print("Fetching dynamic DCF fundamentals...")
@@ -181,7 +172,25 @@ def main():
             data = fetch_dynamic_dcf_inputs(yf_sym, "INDIA")
             if data:
                 dcf_fundamentals["INDIA"][ticker] = data
-        
+
+    # For any Indian ticker that yfinance missed (like "NSE": "544937.BO"), call fetch_screener_india_fallback
+    # and for US ticker call fetch_us_ipo_fallback()
+    for ticker in DEFAULT_US_TICKERS:
+        if ticker not in us_prices:
+            fb = fetch_us_ipo_fallback(ticker)
+            if fb.get("price"):
+                us_prices[ticker] = fb["price"]
+            if fb:
+                dcf_fundamentals["US"][ticker] = fb
+
+    for ticker, yf_sym in DEFAULT_INDIA_TICKERS.items():
+        if ticker not in india_prices:
+            fb = fetch_screener_india_fallback(ticker, yf_sym)
+            if fb.get("price"):
+                india_prices[ticker] = fb["price"]
+            if fb:
+                dcf_fundamentals["INDIA"][ticker] = fb
+    
     print("Fetching IBJA 24K Gold rates...")
     gold_sessions = fetch_ibja_gold()
 
@@ -435,6 +444,90 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
                 continue
     return out
 
+_SEC_CIK_MAP = None
+
+def _get_sec_cik(ticker, headers):
+    global _SEC_CIK_MAP
+    if _SEC_CIK_MAP is None:
+        try:
+            r = requests.get("https://sec.gov", headers=headers, timeout=12)
+            if r.status_code == 200:
+                _SEC_CIK_MAP = {
+                    v["ticker"].upper(): str(v["cik_str"]).zfill(10)
+                    for v in r.json().values()
+                }
+            else:
+                _SEC_CIK_MAP = {}
+        except Exception:
+            _SEC_CIK_MAP = {}
+    return _SEC_CIK_MAP.get(ticker.upper().replace(".", "-"))
+
+
+def fetch_us_ipo_fallback(ticker):
+    """Fallback for newly listed US stocks (NASDAQ/NYSE) using fast_info + SEC EDGAR XBRL."""
+    out = {}
+    yf_sym = ticker.replace(".", "-")
+    try:
+        t = yf.Ticker(yf_sym)
+        hist = t.history(period="5d")
+        if not hist.empty:
+            out["price"] = round(float(hist["Close"].dropna().iloc[-1]), 2)
+    except Exception:
+        pass
+
+    # SEC EDGAR requires a descriptive User-Agent header
+    sec_headers = {"User-Agent": "WatchlistTracker/1.0 (ramesingh@https://github.com)"}
+    cik = _get_sec_cik(ticker, sec_headers)
+    if not cik:
+        return out
+
+    try:
+        url = f"https://sec.gov{cik}.json"
+        r = requests.get(url, headers=sec_headers, timeout=15)
+        if r.status_code != 200:
+            return out
+        facts = r.json().get("facts", {}).get("us-gaap", {})
+
+        def latest_yoy_from_tag(tags):
+            for tag in tags:
+                units = facts.get(tag, {}).get("units", {}).get("USD", [])
+                # Filter single-quarter (~90-day) 10-Q/10-K entries sorted newest -> oldest
+                q_items = []
+                for item in units:
+                    if item.get("form") in ("10-Q", "10-K") and item.get("start") and item.get("end"):
+                        # Keep quarterly durations (75-105 days)
+                        from datetime import date
+                        d1 = date.fromisoformat(item["start"])
+                        d2 = date.fromisoformat(item["end"])
+                        if 75 <= (d2 - d1).days <= 105:
+                            q_items.append((item["end"], float(item["val"])))
+                # Deduplicate by period end date, newest first
+                dedup = {}
+                for end_dt, val in sorted(q_items, key=lambda x: x[0], reverse=True):
+                    if end_dt not in dedup:
+                        dedup[end_dt] = val
+                vals = list(dedup.values())
+                if len(vals) >= 5 and vals[4] > 0:
+                    return round(((vals[0] / vals[4]) - 1.0) * 100.0, 2)
+            return None
+
+        rev_g = latest_yoy_from_tag([
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "Revenues",
+            "SalesRevenueNet"
+        ])
+        if rev_g is not None and -80.0 <= rev_g <= 300.0:
+            out["revGrowth"] = rev_g
+
+        prof_g = latest_yoy_from_tag(["NetIncomeLoss"])
+        if prof_g is not None and -150.0 <= prof_g <= 300.0:
+            out["profGrowth"] = prof_g
+
+    except Exception as e:
+        print(f"SEC EDGAR fallback skipped for {ticker}: {e}")
+
+    return out
+
 def fetch_dynamic_dcf_inputs(yf_symbol, market):
     expected_cur = "USD" if market == "US" else "INR"
     scale = 1e9 if market == "US" else 1e7  # $ Billions for US, ₹ Crores for India
@@ -595,15 +688,15 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             if -50.0 <= roe_calc <= 100.0:
                 roic_val = round(roe_calc, 1)
 
-        if market == "INDIA" and (rev_growth is None or prof_growth is None):
-            fb = fetch_screener_india_fallback(base_ticker, yf_symbol)
+        if rev_growth is None or prof_growth is None:
+            fb = fetch_us_ipo_fallback(base_ticker) if market == "US" else fetch_screener_india_fallback(base_ticker, yf_symbol)
             if rev_growth is None and fb.get("revGrowth") is not None:
                 rev_growth = fb["revGrowth"]
             if prof_growth is None and fb.get("profGrowth") is not None:
                 prof_growth = fb["profGrowth"]
             if roic_val is None and fb.get("roic") is not None:
                 roic_val = fb["roic"]
-
+        
         magic_out = None
         if ebit_raw is not None and nwc_raw is not None and nfa_raw is not None:
             magic_out = {
