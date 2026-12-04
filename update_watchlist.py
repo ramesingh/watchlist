@@ -269,6 +269,22 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None):
                     stock["dcf"] = new_dcf
                     state_changed = True
 
+            # Dynamically update YoY Growth, ROIC, and Magic Formula inputs
+            if live_dcf_in:
+                if live_dcf_in.get("revGrowth") is not None and live_dcf_in["revGrowth"] != stock.get("revGrowth"):
+                    stock["revGrowth"] = live_dcf_in["revGrowth"]
+                    state_changed = True
+                if live_dcf_in.get("profGrowth") is not None and live_dcf_in["profGrowth"] != stock.get("profGrowth"):
+                    stock["profGrowth"] = live_dcf_in["profGrowth"]
+                    state_changed = True
+                if live_dcf_in.get("roic") is not None and not dp.get("roicLock") and live_dcf_in["roic"] != stock.get("roic"):
+                    stock["roic"] = live_dcf_in["roic"]
+                    state_changed = True
+                if not is_bank and live_dcf_in.get("magicParams") and not (stock.get("magicParams") or {}).get("manualLock"):
+                    if live_dcf_in["magicParams"] != stock.get("magicParams"):
+                        stock["magicParams"] = live_dcf_in["magicParams"]
+                        state_changed = True
+                        
             dcf = float(stock.get("dcf") or 0)
             if new_price <= 0 or dcf <= 0:
                 continue
