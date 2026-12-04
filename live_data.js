@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "04 Dec 2026, 02:28 PM IST",
+  "updated_at": "04 Dec 2026, 02:31 PM IST",
   "us_prices": {
     "AAPL": 346.85,
     "ADBE": 217.81,
@@ -15,8 +15,8 @@ window.LIVE_WATCHLIST_DATA = {
     "NVDA": 150.57,
     "SNPS": 425.95,
     "TSLA": 424.76,
-    "V": 430.33,
-    "BRK-B": 574.46
+    "V": 434.11,
+    "BRK-B": 580.43
   },
   "india_prices": {
     "RELIANCE": 1341.6,
@@ -274,7 +274,7 @@ window.LIVE_WATCHLIST_DATA = {
         }
       },
       "BRK-B": {
-        "price": 574.46
+        "price": 580.43
       }
     },
     "INDIA": {
