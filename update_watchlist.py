@@ -390,9 +390,15 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                     capex = abs(float(cf.loc["Capital Expenditure"].dropna().iloc[0]))
                     raw_fcf = float(ocf) - capex
 
-        # Normalize heavy expansion capex for high-growth (>=25% rev growth) cash-generative companies
-        rev_g = float(info.get("revenueGrowth") or 0)
-        if ocf and float(ocf) > 0 and rev_g >= 0.25:
+        # Normalize heavy expansion capex for high-growth (>=20% annual rev CAGR) cash-generative companies
+        rev_cagr = float(info.get("revenueGrowth") or 0)
+        fin = t.financials
+        if fin is not None and not fin.empty and "Total Revenue" in fin.index:
+            rev_vals = [float(v) for v in fin.loc["Total Revenue"].dropna().tolist() if v is not None]
+            if len(rev_vals) >= 2 and rev_vals[0] > 0 and rev_vals[-1] > 0:
+                rev_cagr = ((rev_vals[0] / rev_vals[-1]) ** (1.0 / (len(rev_vals) - 1))) - 1.0
+
+        if ocf and float(ocf) > 0 and rev_cagr >= 0.20:
             if not raw_fcf or float(raw_fcf) < (0.35 * float(ocf)):
                 raw_fcf = 0.75 * float(ocf)
 
