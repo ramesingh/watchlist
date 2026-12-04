@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "04 Dec 2026, 11:12 AM IST",
+  "updated_at": "04 Dec 2026, 11:14 AM IST",
   "us_prices": {
     "AAPL": 346.85,
     "ADBE": 217.81,
@@ -76,281 +76,281 @@ window.LIVE_WATCHLIST_DATA = {
   "dcfFundamentals": {
     "US": {
       "AAPL": {
-        "baseFcf": 136.06,
-        "netCash": 80.21,
-        "shares": null,
+        "baseFcf": 105.66,
+        "netCash": 42.46,
+        "shares": 14.532,
         "growth": 7.4
       },
       "MSFT": {
-        "baseFcf": 66.99,
-        "netCash": 36.35,
-        "shares": null,
+        "baseFcf": 2.99,
+        "netCash": -33.07,
+        "shares": 7.426,
         "growth": 15.5
       },
       "NVDA": {
-        "baseFcf": 96.68,
-        "netCash": 22.25,
-        "shares": null,
+        "baseFcf": 99.24,
+        "netCash": 81.83,
+        "shares": 24.147,
         "growth": null
       },
       "GOOGL": {
-        "baseFcf": 73.27,
-        "netCash": 68.69,
-        "shares": null,
+        "baseFcf": null,
+        "netCash": 183.45,
+        "shares": 12.294,
         "growth": 17.1
       },
       "ANT": {
-        "baseFcf": null,
-        "netCash": null,
-        "shares": null,
+        "baseFcf": 4.47,
+        "netCash": -3.14,
+        "shares": 13.367,
         "growth": null
       },
       "COST": {
-        "baseFcf": 9.38,
-        "netCash": null,
-        "shares": null,
+        "baseFcf": 6.75,
+        "netCash": 11.12,
+        "shares": 0.443,
         "growth": 8.5
       },
       "ADBE": {
-        "baseFcf": 9.85,
-        "netCash": null,
-        "shares": null,
+        "baseFcf": 9.35,
+        "netCash": -1.14,
+        "shares": 0.389,
         "growth": 10.0
       },
       "SNPS": {
-        "baseFcf": 1.35,
-        "netCash": null,
-        "shares": null,
+        "baseFcf": 3.43,
+        "netCash": -7.23,
+        "shares": 0.192,
         "growth": 10.3
       },
       "CDNS": {
-        "baseFcf": 1.59,
-        "netCash": 0.07,
-        "shares": null,
+        "baseFcf": 1.75,
+        "netCash": -1.2,
+        "shares": 0.274,
         "growth": 9.4
       },
       "AMZN": {
-        "baseFcf": 7.7,
-        "netCash": null,
-        "shares": null,
+        "baseFcf": null,
+        "netCash": -190.61,
+        "shares": 10.813,
         "growth": null
       },
       "META": {
-        "baseFcf": 46.11,
-        "netCash": 27.52,
-        "shares": null,
+        "baseFcf": 99.82,
+        "netCash": -4.87,
+        "shares": 2.556,
         "growth": 23.0
       },
       "TSLA": {
-        "baseFcf": 6.22,
-        "netCash": null,
-        "shares": null,
+        "baseFcf": 5.21,
+        "netCash": 29.0,
+        "shares": 3.953,
         "growth": null
       },
       "AVGO": {
-        "baseFcf": 26.91,
-        "netCash": null,
-        "shares": null,
+        "baseFcf": 30.6,
+        "netCash": -35.44,
+        "shares": 4.774,
         "growth": 20.2
       },
       "V": {
-        "baseFcf": 22.06,
-        "netCash": 0.09,
-        "shares": null,
+        "baseFcf": 20.98,
+        "netCash": -8.78,
+        "shares": 1.866,
         "growth": 9.1
       }
     },
     "INDIA": {
       "RELIANCE": {
-        "baseFcf": 69197.0,
-        "netCash": 139096.0,
+        "baseFcf": 139543.5,
+        "netCash": -102639.01,
         "shares": null,
         "growth": 5.2
       },
       "TCS": {
-        "baseFcf": 47948.0,
-        "netCash": 822.0,
+        "baseFcf": 39459.75,
+        "netCash": 40038.0,
         "shares": null,
         "growth": 5.0
       },
       "INFY": {
-        "baseFcf": 373.3,
-        "netCash": 104.3,
-        "shares": null,
-        "growth": 5.0
+        "baseFcf": 30685.68,
+        "netCash": 38396.61,
+        "shares": 405.066,
+        "growth": 5.9
       },
       "HDFCBANK": {
         "baseFcf": 106577.63,
-        "netCash": 842993.57,
-        "shares": null,
+        "netCash": 512650.16,
+        "shares": 1543.49,
         "growth": 16.0
       },
       "ICICIBANK": {
         "baseFcf": 63595.42,
-        "netCash": 719690.26,
-        "shares": null,
+        "netCash": 699390.9,
+        "shares": 718.611,
         "growth": 14.0
       },
       "BSE": {
-        "baseFcf": 2588.52,
-        "netCash": 2113.14,
-        "shares": null,
+        "baseFcf": 3375.73,
+        "netCash": 10491.95,
+        "shares": 40.613,
         "growth": null
       },
       "TRENT": {
-        "baseFcf": 904.77,
-        "netCash": 264.23,
-        "shares": null,
+        "baseFcf": 1109.5,
+        "netCash": -1147.49,
+        "shares": 53.323,
         "growth": 25.0
       },
       "DMART": {
         "baseFcf": null,
-        "netCash": 2.33,
-        "shares": null,
+        "netCash": -4064.74,
+        "shares": 65.233,
         "growth": 9.9
       },
       "ITC": {
-        "baseFcf": 16281.42,
-        "netCash": 12095.27,
-        "shares": null,
+        "baseFcf": 15217.35,
+        "netCash": 33126.69,
+        "shares": 1253.27,
         "growth": 5.0
       },
       "BHARTIARTL": {
-        "baseFcf": 75515.4,
-        "netCash": 2085.0,
-        "shares": null,
+        "baseFcf": 53351.54,
+        "netCash": -149265.11,
+        "shares": 623.945,
         "growth": 24.9
       },
       "BAJFINANCE": {
         "baseFcf": null,
-        "netCash": 12009.41,
-        "shares": null,
+        "netCash": -402276.07,
+        "shares": 633.805,
         "growth": 16.3
       },
       "SUNPHARMA": {
-        "baseFcf": 8809.81,
-        "netCash": 3140.59,
-        "shares": null,
+        "baseFcf": 7542.94,
+        "netCash": 33469.42,
+        "shares": 239.933,
         "growth": 8.4
       },
       "PIDILITIND": {
-        "baseFcf": 2235.68,
-        "netCash": 265.69,
-        "shares": null,
+        "baseFcf": 1567.15,
+        "netCash": 3800.36,
+        "shares": 101.856,
         "growth": 12.7
       },
       "CAMS": {
-        "baseFcf": 443.71,
-        "netCash": null,
-        "shares": null,
+        "baseFcf": 285.77,
+        "netCash": 815.93,
+        "shares": 24.865,
         "growth": 13.8
       },
       "HDFCAMC": {
-        "baseFcf": 2505.19,
-        "netCash": 6921.2,
-        "shares": null,
+        "baseFcf": 2537.53,
+        "netCash": 6966.27,
+        "shares": 42.926,
         "growth": 20.0
       },
       "ABBOTINDIA": {
-        "baseFcf": 1278.32,
-        "netCash": 2330.05,
-        "shares": null,
+        "baseFcf": 457.06,
+        "netCash": 3730.55,
+        "shares": 2.125,
         "growth": 10.7
       },
       "BRITANNIA": {
-        "baseFcf": 2406.03,
-        "netCash": 1529.76,
-        "shares": null,
+        "baseFcf": 2511.48,
+        "netCash": 694.89,
+        "shares": 24.087,
         "growth": 5.0
       },
       "CDSL": {
-        "baseFcf": 345.92,
-        "netCash": 710.92,
-        "shares": null,
+        "baseFcf": 422.1,
+        "netCash": 1475.47,
+        "shares": 20.9,
         "growth": 18.2
       },
       "NSDL": {
-        "baseFcf": 578.01,
-        "netCash": 1393.95,
-        "shares": null,
+        "baseFcf": 385.55,
+        "netCash": 3173.44,
+        "shares": 20.0,
         "growth": 12.7
       },
       "ETERNAL": {
-        "baseFcf": null,
-        "netCash": 11019.0,
-        "shares": null,
+        "baseFcf": 60802.38,
+        "netCash": 780948.01,
+        "shares": 921.277,
         "growth": null
       },
       "GILLETTE": {
-        "baseFcf": 563.36,
-        "netCash": 5.13,
-        "shares": null,
+        "baseFcf": 687.78,
+        "netCash": 597.99,
+        "shares": 3.259,
         "growth": 16.9
       },
       "HINDUNILVR": {
-        "baseFcf": 9638.0,
-        "netCash": 124.0,
-        "shares": null,
+        "baseFcf": 9260.75,
+        "netCash": 8258.0,
+        "shares": 234.959,
         "growth": 6.6
       },
       "IRCTC": {
-        "baseFcf": 1195.15,
-        "netCash": 0.45,
-        "shares": null,
+        "baseFcf": 1047.47,
+        "netCash": 3709.5,
+        "shares": 80.0,
         "growth": 10.1
       },
       "JIOFIN": {
         "baseFcf": null,
-        "netCash": 119984.05,
-        "shares": null,
+        "netCash": 91039.26,
+        "shares": 685.314,
         "growth": null
       },
       "KWIL": {
-        "baseFcf": null,
-        "netCash": 5.7,
-        "shares": null,
+        "baseFcf": 185.4,
+        "netCash": -303.2,
+        "shares": 234.959,
         "growth": null
       },
       "LENSKART": {
-        "baseFcf": 841.13,
-        "netCash": 198.4,
-        "shares": null,
+        "baseFcf": 1123.05,
+        "netCash": 690.88,
+        "shares": 173.249,
         "growth": null
       },
       "MUTHOOTFIN": {
         "baseFcf": null,
-        "netCash": 2462.82,
-        "shares": null,
+        "netCash": -160330.71,
+        "shares": 40.147,
         "growth": 25.0
       },
       "NESTLEIND": {
-        "baseFcf": 925.89,
-        "netCash": null,
-        "shares": null,
+        "baseFcf": 3655.95,
+        "netCash": 1332.27,
+        "shares": 192.831,
         "growth": 16.0
       },
       "PGHH": {
-        "baseFcf": 874.54,
-        "netCash": 4.56,
-        "shares": null,
+        "baseFcf": 663.38,
+        "netCash": 730.45,
+        "shares": 3.246,
         "growth": 7.3
       },
       "PROTEAN": {
-        "baseFcf": 11.69,
-        "netCash": 498.93,
-        "shares": null,
+        "baseFcf": 90.83,
+        "netCash": 680.51,
+        "shares": 4.078,
         "growth": 5.0
       },
       "URBANCO": {
         "baseFcf": null,
-        "netCash": 353.25,
-        "shares": null,
+        "netCash": 1981.94,
+        "shares": 164.305,
         "growth": null
       },
       "WAAREERTL": {
-        "baseFcf": 164.45,
-        "netCash": 48.82,
-        "shares": null,
+        "baseFcf": 140.2,
+        "netCash": -1086.96,
+        "shares": 10.438,
         "growth": null
       }
     }
