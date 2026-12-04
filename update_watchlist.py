@@ -370,13 +370,13 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
         t = yf.Ticker(yf_symbol)
         info = t.info or {}
         fin_cur = info.get("financialCurrency") or info.get("currency") or expected_cur
-        fx_spot, fx_cagr = get_live_fx_and_cagr(fin_cur, expected_cur)
+        fx_spot, fx_cagr = 1.0, 0.0
 
         # 1. Diluted / Outstanding Shares (currency-independent)
         raw_shares = info.get("impliedSharesOutstanding") or info.get("sharesOutstanding")
         shares = round(float(raw_shares) / scale, 3) if raw_shares and float(raw_shares) > 0 else None
 
-        # 2. Trailing Free Cash Flow (TTM) -> dynamically converted to native trading currency
+        # 2. Trailing Free Cash Flow (TTM)
         raw_fcf = info.get("freeCashflow")
         if not raw_fcf:
             cf = t.cashflow
@@ -387,14 +387,25 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                     ocf = float(cf.loc["Operating Cash Flow"].dropna().iloc[0])
                     capex = abs(float(cf.loc["Capital Expenditure"].dropna().iloc[0]))
                     raw_fcf = ocf - capex
-        base_fcf = round((float(raw_fcf) * fx_spot) / scale, 2) if raw_fcf and float(raw_fcf) > 0 else None
+        base_fcf = round(float(raw_fcf) / scale, 2) if raw_fcf and float(raw_fcf) > 0 else None
 
-        # 3. Net Cash (Total Cash - Total Debt) -> dynamically converted to native trading currency
+        # 3. Net Cash (Total Cash - Total Debt)
         net_cash = None
         if info.get("totalCash") is not None or info.get("totalDebt") is not None:
-            net_cash = round(((float(info.get("totalCash") or 0) - float(info.get("totalDebt") or 0)) * fx_spot) / scale, 2)
+            net_cash = round((float(info.get("totalCash") or 0) - float(info.get("totalDebt") or 0)) / scale, 2)
 
-        # 4. Multi-year Sales & Net Income CAGR (adjusted for FX if reporting currency differs) + 20% haircut
+        # 4. Data-driven currency mismatch check (catches INFY.NS where Yahoo serves USD FCF/Cash)
+        spot_price = info.get("currentPrice") or info.get("regularMarketPrice") or 0
+        if market == "INDIA" and spot_price > 0 and shares and base_fcf and base_fcf > 0:
+            p_to_fcf = (float(spot_price) * shares) / base_fcf
+            if fin_cur == "USD" or p_to_fcf > 250.0:
+                usd_inr, usd_inr_cagr = get_live_fx_and_cagr("USD", "INR")
+                base_fcf = round(base_fcf * usd_inr, 2)
+                if net_cash is not None:
+                    net_cash = round(net_cash * usd_inr, 2)
+                fx_cagr = usd_inr_cagr
+
+        # 5. Multi-year Sales & Net Income CAGR (adjusted for FX if converted) + 20% haircut
         cagr_samples = []
         fin = t.financials
         if fin is not None and not fin.empty:
