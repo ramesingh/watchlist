@@ -376,23 +376,41 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
         raw_shares = info.get("impliedSharesOutstanding") or info.get("sharesOutstanding")
         shares = round(float(raw_shares) / scale, 3) if raw_shares and float(raw_shares) > 0 else None
 
-        # 2. Trailing Free Cash Flow (TTM)
+        # 2. Trailing Free Cash Flow (TTM) with Growth-CapEx Normalization
+        ocf = info.get("operatingCashflow")
         raw_fcf = info.get("freeCashflow")
-        if not raw_fcf:
-            cf = t.cashflow
-            if cf is not None and not cf.empty:
+        cf = t.cashflow
+        if cf is not None and not cf.empty:
+            if not ocf and "Operating Cash Flow" in cf.index and not cf.loc["Operating Cash Flow"].dropna().empty:
+                ocf = float(cf.loc["Operating Cash Flow"].dropna().iloc[0])
+            if not raw_fcf:
                 if "Free Cash Flow" in cf.index and not cf.loc["Free Cash Flow"].dropna().empty:
                     raw_fcf = float(cf.loc["Free Cash Flow"].dropna().iloc[0])
-                elif "Operating Cash Flow" in cf.index and "Capital Expenditure" in cf.index:
-                    ocf = float(cf.loc["Operating Cash Flow"].dropna().iloc[0])
+                elif ocf and "Capital Expenditure" in cf.index and not cf.loc["Capital Expenditure"].dropna().empty:
                     capex = abs(float(cf.loc["Capital Expenditure"].dropna().iloc[0]))
-                    raw_fcf = ocf - capex
+                    raw_fcf = float(ocf) - capex
+
+        # Normalize heavy expansion capex for high-growth (>=25% rev growth) cash-generative companies
+        rev_g = float(info.get("revenueGrowth") or 0)
+        if ocf and float(ocf) > 0 and rev_g >= 0.25:
+            if not raw_fcf or float(raw_fcf) < (0.35 * float(ocf)):
+                raw_fcf = 0.75 * float(ocf)
+
         base_fcf = round(float(raw_fcf) / scale, 2) if raw_fcf and float(raw_fcf) > 0 else None
 
-        # 3. Net Cash (Total Cash - Total Debt)
+        # 3. Full Treasury Net Cash (Cash + Short/Long-Term Investments - Total Debt)
         net_cash = None
-        if info.get("totalCash") is not None or info.get("totalDebt") is not None:
-            net_cash = round((float(info.get("totalCash") or 0) - float(info.get("totalDebt") or 0)) / scale, 2)
+        cash_val = float(info.get("totalCash") or 0)
+        debt_val = float(info.get("totalDebt") or 0)
+        lt_inv = 0.0
+        bs = t.balance_sheet
+        if bs is not None and not bs.empty:
+            for k in ["Investments And Advances", "Investmentin Financial Assets", "Available For Sale Securities"]:
+                if k in bs.index and not bs.loc[k].dropna().empty:
+                    lt_inv = max(0.0, float(bs.loc[k].dropna().iloc[0]))
+                    break
+        if cash_val > 0 or debt_val > 0 or lt_inv > 0:
+            net_cash = round(((cash_val + lt_inv) - debt_val) / scale, 2)
 
         # 4. Data-driven currency mismatch check (catches INFY.NS where Yahoo serves USD FCF/Cash)
         spot_price = info.get("currentPrice") or info.get("regularMarketPrice") or 0
