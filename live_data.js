@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "04 Dec 2026, 01:19 PM IST",
+  "updated_at": "04 Dec 2026, 01:35 PM IST",
   "us_prices": {
     "AAPL": 346.85,
     "ADBE": 217.81,
@@ -15,7 +15,8 @@ window.LIVE_WATCHLIST_DATA = {
     "NVDA": 150.57,
     "SNPS": 425.95,
     "TSLA": 424.76,
-    "V": 430.33
+    "V": 430.33,
+    "BRK-B": 574.46
   },
   "india_prices": {
     "RELIANCE": 1341.6,
@@ -270,13 +271,16 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 0.0,
           "nfa": 5.07
         }
+      },
+      "BRK-B": {
+        "price": 574.46
       }
     },
     "INDIA": {
       "RELIANCE": {
         "baseFcf": 11866.13,
         "netCash": -102639.01,
-        "shares": 1353.247,
+        "shares": null,
         "growth": 5.2,
         "revGrowth": 29.8,
         "profGrowth": 40.7,
@@ -290,7 +294,7 @@ window.LIVE_WATCHLIST_DATA = {
       "TCS": {
         "baseFcf": 39459.75,
         "netCash": 40038.0,
-        "shares": 361.809,
+        "shares": null,
         "growth": 5.0,
         "revGrowth": 11.2,
         "profGrowth": 15.0,
