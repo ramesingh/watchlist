@@ -396,36 +396,47 @@ def get_live_fx_and_cagr(from_cur, to_cur):
         pass
     return (86.0, 0.035) if (from_cur == "USD" and to_cur == "INR") else (1.0, 0.0)
 
+# Generic code to fetch only NSE listed or BSE listed stock
 def fetch_screener_india_fallback(ticker, yf_symbol=""):
-    """Fallback scraper for Indian stocks missing on Yahoo Finance (e.g., newly listed 544937.BO / NSE)."""
-    candidates = [ticker]
-    base = yf_symbol.split(".")[0] if yf_symbol else ""
-    if base and base not in candidates:
-        candidates.append(base)
+    """Generic fallback for any NSE-only (.NS) or BSE-only (.BO) Indian stock missing on Yahoo Finance."""
+    base = yf_symbol.split(".")[0].strip() if yf_symbol else ""
+    ex_suffix = yf_symbol.split(".")[1].upper() if "." in yf_symbol else ""
 
-    headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
+    # Order lookup candidates generically by exchange suffix
+    candidates = []
+    if ex_suffix == "BO":
+        for c in [base, ticker]:
+            if c and c not in candidates:
+                candidates.append(c)
+    else:
+        for c in [ticker, base]:
+            if c and c not in candidates:
+                candidates.append(c)
+
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9"
+    }
     out = {}
 
     for slug in candidates:
-        for suffix in ["consolidated/", ""]:
-            url = f"https://screener.in{slug}/{suffix}"
+        for report_type in ["consolidated/", ""]:
+            url = f"https://screener.in{slug}/{report_type}"
             try:
-                resp = requests.get(url, headers=headers, timeout=12)
+                resp = requests.get(url, headers=headers, timeout=15)
                 if resp.status_code != 200 or "Quarterly Results" not in resp.text:
                     continue
                 html = resp.text
 
-                # 1. Current Market Price from top ratios block
                 m_price = re.search(r"Current Price.*?<span class=\"number\">([\d,\.]+)</span>", html, re.S)
                 if m_price:
                     out["price"] = float(m_price.group(1).replace(",", ""))
 
-                # 2. ROCE from top ratios block
                 m_roce = re.search(r"ROCE.*?<span class=\"number\">([-\d\.]+)</span>", html, re.S)
                 if m_roce:
                     out["roic"] = round(float(m_roce.group(1)), 1)
 
-                # 3. Extract Quarterly Results table rows (Sales & Net Profit YoY: latest col vs 4 cols prior)
                 q_sec = re.search(r"<section id=\"quarters\".*?</section>", html, re.S)
                 if q_sec:
                     q_html = q_sec.group(0)
@@ -433,15 +444,35 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
                         row_m = re.search(rf"<td[^>]*>\s*{label}\s*</td>(.*?)</tr>", q_html, re.S)
                         if row_m:
                             nums = [float(x.replace(",", "")) for x in re.findall(r"<td[^>]*>\s*([-\d,\.]+)\s*</td>", row_m.group(1))]
-                            # Screener columns are oldest -> newest; compare latest (-1) vs 4 quarters ago (-5)
                             if len(nums) >= 5 and nums[-5] > 0:
                                 yoy = ((nums[-1] / nums[-5]) - 1.0) * 100.0
                                 out[key] = round(yoy, 2)
 
                 if out.get("price") or out.get("revGrowth") is not None:
+                    print(f"Screener fallback succeeded for {ticker} ({slug}/{report_type}): {out}")
                     return out
-            except Exception:
-                continue
+            except Exception as e:
+                print(f"Screener attempt failed for {slug}/{report_type}: {e}")
+
+    # Generic BSE India API price fallback for any numeric BSE scrip code (*.BO)
+    if ex_suffix == "BO" and base.isdigit():
+        try:
+            bse_headers = {
+                "User-Agent": headers["User-Agent"],
+                "Referer": "https://bseindia.com",
+                "Origin": "https://bseindia.com"
+            }
+            q_url = f"https://bseindia.com{base}&flag=Equity"
+            r = requests.get(q_url, headers=bse_headers, timeout=12)
+            if r.status_code == 200:
+                data = r.json()
+                ltp = data.get("CurrRate") or data.get("LTP")
+                if ltp:
+                    out["price"] = float(str(ltp).replace(",", ""))
+                    print(f"BSE API price fallback succeeded for {ticker} ({base}): {out['price']}")
+        except Exception as e:
+            print(f"BSE API fallback failed for {base}: {e}")
+
     return out
 
 _SEC_CIK_MAP = None
