@@ -418,16 +418,24 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
         if cash_val > 0 or debt_val > 0 or lt_inv > 0:
             net_cash = round(((cash_val + lt_inv) - debt_val) / scale, 2)
 
-        # 4. Data-driven currency mismatch check (catches INFY.NS where Yahoo serves USD FCF/Cash)
-        spot_price = info.get("currentPrice") or info.get("regularMarketPrice") or 0
-        if market == "INDIA" and spot_price > 0 and shares and base_fcf and base_fcf > 0:
-            p_to_fcf = (float(spot_price) * shares) / base_fcf
-            if fin_cur == "USD" or p_to_fcf > 250.0:
-                usd_inr, usd_inr_cagr = get_live_fx_and_cagr("USD", "INR")
+        # 4. Exact currency mismatch check (catches INFY.NS where Yahoo serves USD FCF/Cash,
+        # while never false-triggering on high-multiple INR growth stocks like ETERNAL)
+        mkt_cap_raw = float(info.get("marketCap") or 0)
+        tot_rev_raw = float(info.get("totalRevenue") or 0)
+        # If marketCap is in INR (>1000 Cr) but totalRevenue is < 1% of marketCap (i.e. reported in USD), it's a USD-reporting ADR
+        is_usd_adr_mismatch = (
+            market == "INDIA" and (
+                fin_cur == "USD" or
+                (mkt_cap_raw > 1e10 and tot_rev_raw > 0 and (mkt_cap_raw / tot_rev_raw) > 100.0)
+            )
+        )
+        if is_usd_adr_mismatch:
+            usd_inr, usd_inr_cagr = get_live_fx_and_cagr("USD", "INR")
+            if base_fcf is not None:
                 base_fcf = round(base_fcf * usd_inr, 2)
-                if net_cash is not None:
-                    net_cash = round(net_cash * usd_inr, 2)
-                fx_cagr = usd_inr_cagr
+            if net_cash is not None:
+                net_cash = round(net_cash * usd_inr, 2)
+            fx_cagr = usd_inr_cagr
 
         # 5. Multi-year Sales & Net Income CAGR (adjusted for FX if converted) + 20% haircut
         cagr_samples = []
