@@ -243,13 +243,6 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None):
         buy_threshold = 25 if market == "US" else 20
         default_wacc = 9.5 if market == "US" else 10.5
 
-        #for stock in state.get(market, []):
-        #    ticker = stock.get("ticker", "")
-        #    dcf = float(stock.get("dcf") or 0)
-        #    old_price = float(stock.get("price") or 0)
-        #    new_price = float(live_prices.get(market, {}).get(ticker) or old_price)
-        #    if new_price <= 0 or dcf <= 0:
-        #        continue
         for stock in state.get(market, []):
             ticker = stock.get("ticker", "")
             old_price = float(stock.get("price") or 0)
@@ -346,6 +339,29 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None):
     else:
         print("No BUY or SELL alerts triggered.")
 
+_FX_CACHE = {}
+
+def get_live_fx_and_cagr(from_cur, to_cur):
+    """Returns (spot_fx_rate, annual_fx_cagr_decimal) dynamically from Yahoo Finance."""
+    if not from_cur or not to_cur or from_cur == to_cur:
+        return 1.0, 0.0
+    pair = f"{from_cur}{to_cur}=X"
+    if pair in _FX_CACHE:
+        return _FX_CACHE[pair]
+    try:
+        hist = yf.Ticker(pair).history(period="3y")
+        closes = hist["Close"].dropna()
+        if len(closes) >= 2:
+            spot = float(closes.iloc[-1])
+            start = float(closes.iloc[0])
+            years = max(1.0, (closes.index[-1] - closes.index[0]).days / 365.25)
+            fx_cagr = ((spot / start) ** (1.0 / years)) - 1.0
+            _FX_CACHE[pair] = (spot, fx_cagr)
+            return spot, fx_cagr
+    except Exception:
+        pass
+    return (86.0, 0.035) if (from_cur == "USD" and to_cur == "INR") else (1.0, 0.0)
+
 def fetch_dynamic_dcf_inputs(yf_symbol, market):
     expected_cur = "USD" if market == "US" else "INR"
     scale = 1e9 if market == "US" else 1e7  # $ Billions for US, ₹ Crores for India
@@ -354,14 +370,14 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
         t = yf.Ticker(yf_symbol)
         info = t.info or {}
         fin_cur = info.get("financialCurrency") or info.get("currency") or expected_cur
-        cur_matches = (fin_cur == expected_cur)
+        fx_spot, fx_cagr = get_live_fx_and_cagr(fin_cur, expected_cur)
 
-        # 1. Diluted / Outstanding Shares (currency-independent; safe from t.info)
+        # 1. Diluted / Outstanding Shares (currency-independent)
         raw_shares = info.get("impliedSharesOutstanding") or info.get("sharesOutstanding")
         shares = round(float(raw_shares) / scale, 3) if raw_shares and float(raw_shares) > 0 else None
 
-        # 2. Trailing Free Cash Flow (TTM) in native exchange currency
-        raw_fcf = info.get("freeCashflow") if cur_matches else None
+        # 2. Trailing Free Cash Flow (TTM) -> dynamically converted to native trading currency
+        raw_fcf = info.get("freeCashflow")
         if not raw_fcf:
             cf = t.cashflow
             if cf is not None and not cf.empty:
@@ -371,28 +387,14 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                     ocf = float(cf.loc["Operating Cash Flow"].dropna().iloc[0])
                     capex = abs(float(cf.loc["Capital Expenditure"].dropna().iloc[0]))
                     raw_fcf = ocf - capex
-        base_fcf = round(float(raw_fcf) / scale, 2) if raw_fcf and float(raw_fcf) > 0 else None
+        base_fcf = round((float(raw_fcf) * fx_spot) / scale, 2) if raw_fcf and float(raw_fcf) > 0 else None
 
-        # 3. Net Cash (Total Cash - Total Debt) in native exchange currency
+        # 3. Net Cash (Total Cash - Total Debt) -> dynamically converted to native trading currency
         net_cash = None
-        if cur_matches and (info.get("totalCash") is not None or info.get("totalDebt") is not None):
-            net_cash = round((float(info.get("totalCash") or 0) - float(info.get("totalDebt") or 0)) / scale, 2)
-        else:
-            bs = t.balance_sheet
-            if bs is not None and not bs.empty:
-                cash_val, debt_val = 0.0, 0.0
-                for k in ["Cash Cash Equivalents And Short Term Investments", "Cash And Cash Equivalents"]:
-                    if k in bs.index and not bs.loc[k].dropna().empty:
-                        cash_val = float(bs.loc[k].dropna().iloc[0])
-                        break
-                for k in ["Total Debt", "Long Term Debt And Capital Lease Obligation"]:
-                    if k in bs.index and not bs.loc[k].dropna().empty:
-                        debt_val = float(bs.loc[k].dropna().iloc[0])
-                        break
-                if cash_val or debt_val:
-                    net_cash = round((cash_val - debt_val) / scale, 2)
+        if info.get("totalCash") is not None or info.get("totalDebt") is not None:
+            net_cash = round(((float(info.get("totalCash") or 0) - float(info.get("totalDebt") or 0)) * fx_spot) / scale, 2)
 
-        # 4. Multi-year Sales & Net Income CAGR from native t.financials (with 20% haircut)
+        # 4. Multi-year Sales & Net Income CAGR (adjusted for FX if reporting currency differs) + 20% haircut
         cagr_samples = []
         fin = t.financials
         if fin is not None and not fin.empty:
@@ -401,9 +403,10 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                     vals = [float(v) for v in fin.loc[row_name].dropna().tolist() if v is not None]
                     if len(vals) >= 2 and vals[0] > 0 and vals[-1] > 0:
                         n_years = len(vals) - 1
-                        cagr = (((vals[0] / vals[-1]) ** (1.0 / n_years)) - 1.0) * 100.0
-                        if -20.0 <= cagr <= 60.0:
-                            cagr_samples.append(cagr)
+                        raw_cagr = ((vals[0] / vals[-1]) ** (1.0 / n_years)) - 1.0
+                        adj_cagr = (((1.0 + raw_cagr) * (1.0 + fx_cagr)) - 1.0) * 100.0
+                        if -20.0 <= adj_cagr <= 60.0:
+                            cagr_samples.append(adj_cagr)
 
         haircut_growth = None
         if len(cagr_samples) >= 2:
