@@ -167,11 +167,17 @@ def main():
             if data:
                 dcf_fundamentals["US"][ticker] = data
 
+    # Part 1: Run the Fallback for Every Active Gist Ticker When yfinance Misses It
     for ticker, yf_sym in DEFAULT_INDIA_TICKERS.items():
         if ticker in india_prices:
             data = fetch_dynamic_dcf_inputs(yf_sym, "INDIA")
-            if data:
-                dcf_fundamentals["INDIA"][ticker] = data
+        else:
+            # Generic fallback for ANY Indian stock where yfinance returned no price
+            data = fetch_screener_india_fallback(ticker, yf_sym)
+            if data.get("price"):
+                india_prices[ticker] = data["price"]
+        if data:
+            dcf_fundamentals["INDIA"][ticker] = data
 
     # For any Indian ticker that yfinance missed (like "NSE": "544937.BO"), call fetch_screener_india_fallback
     # and for US ticker call fetch_us_ipo_fallback()
@@ -302,7 +308,7 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None):
                     if live_dcf_in["magicParams"] != stock.get("magicParams"):
                         stock["magicParams"] = live_dcf_in["magicParams"]
                         state_changed = True
-                        
+
             dcf = float(stock.get("dcf") or 0)
             if new_price <= 0 or dcf <= 0:
                 continue
@@ -468,15 +474,17 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
             except Exception as e:
                 print(f"Screener attempt failed for {slug}/{report_type}: {e}")
 
-    # Generic BSE India API price fallback for any numeric BSE scrip code (*.BO)
+    # Generic BSE India API fallback (price + quarterly results) for any numeric BSE scrip code (*.BO)
     if ex_suffix == "BO" and base.isdigit():
         try:
             bse_origin = "/".join(["https:/", "www.bseindia" + ".com"])
             bse_headers = {
                 "User-Agent": headers["User-Agent"],
                 "Referer": bse_origin + "/",
-                "Origin": bse_origin
+                "Origin": bse_origin,
+                "Accept": "application/json, text/plain, */*"
             }
+            # 1. Live BSE Stock Price
             q_url = "/".join(["https:/", "api.bseindia" + ".com", "BseIndiaAPI", "api", "GetStkHeaderData", "w"]) + f"?Ession_id=&scripcode={base}&flag=Equity"
             r = requests.get(q_url, headers=bse_headers, timeout=12)
             if r.status_code == 200:
@@ -484,14 +492,41 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
                 ltp = data.get("CurrRate") or data.get("LTP")
                 if ltp:
                     out["price"] = float(str(ltp).replace(",", ""))
-                    print(f"BSE API price fallback succeeded for {ticker} ({base}): {out['price']}")
+
+            # 2. BSE Official Quarterly Results Table (Consolidated first, then Standalone)
+            for res_type in ["C", "S"]:
+                res_url = "/".join(["https:/", "api.bseindia" + ".com", "BseIndiaAPI", "api", "TabResults_New", "w"]) + f"?scripcode={base}&tabtype={res_type}"
+                rr = requests.get(res_url, headers=bse_headers, timeout=12)
+                if rr.status_code == 200 and rr.text and "Table" in rr.text:
+                    tbl = rr.json().get("Table") or []
+                    for row in tbl:
+                        desc = str(row.get("Description") or "").lower()
+                        # BSE TabResults compares current quarter vs same quarter last year
+                        cur_v = row.get("Col1") or row.get("CurQtr")
+                        yoy_v = row.get("Col3") or row.get("PrevYrQtr")
+                        if cur_v is not None and yoy_v is not None:
+                            try:
+                                c_num = float(str(cur_v).replace(",", ""))
+                                y_num = float(str(yoy_v).replace(",", ""))
+                                if y_num > 0:
+                                    yoy_pct = round(((c_num / y_num) - 1.0) * 100.0, 2)
+                                    if ("revenue from operations" in desc or "net sales" in desc or "total income" in desc) and "revGrowth" not in out:
+                                        out["revGrowth"] = yoy_pct
+                                    elif ("net profit" in desc or "profit for the period" in desc) and "profGrowth" not in out:
+                                        out["profGrowth"] = yoy_pct
+                            except ValueError:
+                                pass
+                    if "revGrowth" in out or "profGrowth" in out:
+                        break
+
+            if out:
+                print(f"BSE API fallback succeeded for {ticker} ({base}): {out}")
         except Exception as e:
             print(f"BSE API fallback failed for {base}: {e}")
 
     return out
 
 _SEC_CIK_MAP = None
-
 def _get_sec_cik(ticker, headers):
     global _SEC_CIK_MAP
     if _SEC_CIK_MAP is None:
@@ -688,7 +723,14 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                 qnet = [float(v) for v in qfin.loc["Net Income"].dropna().tolist() if v is not None]
                 if len(qnet) >= 5 and qnet[4] > 0:
                     prof_growth = round(max(-150.0, min(300.0, ((qnet[0] / qnet[4]) - 1.0) * 100.0)), 2)
-
+                
+        # Convert USD YoY growth to INR YoY growth for USD-reporting Indian ADRs (e.g., INFY.NS)
+        if is_usd_adr_mismatch and fx_cagr:
+            if rev_growth is not None:
+                rev_growth = round((((1.0 + rev_growth / 100.0) * (1.0 + fx_cagr)) - 1.0) * 100.0, 2)
+            if prof_growth is not None:
+                prof_growth = round((((1.0 + prof_growth / 100.0) * (1.0 + fx_cagr)) - 1.0) * 100.0, 2)
+        
         # 7. ROIC & Magic Formula Inputs (EBIT, NWC, NFA) in native currency
         fx_mult = usd_inr if is_usd_adr_mismatch else 1.0
         ebit_raw = None
