@@ -155,7 +155,16 @@ def main():
             bo_price = fetch_price(f"{key}.BO")
             if bo_price is not None:
                 india_prices[key] = bo_price
-        
+
+    # For any ticker in DEFAULT_INDIA_TICKERS that yfinance missed (like "NSE": "544937.BO"), call fetch_screener_india_fallback
+    for ticker, yf_sym in DEFAULT_INDIA_TICKERS.items():
+        if ticker not in india_prices:
+            fb = fetch_screener_india_fallback(ticker, yf_sym)
+            if fb.get("price"):
+                india_prices[ticker] = fb["price"]
+            if fb:
+                dcf_fundamentals["INDIA"][ticker] = fb
+    
     # 3. Fetch dynamic DCF fundamentals (baseFcf, netCash, shares, 20%-haircut median growth)
     print("Fetching dynamic DCF fundamentals...")
     dcf_fundamentals = {"US": {}, "INDIA": {}}
@@ -378,6 +387,54 @@ def get_live_fx_and_cagr(from_cur, to_cur):
         pass
     return (86.0, 0.035) if (from_cur == "USD" and to_cur == "INR") else (1.0, 0.0)
 
+def fetch_screener_india_fallback(ticker, yf_symbol=""):
+    """Fallback scraper for Indian stocks missing on Yahoo Finance (e.g., newly listed 544937.BO / NSE)."""
+    candidates = [ticker]
+    base = yf_symbol.split(".")[0] if yf_symbol else ""
+    if base and base not in candidates:
+        candidates.append(base)
+
+    headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
+    out = {}
+
+    for slug in candidates:
+        for suffix in ["consolidated/", ""]:
+            url = f"https://screener.in{slug}/{suffix}"
+            try:
+                resp = requests.get(url, headers=headers, timeout=12)
+                if resp.status_code != 200 or "Quarterly Results" not in resp.text:
+                    continue
+                html = resp.text
+
+                # 1. Current Market Price from top ratios block
+                m_price = re.search(r"Current Price.*?<span class=\"number\">([\d,\.]+)</span>", html, re.S)
+                if m_price:
+                    out["price"] = float(m_price.group(1).replace(",", ""))
+
+                # 2. ROCE from top ratios block
+                m_roce = re.search(r"ROCE.*?<span class=\"number\">([-\d\.]+)</span>", html, re.S)
+                if m_roce:
+                    out["roic"] = round(float(m_roce.group(1)), 1)
+
+                # 3. Extract Quarterly Results table rows (Sales & Net Profit YoY: latest col vs 4 cols prior)
+                q_sec = re.search(r"<section id=\"quarters\".*?</section>", html, re.S)
+                if q_sec:
+                    q_html = q_sec.group(0)
+                    for label, key in [(r"Sales\s*\+?", "revGrowth"), (r"Net Profit\s*\+?", "profGrowth")]:
+                        row_m = re.search(rf"<td[^>]*>\s*{label}\s*</td>(.*?)</tr>", q_html, re.S)
+                        if row_m:
+                            nums = [float(x.replace(",", "")) for x in re.findall(r"<td[^>]*>\s*([-\d,\.]+)\s*</td>", row_m.group(1))]
+                            # Screener columns are oldest -> newest; compare latest (-1) vs 4 quarters ago (-5)
+                            if len(nums) >= 5 and nums[-5] > 0:
+                                yoy = ((nums[-1] / nums[-5]) - 1.0) * 100.0
+                                out[key] = round(yoy, 2)
+
+                if out.get("price") or out.get("revGrowth") is not None:
+                    return out
+            except Exception:
+                continue
+    return out
+
 def fetch_dynamic_dcf_inputs(yf_symbol, market):
     expected_cur = "USD" if market == "US" else "INR"
     scale = 1e9 if market == "US" else 1e7  # $ Billions for US, ₹ Crores for India
@@ -537,6 +594,15 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             roe_calc = float(info["returnOnEquity"]) * 100.0
             if -50.0 <= roe_calc <= 100.0:
                 roic_val = round(roe_calc, 1)
+
+        if market == "INDIA" and (rev_growth is None or prof_growth is None):
+            fb = fetch_screener_india_fallback(base_ticker, yf_symbol)
+            if rev_growth is None and fb.get("revGrowth") is not None:
+                rev_growth = fb["revGrowth"]
+            if prof_growth is None and fb.get("profGrowth") is not None:
+                prof_growth = fb["profGrowth"]
+            if roic_val is None and fb.get("roic") is not None:
+                roic_val = fb["roic"]
 
         magic_out = None
         if ebit_raw is not None and nwc_raw is not None and nfa_raw is not None:
