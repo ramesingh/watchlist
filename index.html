@@ -928,7 +928,9 @@ function getStockUrl(s, market) {
   const ex = (s.ex || "").toUpperCase();
   let yahooSym = rawTicker;
 
-  if (market === "INDIA") {
+  if (s.yfSymbol) {
+    yahooSym = s.yfSymbol.trim();
+  } else if (market === "INDIA") {
     const bseMatch = ex.match(/BSE:\s*(\d+)/);
     if (bseMatch) {
       yahooSym = bseMatch.at(1) + ".BO";
@@ -948,6 +950,21 @@ function getStockUrl(s, market) {
     "quote",
     encodeURIComponent(yahooSym),
     "key-statistics",
+    ""
+  ].join("/");
+}
+
+function getScreenerUrl(s) {
+  const rawTicker = s.ticker.trim().toUpperCase();
+  const ex = (s.ex || "").toUpperCase();
+  const bseMatch = ex.match(/BSE:\s*(\d+)/);
+  const slug = bseMatch ? bseMatch.at(1) : rawTicker;
+  return [
+    "https:/",
+    "www.screener" + ".in",
+    "company",
+    encodeURIComponent(slug),
+    "consolidated",
     ""
   ].join("/");
 }
@@ -1430,7 +1447,9 @@ function renderTable() {
       <td><input type="checkbox" ${selected.has(s.ticker) ? "checked" : ""} onchange="toggleRow('${s.ticker}', this.checked)" /></td>
       <td>
           <a class="ticker-link" href="${getStockUrl(s, activeTab)}" target="_blank" rel="noopener noreferrer" title="Open ${s.ticker} Key Statistics on Yahoo Finance">${s.ticker}</a>
-         <span class="badge-ex">${s.ex}</span>
+         ${activeTab === "INDIA"
+           ? `<a class="badge-ex" href="${getScreenerUrl(s)}" target="_blank" rel="noopener noreferrer" title="Open ${s.ticker} on Screener.in" style="text-decoration:none">${s.ex}</a>`
+           : `<span class="badge-ex">${s.ex}</span>`}
          <div style="font-size:.78rem;color:var(--muted)">${s.name}</div>
       </td>
       <td class="editable" title="Click to edit price" onclick="editPrice(${idx})">${fmtCur(s.price, activeTab)}</td>
