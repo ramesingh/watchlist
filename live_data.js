@@ -1,57 +1,62 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "03 Dec 2026, 08:41 PM IST",
+  "updated_at": "04 Dec 2026, 03:10 AM IST",
   "us_prices": {
-    "AAPL": 345.95,
-    "ADBE": 217.1,
-    "AMZN": 259.03,
-    "ANT": 122.04,
-    "AVGO": 342.68,
-    "BRK.B": 573.83,
-    "CDNS": 306.82,
-    "COST": 1097.77,
-    "GOOGL": 291.0,
-    "META": 630.08,
-    "MSFT": 467.27,
-    "NVDA": 149.73,
-    "SNPS": 427.99,
-    "TSLA": 426.18,
-    "V": 429.7
+    "AAPL": 346.85,
+    "ADBE": 217.81,
+    "AMZN": 258.78,
+    "ANT": 121.04,
+    "AVGO": 344.08,
+    "BRK.B": 574.46,
+    "CDNS": 306.2,
+    "COST": 1095.26,
+    "GOOGL": 291.71,
+    "META": 627.51,
+    "MSFT": 467.11,
+    "NVDA": 150.57,
+    "SNPS": 425.95,
+    "TSLA": 424.76,
+    "V": 430.33
   },
   "india_prices": {
-    "RELIANCE": 1349.1,
-    "TCS": 2522.3,
-    "INFY": 1156.0,
-    "HDFCBANK": 858.15,
-    "ICICIBANK": 1650.0,
-    "BSE": 3970.0,
-    "TRENT": 3450.0,
+    "RELIANCE": 1335.7,
+    "TCS": 2500.0,
+    "INFY": 1151.8,
+    "HDFCBANK": 862.0,
+    "ICICIBANK": 1643.0,
+    "BSE": 4078.6,
+    "TRENT": 3445.0,
     "DMART": 3555.0,
-    "ITC": 303.5,
-    "BHARTIARTL": 2050.0,
-    "BAJFINANCE": 1084.8,
-    "SUNPHARMA": 1895.5,
+    "ITC": 299.0,
+    "BHARTIARTL": 2053.9,
+    "BAJFINANCE": 1091.1,
+    "SUNPHARMA": 1900.5,
     "PIDILITIND": 1591.5,
-    "CAMS": 721.8,
-    "HDFCAMC": 2606.0,
+    "CAMS": 722.0,
+    "HDFCAMC": 2616.7,
     "ABBOTINDIA": 27360.0,
-    "BRITANNIA": 4870.0,
-    "CDSL": 1425.0,
+    "BRITANNIA": 4835.6,
+    "CDSL": 1430.3,
     "NSDL": 786.65,
-    "ETERNAL": 373.6,
+    "ETERNAL": 375.95,
     "GILLETTE": 7314.0,
-    "HINDUNILVR": 2150.3,
-    "IRCTC": 447.5,
-    "JIOFIN": 219.3,
-    "KWIL": 39.83,
-    "LENSKART": 720.25,
-    "MUTHOOTFIN": 2486.1,
-    "NESTLEIND": 1286.6,
+    "HINDUNILVR": 2167.4,
+    "IRCTC": 442.7,
+    "JIOFIN": 218.1,
+    "KWIL": 39.42,
+    "LENSKART": 712.4,
+    "MUTHOOTFIN": 2524.7,
+    "NESTLEIND": 1290.0,
     "PGHH": 7079.0,
-    "PROTEAN": 693.05,
-    "URBANCO": 185.06,
-    "WAAREERTL": 757.6
+    "PROTEAN": 691.2,
+    "URBANCO": 195.89,
+    "WAAREERTL": 742.25
   },
   "gold_sessions": [
+    {
+      "date": "03/12/2026",
+      "am": 126025,
+      "pm": 127695
+    },
     {
       "date": "02/12/2026",
       "am": 123996,
@@ -66,11 +71,6 @@ window.LIVE_WATCHLIST_DATA = {
       "date": "30/11/2026",
       "am": 125292,
       "pm": 125131
-    },
-    {
-      "date": "27/11/2026",
-      "am": 125316,
-      "pm": 126299
     }
   ],
   "dcfFundamentals": {
@@ -100,7 +100,7 @@ window.LIVE_WATCHLIST_DATA = {
         "growth": 17.1
       },
       "ANT": {
-        "baseFcf": 5.77,
+        "baseFcf": null,
         "netCash": -3.14,
         "shares": 13.367,
         "growth": null
@@ -164,23 +164,29 @@ window.LIVE_WATCHLIST_DATA = {
       "RELIANCE": {
         "baseFcf": 11866.13,
         "netCash": -241735.01,
-        "shares": 1353.247,
+        "shares": null,
         "growth": 5.2
       },
       "TCS": {
         "baseFcf": 39459.75,
         "netCash": 39216.0,
-        "shares": 361.809,
+        "shares": null,
+        "growth": 5.0
+      },
+      "INFY": {
+        "baseFcf": 373.3,
+        "netCash": 278.5,
+        "shares": 405.066,
         "growth": 5.0
       },
       "HDFCBANK": {
-        "baseFcf": null,
+        "baseFcf": 106577.63,
         "netCash": -330343.41,
         "shares": 1543.49,
         "growth": 16.0
       },
       "ICICIBANK": {
-        "baseFcf": null,
+        "baseFcf": 63595.42,
         "netCash": -20299.36,
         "shares": 718.611,
         "growth": 14.0
