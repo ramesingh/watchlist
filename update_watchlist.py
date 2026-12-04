@@ -451,12 +451,95 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             med_cagr = statistics.median(cagr_samples)
             haircut_growth = round(max(5.0, min(25.0, med_cagr * 0.80)), 1)
 
+        # 6. TTM YoY Revenue & Profit Growth (%)
+        rev_growth = None
+        if info.get("revenueGrowth") is not None:
+            rg = float(info["revenueGrowth"]) * 100.0
+            if -80.0 <= rg <= 250.0:
+                rev_growth = round(rg, 2)
+
+        prof_growth = None
+        if info.get("earningsGrowth") is not None:
+            pg = float(info["earningsGrowth"]) * 100.0
+            if -150.0 <= pg <= 300.0:
+                prof_growth = round(pg, 2)
+
+        # Fallback to quarterly financials YoY if info fields are missing
+        qfin = t.quarterly_financials
+        if qfin is not None and not qfin.empty:
+            if rev_growth is None and "Total Revenue" in qfin.index:
+                qrev = [float(v) for v in qfin.loc["Total Revenue"].dropna().tolist() if v is not None]
+                if len(qrev) >= 5 and qrev[4] > 0:
+                    rev_growth = round(max(-80.0, min(250.0, ((qrev[0] / qrev[4]) - 1.0) * 100.0)), 2)
+            if prof_growth is None and "Net Income" in qfin.index:
+                qnet = [float(v) for v in qfin.loc["Net Income"].dropna().tolist() if v is not None]
+                if len(qnet) >= 5 and qnet[4] > 0:
+                    prof_growth = round(max(-150.0, min(300.0, ((qnet[0] / qnet[4]) - 1.0) * 100.0)), 2)
+
+        # 7. ROIC & Magic Formula Inputs (EBIT, NWC, NFA) in native currency
+        fx_mult = usd_inr if is_usd_adr_mismatch else 1.0
+        ebit_raw = None
+        tax_rate = 0.25
+        if fin is not None and not fin.empty:
+            for k in ["EBIT", "Operating Income"]:
+                if k in fin.index and not fin.loc[k].dropna().empty:
+                    ebit_raw = float(fin.loc[k].dropna().iloc[0])
+                    break
+            if "Tax Provision" in fin.index and "Pretax Income" in fin.index:
+                pt = float(fin.loc["Pretax Income"].dropna().iloc[0])
+                tp = float(fin.loc["Tax Provision"].dropna().iloc[0])
+                if pt > 0 and tp >= 0:
+                    tax_rate = max(0.15, min(0.35, tp / pt))
+
+        nwc_raw, nfa_raw, inv_cap_raw = None, None, None
+        if bs is not None and not bs.empty:
+            ca = float(bs.loc["Current Assets"].dropna().iloc[0]) if "Current Assets" in bs.index and not bs.loc["Current Assets"].dropna().empty else None
+            cl = float(bs.loc["Current Liabilities"].dropna().iloc[0]) if "Current Liabilities" in bs.index and not bs.loc["Current Liabilities"].dropna().empty else None
+            if ca is not None and cl is not None:
+                nwc_raw = max(0.0, ca - cl)
+
+            for k in ["Net PPE", "Properties"]:
+                if k in bs.index and not bs.loc[k].dropna().empty:
+                    nfa_raw = max(0.0, float(bs.loc[k].dropna().iloc[0]))
+                    break
+
+            eq = float(bs.loc["Stockholders Equity"].dropna().iloc[0]) if "Stockholders Equity" in bs.index and not bs.loc["Stockholders Equity"].dropna().empty else None
+            if eq is not None:
+                inv_cap_raw = eq + debt_val - cash_val
+            elif nwc_raw is not None and nfa_raw is not None:
+                inv_cap_raw = nwc_raw + nfa_raw
+
+        roic_val = None
+        if ebit_raw is not None and inv_cap_raw and inv_cap_raw > 0:
+            nopat = ebit_raw * (1.0 - tax_rate)
+            roic_calc = (nopat / inv_cap_raw) * 100.0
+            if -50.0 <= roic_calc <= 200.0:
+                roic_val = round(roic_calc, 1)
+        elif info.get("returnOnEquity") is not None:
+            # Fallback ROE for banks/NBFCs where Invested Capital is N/A
+            roe_calc = float(info["returnOnEquity"]) * 100.0
+            if -50.0 <= roe_calc <= 100.0:
+                roic_val = round(roe_calc, 1)
+
+        magic_out = None
+        if ebit_raw is not None and nwc_raw is not None and nfa_raw is not None:
+            magic_out = {
+                "ebit": round((ebit_raw * fx_mult) / scale, 2),
+                "nwc": round((nwc_raw * fx_mult) / scale, 2),
+                "nfa": round((nfa_raw * fx_mult) / scale, 2)
+            }
+
         return {
             "baseFcf": base_fcf,
             "netCash": net_cash,
             "shares": shares,
-            "growth": haircut_growth
+            "growth": haircut_growth,
+            "revGrowth": rev_growth,
+            "profGrowth": prof_growth,
+            "roic": roic_val,
+            "magicParams": magic_out
         }
+        
     except Exception as e:
         print(f"DCF fundamentals fetch skipped for {yf_symbol}: {e}")
         return {}
