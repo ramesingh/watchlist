@@ -700,36 +700,67 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             haircut_growth = round(max(5.0, min(25.0, med_cagr * 0.80)), 1)
 
         # 6. TTM YoY Revenue & Profit Growth (%)
-        rev_growth = None
-        if info.get("revenueGrowth") is not None:
+        rev_growth, prof_growth = None, None
+        qfin = t.quarterly_financials
+
+        # Helper to convert a USD quarterly value to INR using USDINR=X on that exact quarter date
+        fx_hist = None
+        if is_usd_adr_mismatch:
+            try:
+                fx_hist = yf.Ticker("USDINR=X").history(period="2y")["Close"].dropna()
+            except Exception:
+                fx_hist = None
+
+        def to_native_qtr_val(val, col_date):
+            if not is_usd_adr_mismatch:
+                return float(val)
+            if fx_hist is not None and not fx_hist.empty:
+                try:
+                    # Match nearest FX rate on or before the quarter end date
+                    dt_str = str(col_date)[:10]
+                    sub = fx_hist.loc[:dt_str]
+                    rate = float(sub.iloc[-1]) if not sub.empty else usd_inr
+                    return float(val) * rate
+                except Exception:
+                    pass
+            return float(val) * usd_inr
+
+        # Prefer exact YoY (Quarter 0 vs Quarter 4) from quarterly_financials
+        if qfin is not None and not qfin.empty:
+            if "Total Revenue" in qfin.index:
+                s_rev = qfin.loc["Total Revenue"].dropna()
+                if len(s_rev) >= 5 and float(s_rev.iloc[4]) > 0:
+                    v0 = to_native_qtr_val(s_rev.iloc[0], s_rev.index[0])
+                    v4 = to_native_qtr_val(s_rev.iloc[4], s_rev.index[4])
+                    rg = ((v0 / v4) - 1.0) * 100.0
+                    if -80.0 <= rg <= 250.0:
+                        rev_growth = round(rg, 2)
+
+            for net_key in ["Net Income", "Net Income Common Stockholders"]:
+                if net_key in qfin.index:
+                    s_net = qfin.loc[net_key].dropna()
+                    if len(s_net) >= 5 and float(s_net.iloc[4]) > 0:
+                        v0 = to_native_qtr_val(s_net.iloc[0], s_net.index[0])
+                        v4 = to_native_qtr_val(s_net.iloc[4], s_net.index[4])
+                        pg = ((v0 / v4) - 1.0) * 100.0
+                        if -150.0 <= pg <= 300.0:
+                            prof_growth = round(pg, 2)
+                        break
+
+        # Fallback to t.info only if quarterly_financials lacked 5 quarters
+        if rev_growth is None and info.get("revenueGrowth") is not None:
             rg = float(info["revenueGrowth"]) * 100.0
+            if is_usd_adr_mismatch and fx_cagr:
+                rg = (((1.0 + rg / 100.0) * (1.0 + fx_cagr)) - 1.0) * 100.0
             if -80.0 <= rg <= 250.0:
                 rev_growth = round(rg, 2)
 
-        prof_growth = None
-        if info.get("earningsGrowth") is not None:
+        if prof_growth is None and info.get("earningsGrowth") is not None:
             pg = float(info["earningsGrowth"]) * 100.0
+            if is_usd_adr_mismatch and fx_cagr:
+                pg = (((1.0 + pg / 100.0) * (1.0 + fx_cagr)) - 1.0) * 100.0
             if -150.0 <= pg <= 300.0:
                 prof_growth = round(pg, 2)
-
-        # Fallback to quarterly financials YoY if info fields are missing
-        qfin = t.quarterly_financials
-        if qfin is not None and not qfin.empty:
-            if rev_growth is None and "Total Revenue" in qfin.index:
-                qrev = [float(v) for v in qfin.loc["Total Revenue"].dropna().tolist() if v is not None]
-                if len(qrev) >= 5 and qrev[4] > 0:
-                    rev_growth = round(max(-80.0, min(250.0, ((qrev[0] / qrev[4]) - 1.0) * 100.0)), 2)
-            if prof_growth is None and "Net Income" in qfin.index:
-                qnet = [float(v) for v in qfin.loc["Net Income"].dropna().tolist() if v is not None]
-                if len(qnet) >= 5 and qnet[4] > 0:
-                    prof_growth = round(max(-150.0, min(300.0, ((qnet[0] / qnet[4]) - 1.0) * 100.0)), 2)
-                
-        # Convert USD YoY growth to INR YoY growth for USD-reporting Indian ADRs (e.g., INFY.NS)
-        if is_usd_adr_mismatch and fx_cagr:
-            if rev_growth is not None:
-                rev_growth = round((((1.0 + rev_growth / 100.0) * (1.0 + fx_cagr)) - 1.0) * 100.0, 2)
-            if prof_growth is not None:
-                prof_growth = round((((1.0 + prof_growth / 100.0) * (1.0 + fx_cagr)) - 1.0) * 100.0, 2)
         
         # 7. ROIC & Magic Formula Inputs (EBIT, NWC, NFA) in native currency
         fx_mult = usd_inr if is_usd_adr_mismatch else 1.0
