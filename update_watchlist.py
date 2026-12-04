@@ -346,76 +346,76 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None):
     else:
         print("No BUY or SELL alerts triggered.")
 
-def _extract_native_currency_dcf(yf_symbol, market):
+def fetch_dynamic_dcf_inputs(yf_symbol, market):
     expected_cur = "USD" if market == "US" else "INR"
     scale = 1e9 if market == "US" else 1e7  # $ Billions for US, ₹ Crores for India
 
-    t = yf.Ticker(yf_symbol)
-    info = t.info or {}
-    fin_cur = info.get("financialCurrency") or info.get("currency") or expected_cur
-
-    # Reject cross-listed ADR currency mismatches (e.g., USD fields on an .NS/.BO ticker)
-    if fin_cur != expected_cur:
-        return None
-
-    # 1. Diluted / Outstanding Shares
-    raw_shares = info.get("impliedSharesOutstanding") or info.get("sharesOutstanding")
-    shares = round(float(raw_shares) / scale, 3) if raw_shares and float(raw_shares) > 0 else None
-
-    # 2. Net Cash (Total Cash - Total Debt) in native INR / USD
-    cash = info.get("totalCash")
-    debt = info.get("totalDebt")
-    net_cash = (
-        round((float(cash or 0) - float(debt or 0)) / scale, 2)
-        if (cash is not None or debt is not None) else None
-    )
-
-    # 3. Trailing Free Cash Flow (TTM) in native INR / USD
-    raw_fcf = info.get("freeCashflow")
-    if not raw_fcf:
-        ocf = info.get("operatingCashflow")
-        cf = t.cashflow
-        if ocf and cf is not None and not cf.empty and "Capital Expenditure" in cf.index:
-            capex = abs(float(cf.loc["Capital Expenditure"].dropna().iloc[0]))
-            raw_fcf = float(ocf) - capex
-    base_fcf = round(float(raw_fcf) / scale, 2) if raw_fcf and float(raw_fcf) > 0 else None
-
-    # 4. Multi-year Sales & Net Income CAGR (oldest -> newest) with 20% haircut (0.80x)
-    cagr_samples = []
-    fin = t.financials
-    if fin is not None and not fin.empty:
-        for row_name in ["Total Revenue", "Net Income"]:
-            if row_name in fin.index:
-                vals = [float(v) for v in fin.loc[row_name].dropna().tolist() if v is not None]
-                # Yahoo columns are newest -> oldest; compute full-span CAGR if >= 2 years
-                if len(vals) >= 2 and vals[0] > 0 and vals[-1] > 0:
-                    n_years = len(vals) - 1
-                    cagr = (((vals[0] / vals[-1]) ** (1.0 / n_years)) - 1.0) * 100.0
-                    if -20.0 <= cagr <= 60.0:
-                        cagr_samples.append(cagr)
-
-    haircut_growth = None
-    if len(cagr_samples) >= 2:
-        med_cagr = statistics.median(cagr_samples)
-        haircut_growth = round(max(5.0, min(25.0, med_cagr * 0.80)), 1)
-
-    return {
-        "baseFcf": base_fcf,
-        "netCash": net_cash,
-        "shares": shares,
-        "growth": haircut_growth
-    }
-
-
-def fetch_dynamic_dcf_inputs(yf_symbol, market):
     try:
-        res = _extract_native_currency_dcf(yf_symbol, market)
-        # If NSE (.NS) returned ADR USD currency, retry on BSE (.BO) for native INR statements
-        if res is None and market == "INDIA":
-            alt_sym = yf_symbol.replace(".NS", ".BO") if yf_symbol.endswith(".NS") else yf_symbol.replace(".BO", ".NS")
-            if alt_sym != yf_symbol:
-                res = _extract_native_currency_dcf(alt_sym, market)
-        return res or {}
+        t = yf.Ticker(yf_symbol)
+        info = t.info or {}
+        fin_cur = info.get("financialCurrency") or info.get("currency") or expected_cur
+        cur_matches = (fin_cur == expected_cur)
+
+        # 1. Diluted / Outstanding Shares (currency-independent; safe from t.info)
+        raw_shares = info.get("impliedSharesOutstanding") or info.get("sharesOutstanding")
+        shares = round(float(raw_shares) / scale, 3) if raw_shares and float(raw_shares) > 0 else None
+
+        # 2. Trailing Free Cash Flow (TTM) in native exchange currency
+        raw_fcf = info.get("freeCashflow") if cur_matches else None
+        if not raw_fcf:
+            cf = t.cashflow
+            if cf is not None and not cf.empty:
+                if "Free Cash Flow" in cf.index and not cf.loc["Free Cash Flow"].dropna().empty:
+                    raw_fcf = float(cf.loc["Free Cash Flow"].dropna().iloc[0])
+                elif "Operating Cash Flow" in cf.index and "Capital Expenditure" in cf.index:
+                    ocf = float(cf.loc["Operating Cash Flow"].dropna().iloc[0])
+                    capex = abs(float(cf.loc["Capital Expenditure"].dropna().iloc[0]))
+                    raw_fcf = ocf - capex
+        base_fcf = round(float(raw_fcf) / scale, 2) if raw_fcf and float(raw_fcf) > 0 else None
+
+        # 3. Net Cash (Total Cash - Total Debt) in native exchange currency
+        net_cash = None
+        if cur_matches and (info.get("totalCash") is not None or info.get("totalDebt") is not None):
+            net_cash = round((float(info.get("totalCash") or 0) - float(info.get("totalDebt") or 0)) / scale, 2)
+        else:
+            bs = t.balance_sheet
+            if bs is not None and not bs.empty:
+                cash_val, debt_val = 0.0, 0.0
+                for k in ["Cash Cash Equivalents And Short Term Investments", "Cash And Cash Equivalents"]:
+                    if k in bs.index and not bs.loc[k].dropna().empty:
+                        cash_val = float(bs.loc[k].dropna().iloc[0])
+                        break
+                for k in ["Total Debt", "Long Term Debt And Capital Lease Obligation"]:
+                    if k in bs.index and not bs.loc[k].dropna().empty:
+                        debt_val = float(bs.loc[k].dropna().iloc[0])
+                        break
+                if cash_val or debt_val:
+                    net_cash = round((cash_val - debt_val) / scale, 2)
+
+        # 4. Multi-year Sales & Net Income CAGR from native t.financials (with 20% haircut)
+        cagr_samples = []
+        fin = t.financials
+        if fin is not None and not fin.empty:
+            for row_name in ["Total Revenue", "Net Income"]:
+                if row_name in fin.index:
+                    vals = [float(v) for v in fin.loc[row_name].dropna().tolist() if v is not None]
+                    if len(vals) >= 2 and vals[0] > 0 and vals[-1] > 0:
+                        n_years = len(vals) - 1
+                        cagr = (((vals[0] / vals[-1]) ** (1.0 / n_years)) - 1.0) * 100.0
+                        if -20.0 <= cagr <= 60.0:
+                            cagr_samples.append(cagr)
+
+        haircut_growth = None
+        if len(cagr_samples) >= 2:
+            med_cagr = statistics.median(cagr_samples)
+            haircut_growth = round(max(5.0, min(25.0, med_cagr * 0.80)), 1)
+
+        return {
+            "baseFcf": base_fcf,
+            "netCash": net_cash,
+            "shares": shares,
+            "growth": haircut_growth
+        }
     except Exception as e:
         print(f"DCF fundamentals fetch skipped for {yf_symbol}: {e}")
         return {}
