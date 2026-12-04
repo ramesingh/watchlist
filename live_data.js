@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "04 Dec 2026, 11:21 AM IST",
+  "updated_at": "04 Dec 2026, 11:27 AM IST",
   "us_prices": {
     "AAPL": 346.85,
     "ADBE": 217.81,
@@ -164,13 +164,13 @@ window.LIVE_WATCHLIST_DATA = {
       "RELIANCE": {
         "baseFcf": 11866.13,
         "netCash": -102639.01,
-        "shares": null,
+        "shares": 1353.247,
         "growth": 5.2
       },
       "TCS": {
         "baseFcf": 39459.75,
         "netCash": 40038.0,
-        "shares": null,
+        "shares": 361.809,
         "growth": 5.0
       },
       "INFY": {
@@ -276,8 +276,8 @@ window.LIVE_WATCHLIST_DATA = {
         "growth": 12.7
       },
       "ETERNAL": {
-        "baseFcf": 60802.38,
-        "netCash": 780948.01,
+        "baseFcf": 654.0,
+        "netCash": 8400.0,
         "shares": 921.277,
         "growth": null
       },
