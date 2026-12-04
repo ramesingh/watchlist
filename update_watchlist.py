@@ -421,6 +421,7 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
         # 4. Exact USD-reporting Indian ADR check (only INFY & WIT report in USD on Yahoo Finance;
         # never uses valuation ratios that could false-trigger on high-multiple stocks like ETERNAL)
         base_ticker = yf_symbol.split(".")[0].upper()
+        usd_inr = 1.0
         is_usd_adr_mismatch = (
             market == "INDIA" and (fin_cur == "USD" or base_ticker in {"INFY", "WIT"})
         )
