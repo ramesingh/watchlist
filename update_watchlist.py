@@ -418,16 +418,11 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
         if cash_val > 0 or debt_val > 0 or lt_inv > 0:
             net_cash = round(((cash_val + lt_inv) - debt_val) / scale, 2)
 
-        # 4. Exact currency mismatch check (catches INFY.NS where Yahoo serves USD FCF/Cash,
-        # while never false-triggering on high-multiple INR growth stocks like ETERNAL)
-        mkt_cap_raw = float(info.get("marketCap") or 0)
-        tot_rev_raw = float(info.get("totalRevenue") or 0)
-        # If marketCap is in INR (>1000 Cr) but totalRevenue is < 1% of marketCap (i.e. reported in USD), it's a USD-reporting ADR
+        # 4. Exact USD-reporting Indian ADR check (only INFY & WIT report in USD on Yahoo Finance;
+        # never uses valuation ratios that could false-trigger on high-multiple stocks like ETERNAL)
+        base_ticker = yf_symbol.split(".")[0].upper()
         is_usd_adr_mismatch = (
-            market == "INDIA" and (
-                fin_cur == "USD" or
-                (mkt_cap_raw > 1e10 and tot_rev_raw > 0 and (mkt_cap_raw / tot_rev_raw) > 100.0)
-            )
+            market == "INDIA" and (fin_cur == "USD" or base_ticker in {"INFY", "WIT"})
         )
         if is_usd_adr_mismatch:
             usd_inr, usd_inr_cagr = get_live_fx_and_cagr("USD", "INR")
