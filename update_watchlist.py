@@ -402,7 +402,6 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
     base = yf_symbol.split(".")[0].strip() if yf_symbol else ""
     ex_suffix = yf_symbol.split(".")[1].upper() if "." in yf_symbol else ""
 
-    # Order lookup candidates generically by exchange suffix
     candidates = []
     if ex_suffix == "BO":
         for c in [base, ticker]:
@@ -421,8 +420,11 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
     out = {}
 
     for slug in candidates:
-        for report_type in ["consolidated/", ""]:
-            url = f"https://screener.in{slug}/{report_type}"
+        for report_type in ["consolidated", ""]:
+            parts = ["https:/", "www.screener" + ".in", "company", slug]
+            if report_type:
+                parts.append(report_type)
+            url = "/".join(parts) + "/"
             try:
                 resp = requests.get(url, headers=headers, timeout=15)
                 if resp.status_code != 200 or "Quarterly Results" not in resp.text:
@@ -440,12 +442,24 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
                 q_sec = re.search(r"<section id=\"quarters\".*?</section>", html, re.S)
                 if q_sec:
                     q_html = q_sec.group(0)
+                    ths = [re.sub(r"<.*?>", "", h).strip() for h in re.findall(r"<th[^>]*>(.*?)</th>", q_html, re.S)]
+                    q_dates = [h for h in ths if re.match(r"^[A-Z][a-z]{2}\s+\d{4}$", h)]
+
                     for label, key in [(r"Sales\s*\+?", "revGrowth"), (r"Net Profit\s*\+?", "profGrowth")]:
                         row_m = re.search(rf"<td[^>]*>\s*{label}\s*</td>(.*?)</tr>", q_html, re.S)
                         if row_m:
                             nums = [float(x.replace(",", "")) for x in re.findall(r"<td[^>]*>\s*([-\d,\.]+)\s*</td>", row_m.group(1))]
-                            if len(nums) >= 5 and nums[-5] > 0:
+                            yoy = None
+                            if len(q_dates) == len(nums) and len(q_dates) >= 2:
+                                latest_m, latest_y = q_dates[-1].split()
+                                target_header = f"{latest_m} {int(latest_y) - 1}"
+                                if target_header in q_dates:
+                                    prev_idx = q_dates.index(target_header)
+                                    if nums[prev_idx] > 0:
+                                        yoy = ((nums[-1] / nums[prev_idx]) - 1.0) * 100.0
+                            if yoy is None and len(nums) >= 5 and nums[-5] > 0:
                                 yoy = ((nums[-1] / nums[-5]) - 1.0) * 100.0
+                            if yoy is not None:
                                 out[key] = round(yoy, 2)
 
                 if out.get("price") or out.get("revGrowth") is not None:
@@ -457,12 +471,13 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
     # Generic BSE India API price fallback for any numeric BSE scrip code (*.BO)
     if ex_suffix == "BO" and base.isdigit():
         try:
+            bse_origin = "/".join(["https:/", "www.bseindia" + ".com"])
             bse_headers = {
                 "User-Agent": headers["User-Agent"],
-                "Referer": "https://bseindia.com",
-                "Origin": "https://bseindia.com"
+                "Referer": bse_origin + "/",
+                "Origin": bse_origin
             }
-            q_url = f"https://bseindia.com{base}&flag=Equity"
+            q_url = "/".join(["https:/", "api.bseindia" + ".com", "BseIndiaAPI", "api", "GetStkHeaderData", "w"]) + f"?Ession_id=&scripcode={base}&flag=Equity"
             r = requests.get(q_url, headers=bse_headers, timeout=12)
             if r.status_code == 200:
                 data = r.json()
