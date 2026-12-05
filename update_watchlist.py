@@ -609,29 +609,56 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
                         q_html = q_sec.group(0)
                         ths = [re.sub(r"<.*?>", "", h).strip() for h in re.findall(r"<th[^>]*>(.*?)</th>", q_html, re.S)]
                         q_dates = [h for h in ths if re.match(r"^[A-Z][a-z]{2}\s+\d{4}$", h)]
-                        # uses true 8-quarter rolling TTM YoY (sum(nums[-4:]) / sum(nums[-8:-4]) - 1) whenever at least
-                        # 8 quarters are listed (falling back to 4-quarter YoY only for newly listed companies with
-                        # fewer than 8 quarters)
-                        for label, key in [(r"Sales\s*\+?", "revGrowth"), (r"Net Profit\s*\+?", "profGrowth")]:
+
+                        # Parse every <tr> row by stripping HTML tags from its first <td> label
+                        for tr_html in re.findall(r"<tr[^>]*>(.*?)</tr>", q_html, re.S):
+                            tds = re.findall(r"<td[^>]*>(.*?)</td>", tr_html, re.S)
+                            if len(tds) < 2:
+                                continue
+                            row_label = re.sub(r"<.*?>", "", tds[0]).replace("&nbsp;", " ").strip().lower()
+                            key = None
+                            if row_label.startswith("sales") or row_label.startswith("revenue"):
+                                key = "revGrowth"
+                            elif row_label.startswith("net profit"):
+                                key = "profGrowth"
+                            if not key or key in out:
+                                continue
+
+                            nums = []
+                            for cell in tds[1:]:
+                                txt = re.sub(r"<.*?>", "", cell).replace(",", "").strip()
+                                try:
+                                    nums.append(float(txt))
+                                except ValueError:
+                                    pass
+
+                            yoy = None
+                            # 1. True 8-quarter rolling TTM YoY: Sum(last 4 qtrs) vs Sum(prior 4 qtrs)
+                            if len(nums) >= 8 and sum(nums[-8:-4]) > 0:
+                                yoy = ((sum(nums[-4:]) / sum(nums[-8:-4])) - 1.0) * 100.0
+                            # 2. Exact calendar-month YoY from table headers (e.g. Sep 2026 vs Sep 2025)
+                            elif len(q_dates) == len(nums) and len(q_dates) >= 2:
+                                latest_m, latest_y = q_dates[-1].split()
+                                target_header = f"{latest_m} {int(latest_y) - 1}"
+                                if target_header in q_dates:
+                                    prev_idx = q_dates.index(target_header)
+                                    if nums[prev_idx] > 0:
+                                        yoy = ((nums[-1] / nums[prev_idx]) - 1.0) * 100.0
+                            # 3. Standard 4-quarter lag fallback (for 5-7 quarter listings like NSE)
+                            elif len(nums) >= 5 and nums[-5] > 0:
+                                yoy = ((nums[-1] / nums[-5]) - 1.0) * 100.0
+
+                            if yoy is not None:
+                                out[key] = round(yoy, 2)
+
+                    # Fallback to Screener's 'Compounded Sales/Profit Growth' TTM row if Quarterly table had < 5 quarters
+                    if out.get("revGrowth") is None or out.get("profGrowth") is None:
+                        for tbl_title, key in [("Compounded Sales Growth", "revGrowth"), ("Compounded Profit Growth", "profGrowth")]:
                             if key in out:
                                 continue
-                            row_m = re.search(rf"<td[^>]*>\s*{label}\s*</td>(.*?)</tr>", q_html, re.S)
-                            if row_m:
-                                nums = [float(x.replace(",", "")) for x in re.findall(r"<td[^>]*>\s*([-\d,\.]+)\s*</td>", row_m.group(1))]
-                                yoy = None
-                                if len(nums) >= 8 and sum(nums[-8:-4]) > 0:
-                                    yoy = ((sum(nums[-4:]) / sum(nums[-8:-4])) - 1.0) * 100.0
-                                elif len(q_dates) == len(nums) and len(q_dates) >= 2:
-                                    latest_m, latest_y = q_dates[-1].split()
-                                    target_header = f"{latest_m} {int(latest_y) - 1}"
-                                    if target_header in q_dates:
-                                        prev_idx = q_dates.index(target_header)
-                                        if nums[prev_idx] > 0:
-                                            yoy = ((nums[-1] / nums[prev_idx]) - 1.0) * 100.0
-                                elif len(nums) >= 5 and nums[-5] > 0:
-                                    yoy = ((nums[-1] / nums[-5]) - 1.0) * 100.0
-                                if yoy is not None:
-                                    out[key] = round(yoy, 2)
+                            m_ttm = re.search(rf"{tbl_title}.*?<td>\s*TTM:\s*</td>\s*<td>\s*([-\d\.]+)%", html, re.S)
+                            if m_ttm:
+                                out[key] = round(float(m_ttm.group(1)), 2)
                         
                     if out.get("price") and out.get("revGrowth") is not None:
                         break
