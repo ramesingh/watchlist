@@ -133,6 +133,45 @@ def fetch_ibja_gold():
         print(f"Warning: could not fetch IBJA gold rates: {e}")
     return []
 
+def fetch_moving_averages(ticker_map):
+    """Returns {ticker: {'dma50': float, 'dma200': float, 'high52': float, 'low52': float}} using 1y daily bars."""
+    dma_map = {}
+    if not ticker_map:
+        return dma_map
+
+    items = [(t, t.replace(".", "-")) for t in ticker_map] if isinstance(ticker_map, list) else list(ticker_map.items())
+    yf_to_ticker = {yf_sym: t for t, yf_sym in items}
+    yf_syms = list(yf_to_ticker.keys())
+
+    try:
+        hist = yf.download(yf_syms, period="1y", interval="1d", group_by="ticker", progress=False, threads=True)
+        if hist is None or hist.empty:
+            return dma_map
+
+        for yf_sym, ticker in yf_to_ticker.items():
+            try:
+                df = hist if len(yf_syms) == 1 else hist[yf_sym]
+                closes = df["Close"].dropna()
+                if len(closes) >= 200:
+                    dma50 = round(float(closes.iloc[-50:].mean()), 2)
+                    dma200 = round(float(closes.iloc[-200:].mean()), 2)
+                    highs = df["High"].dropna() if "High" in df else closes
+                    lows = df["Low"].dropna() if "Low" in df else closes
+                    high52 = round(float(highs.iloc[-252:].max()), 2)
+                    low52 = round(float(lows.iloc[-252:].min()), 2)
+                    dma_map[ticker] = {
+                        "dma50": dma50,
+                        "dma200": dma200,
+                        "high52": high52,
+                        "low52": low52
+                    }
+            except Exception:
+                continue
+    except Exception as e:
+        print(f"DMA & 52W batch fetch failed: {e}")
+
+    return dma_map
+
 def main():
     us_tickers, india_tickers = load_custom_tickers()
 
@@ -211,7 +250,13 @@ def main():
     with open("live_data.js", "w", encoding="utf-8") as f:
         f.write("window.LIVE_WATCHLIST_DATA = " + json.dumps(payload, indent=2) + ";\n")
 
-    send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals)
+    print("Fetching 50/200 DMA & 52-week high/low levels...")
+    dma_data = {
+        "US": fetch_moving_averages(DEFAULT_US_TICKERS),
+        "INDIA": fetch_moving_averages(DEFAULT_INDIA_TICKERS)
+    }
+
+    send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals, dma_data)
     print(f"Done! Updated {len(us_prices)} US stocks, {len(india_prices)} India stocks, and {len(gold_sessions)} gold sessions.")
 
 def compute_dcf_per_share(dp):
@@ -235,6 +280,205 @@ def compute_dcf_per_share(dp):
     pv_term = term_val / ((1.0 + wacc) ** years)
     return round((pv_fcf + pv_term + net_cash) / shares, 2)
 
+# Send notifications: new_triggers, active_buys, active_sells, all valuation alerts,
+# and TECHNICAL ALERTS (50/200 DMA ±10% & 52W Range) 
+def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    token = os.environ.get("GIST_TOKEN", "").strip()
+    if not topic or not token:
+        print("Skipping ntfy alert check (NTFY_TOPIC or GIST_TOKEN not set).")
+        return
+
+    gist_id = "9b931bfd9705abf7ea906151a921e3dd"
+    gist_url = "/".join(["https:/", "api." + "github.com", "gists", gist_id])
+    ntfy_url = "/".join(["https:/", "ntfy" + ".sh", topic])
+    click_url = "/".join(["https:/", "ramesingh.github" + ".io", "watchlist", ""])
+
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"token {token}"
+    }
+
+    try:
+        res = requests.get(gist_url, headers=headers, timeout=15)
+        res.raise_for_status()
+        state = json.loads(res.json()["files"]["watchlist_state.json"]["content"])
+    except Exception as e:
+        print(f"Skipping ntfy alert check (Gist read failed): {e}")
+        return
+
+    new_triggers, active_buys, active_sells, dma_alerts = [], [], [], []
+    state_changed = False
+
+    for market, cur_sym in [("US", "$"), ("INDIA", "₹")]:
+        buy_threshold = 25 if market == "US" else 20
+        default_wacc = 9.5 if market == "US" else 10.5
+
+        for stock in state.get(market, []):
+            ticker = stock.get("ticker", "")
+            old_price = float(stock.get("price") or 0)
+            new_price = float(live_prices.get(market, {}).get(ticker) or old_price)
+
+            dp = stock.setdefault("dcfParams", {})
+            is_bank = bool((stock.get("magicParams") or {}).get("isBank"))
+            live_dcf_in = (dcf_fundamentals or {}).get(market, {}).get(ticker, {})
+
+            # Dynamically update DCF inputs unless manually locked in the UI modal
+            if live_dcf_in and not dp.get("manualLock"):
+                if live_dcf_in.get("baseFcf"):
+                    dp["baseFcf"] = live_dcf_in["baseFcf"]
+                    stock["fcf"] = f"${dp['baseFcf']}B" if market == "US" else f"₹{dp['baseFcf']:,.0f} Cr"
+                if live_dcf_in.get("shares"):
+                    dp["shares"] = live_dcf_in["shares"]
+                if not is_bank and live_dcf_in.get("netCash") is not None:
+                    dp["netCash"] = live_dcf_in["netCash"]
+                if live_dcf_in.get("growth") is not None:
+                    dp["growth"] = live_dcf_in["growth"]
+
+                new_dcf = compute_dcf_per_share(dp)
+                if new_dcf > 0 and new_dcf != float(stock.get("dcf") or 0):
+                    stock["dcf"] = new_dcf
+                    state_changed = True
+
+            # Dynamically update YoY Growth, ROIC, and Magic Formula inputs
+            if live_dcf_in:
+                if live_dcf_in.get("revGrowth") is not None and live_dcf_in["revGrowth"] != stock.get("revGrowth"):
+                    stock["revGrowth"] = live_dcf_in["revGrowth"]
+                    state_changed = True
+                if live_dcf_in.get("profGrowth") is not None and live_dcf_in["profGrowth"] != stock.get("profGrowth"):
+                    stock["profGrowth"] = live_dcf_in["profGrowth"]
+                    state_changed = True
+                if live_dcf_in.get("roic") is not None and not dp.get("roicLock") and live_dcf_in["roic"] != stock.get("roic"):
+                    stock["roic"] = live_dcf_in["roic"]
+                    state_changed = True
+                if not is_bank and live_dcf_in.get("magicParams") and not (stock.get("magicParams") or {}).get("manualLock"):
+                    if live_dcf_in["magicParams"] != stock.get("magicParams"):
+                        stock["magicParams"] = live_dcf_in["magicParams"]
+                        state_changed = True
+
+            dcf = float(stock.get("dcf") or 0)
+            if new_price <= 0 or dcf <= 0:
+                continue
+
+            wacc = float((stock.get("dcfParams") or {}).get("wacc") or default_wacc)
+            is_bank = bool((stock.get("magicParams") or {}).get("isBank"))
+            roic = stock.get("roic")
+            roic_val = float(roic) if roic is not None else None
+            prof_growth = float(stock.get("profGrowth") or 0)
+
+            is_compounder = (not is_bank) and (roic_val is not None) and (roic_val >= 20) and (prof_growth > 0)
+            sell_threshold = -50 if is_compounder else -20
+            roic_breach = (not is_bank) and (roic_val is not None) and (roic_val < (wacc - 2.0))
+
+            old_mos = ((dcf - old_price) / dcf) * 100
+            new_mos = ((dcf - new_price) / dcf) * 100
+
+            old_sig = "SELL" if (roic_breach or old_mos <= sell_threshold) else ("BUY" if old_mos >= buy_threshold else "HOLD")
+            new_sig = "SELL" if (roic_breach or new_mos <= sell_threshold) else ("BUY" if new_mos >= buy_threshold else "HOLD")
+
+            if new_sig == "BUY":
+                active_buys.append(f"{ticker} ({cur_sym}{new_price:,.2f} vs DCF {cur_sym}{dcf:,.2f}, +{new_mos:.1f}%)")
+            elif new_sig == "SELL":
+                reason = f"ROIC {roic_val}% < WACC {wacc}%" if roic_breach else f"{new_mos:.1f}% MOS (limit {sell_threshold}%)"
+                active_sells.append(f"{ticker} ({cur_sym}{new_price:,.2f}, {reason})")
+
+            if new_sig != old_sig and new_sig in ("BUY", "SELL"):
+                new_triggers.append(f"• {ticker}: {old_sig} → {new_sig} at {cur_sym}{new_price:,.2f}")
+
+            # Independent 50 & 200 DMA (+/- 10%) + 52-Week Low/High Technical Check
+            dma_info = (dma_data or {}).get(market, {}).get(ticker)
+            if dma_info and new_price > 0:
+                dma50 = float(dma_info["dma50"])
+                dma200 = float(dma_info["dma200"])
+                high52 = float(dma_info.get("high52") or new_price)
+                low52 = float(dma_info.get("low52") or new_price)
+
+                pct_50 = ((new_price / dma50) - 1.0) * 100.0
+                pct_200 = ((new_price / dma200) - 1.0) * 100.0
+                from_low_pct = ((new_price / low52) - 1.0) * 100.0 if low52 > 0 else 0.0
+                from_high_pct = ((new_price / high52) - 1.0) * 100.0 if high52 > 0 else 0.0
+                range_note = f"52W Range: {cur_sym}{low52:,.2f} ({from_low_pct:+.1f}%) – {cur_sym}{high52:,.2f} ({from_high_pct:+.1f}%)"
+
+                if new_price <= dma50 * 0.90 and new_price <= dma200 * 0.90:
+                    tech_zone = "DMA_BELOW_10"
+                elif new_price >= dma50 * 1.10 and new_price >= dma200 * 1.10:
+                    tech_zone = "DMA_ABOVE_10"
+                elif low52 > 0 and new_price <= low52 * 1.05:
+                    tech_zone = "NEAR_52W_LOW"
+                elif high52 > 0 and new_price >= high52 * 0.98:
+                    tech_zone = "NEAR_52W_HIGH"
+                else:
+                    tech_zone = "NEUTRAL"
+
+                prev_zone = stock.get("dmaAlertState", "NEUTRAL")
+                if tech_zone != prev_zone:
+                    stock["dmaAlertState"] = tech_zone
+                    state_changed = True
+                    if tech_zone == "DMA_BELOW_10":
+                        dma_alerts.append(
+                            f"• 📉 {ticker} ({market}): {cur_sym}{new_price:,.2f} is ≥10% BELOW both "
+                            f"50DMA ({cur_sym}{dma50:,.2f}, {pct_50:+.1f}%) & 200DMA ({cur_sym}{dma200:,.2f}, {pct_200:+.1f}%) | {range_note}"
+                        )
+                    elif tech_zone == "DMA_ABOVE_10":
+                        dma_alerts.append(
+                            f"• 📈 {ticker} ({market}): {cur_sym}{new_price:,.2f} is ≥10% ABOVE both "
+                            f"50DMA ({cur_sym}{dma50:,.2f}, {pct_50:+.1f}%) & 200DMA ({cur_sym}{dma200:,.2f}, {pct_200:+.1f}%) | {range_note}"
+                        )
+                    elif tech_zone == "NEAR_52W_LOW":
+                        dma_alerts.append(
+                            f"• 🔻 {ticker} ({market}): {cur_sym}{new_price:,.2f} is near 52W LOW | {range_note} "
+                            f"(50DMA: {pct_50:+.1f}%, 200DMA: {pct_200:+.1f}%)"
+                        )
+                    elif tech_zone == "NEAR_52W_HIGH":
+                        dma_alerts.append(
+                            f"• 🔺 {ticker} ({market}): {cur_sym}{new_price:,.2f} is near/at 52W HIGH | {range_note} "
+                            f"(50DMA: {pct_50:+.1f}%, 200DMA: {pct_200:+.1f}%)"
+                        )
+
+            if new_price != old_price:
+                stock["price"] = new_price
+                state_changed = True
+
+    if state_changed:
+        try:
+            requests.patch(
+                gist_url,
+                headers=headers,
+                json={"files": {"watchlist_state.json": {"content": json.dumps(state, indent=2)}}},
+                timeout=15
+            )
+        except Exception as e:
+            print(f"Gist price patch warning: {e}")
+
+    lines = []
+    if new_triggers:
+        lines.append("🔔 NEW SIGNAL SHIFTS:")
+        lines.extend(new_triggers)
+    if active_buys:
+        lines.append("\n✅ BUY ZONE (US ≥25% / IN ≥20% MOS):")
+        lines.extend([f"• {b}" for b in active_buys])
+    if active_sells:
+        lines.append("\n🚨 SELL ZONE (≤-20% MOS or ROIC < WACC):")
+        lines.extend([f"• {s}" for s in active_sells])
+    if dma_alerts:
+        lines.append("\n📊 TECHNICAL ALERTS (50/200 DMA ±10% & 52W Range):")
+        lines.extend(dma_alerts)
+
+    if lines:
+        requests.post(
+            ntfy_url,
+            data="\n".join(lines).encode("utf-8"),
+            headers={
+                "Title": "Watchlist Buy / Sell & Technical Alerts",
+                "Tags": "chart_with_upwards_trend",
+                "Click": click_url
+            },
+            timeout=15
+        )
+        print("Sent ntfy push notification.")
+    else:
+        print("No BUY, SELL, or Technical alerts triggered.")
+'''
 def send_ntfy_alerts(live_prices, dcf_fundamentals=None):
     topic = os.environ.get("NTFY_TOPIC", "").strip()
     token = os.environ.get("GIST_TOKEN", "").strip()
@@ -378,6 +622,7 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None):
         print("Sent ntfy push notification.")
     else:
         print("No BUY or SELL alerts triggered.")
+'''
 
 _FX_CACHE = {}
 
