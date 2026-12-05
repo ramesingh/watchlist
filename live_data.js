@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "05 Dec 2026, 02:04 PM IST",
+  "updated_at": "05 Dec 2026, 02:08 PM IST",
   "us_prices": {
     "AAPL": 345.87,
     "ADBE": 218.6,
