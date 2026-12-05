@@ -619,7 +619,6 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
                         if row_m:
                             nums = [float(x.replace(",", "")) for x in re.findall(r"<td[^>]*>\s*([-\d,\.]+)\s*</td>", row_m.group(1))]
                             yoy = None
-                            # Prefer true 8-quarter rolling TTM YoY: Sum(last 4 qtrs) vs Sum(prior 4 qtrs)
                             if len(nums) >= 8 and sum(nums[-8:-4]) > 0:
                                 yoy = ((sum(nums[-4:]) / sum(nums[-8:-4])) - 1.0) * 100.0
                             elif len(q_dates) == len(nums) and len(q_dates) >= 2:
