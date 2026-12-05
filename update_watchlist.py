@@ -465,167 +465,23 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
         lines.extend(dma_alerts)
 
     if lines:
+        lines.append(f"\n🔗 [Open Watchlist]({click_url})")
         requests.post(
             ntfy_url,
             data="\n".join(lines).encode("utf-8"),
             headers={
                 "Title": "Watchlist Buy / Sell & Technical Alerts",
                 "Tags": "chart_with_upwards_trend",
-                "Click": click_url
+                "Markdown": "yes",
+                "Actions": f"view, Open Watchlist, {click_url}, clear=true"
             },
             timeout=15
         )
         print("Sent ntfy push notification.")
     else:
         print("No BUY, SELL, or Technical alerts triggered.")
-'''
-def send_ntfy_alerts(live_prices, dcf_fundamentals=None):
-    topic = os.environ.get("NTFY_TOPIC", "").strip()
-    token = os.environ.get("GIST_TOKEN", "").strip()
-    if not topic or not token:
-        print("Skipping ntfy alert check (NTFY_TOPIC or GIST_TOKEN not set).")
-        return
-
-    gist_id = "9b931bfd9705abf7ea906151a921e3dd"
-    gist_url = "/".join(["https:/", "api." + "github.com", "gists", gist_id])
-    ntfy_url = "/".join(["https:/", "ntfy" + ".sh", topic])
-    click_url = "/".join(["https:/", "ramesingh.github" + ".io", "watchlist", ""])
-
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "Authorization": f"token {token}"
-    }
-
-    try:
-        res = requests.get(gist_url, headers=headers, timeout=15)
-        res.raise_for_status()
-        state = json.loads(res.json()["files"]["watchlist_state.json"]["content"])
-    except Exception as e:
-        print(f"Skipping ntfy alert check (Gist read failed): {e}")
-        return
-
-    new_triggers, active_buys, active_sells = [], [], []
-    state_changed = False
-
-    for market, cur_sym in [("US", "$"), ("INDIA", "₹")]:
-        buy_threshold = 25 if market == "US" else 20
-        default_wacc = 9.5 if market == "US" else 10.5
-
-        for stock in state.get(market, []):
-            ticker = stock.get("ticker", "")
-            old_price = float(stock.get("price") or 0)
-            new_price = float(live_prices.get(market, {}).get(ticker) or old_price)
-
-            dp = stock.setdefault("dcfParams", {})
-            is_bank = bool((stock.get("magicParams") or {}).get("isBank"))
-            live_dcf_in = (dcf_fundamentals or {}).get(market, {}).get(ticker, {})
-
-            # Dynamically update DCF inputs unless manually locked in the UI modal
-            if live_dcf_in and not dp.get("manualLock"):
-                if live_dcf_in.get("baseFcf"):
-                    dp["baseFcf"] = live_dcf_in["baseFcf"]
-                    stock["fcf"] = f"${dp['baseFcf']}B" if market == "US" else f"₹{dp['baseFcf']:,.0f} Cr"
-                if live_dcf_in.get("shares"):
-                    dp["shares"] = live_dcf_in["shares"]
-                if not is_bank and live_dcf_in.get("netCash") is not None:
-                    dp["netCash"] = live_dcf_in["netCash"]
-                if live_dcf_in.get("growth") is not None:
-                    dp["growth"] = live_dcf_in["growth"]
-
-                new_dcf = compute_dcf_per_share(dp)
-                if new_dcf > 0 and new_dcf != float(stock.get("dcf") or 0):
-                    stock["dcf"] = new_dcf
-                    state_changed = True
-
-            # Dynamically update YoY Growth, ROIC, and Magic Formula inputs
-            if live_dcf_in:
-                if live_dcf_in.get("revGrowth") is not None and live_dcf_in["revGrowth"] != stock.get("revGrowth"):
-                    stock["revGrowth"] = live_dcf_in["revGrowth"]
-                    state_changed = True
-                if live_dcf_in.get("profGrowth") is not None and live_dcf_in["profGrowth"] != stock.get("profGrowth"):
-                    stock["profGrowth"] = live_dcf_in["profGrowth"]
-                    state_changed = True
-                if live_dcf_in.get("roic") is not None and not dp.get("roicLock") and live_dcf_in["roic"] != stock.get("roic"):
-                    stock["roic"] = live_dcf_in["roic"]
-                    state_changed = True
-                if not is_bank and live_dcf_in.get("magicParams") and not (stock.get("magicParams") or {}).get("manualLock"):
-                    if live_dcf_in["magicParams"] != stock.get("magicParams"):
-                        stock["magicParams"] = live_dcf_in["magicParams"]
-                        state_changed = True
-
-            dcf = float(stock.get("dcf") or 0)
-            if new_price <= 0 or dcf <= 0:
-                continue
-
-            wacc = float((stock.get("dcfParams") or {}).get("wacc") or default_wacc)
-            is_bank = bool((stock.get("magicParams") or {}).get("isBank"))
-            roic = stock.get("roic")
-            roic_val = float(roic) if roic is not None else None
-            prof_growth = float(stock.get("profGrowth") or 0)
-
-            is_compounder = (not is_bank) and (roic_val is not None) and (roic_val >= 20) and (prof_growth > 0)
-            sell_threshold = -50 if is_compounder else -20
-            roic_breach = (not is_bank) and (roic_val is not None) and (roic_val < (wacc - 2.0))
-
-            old_mos = ((dcf - old_price) / dcf) * 100
-            new_mos = ((dcf - new_price) / dcf) * 100
-
-            old_sig = "SELL" if (roic_breach or old_mos <= sell_threshold) else ("BUY" if old_mos >= buy_threshold else "HOLD")
-            new_sig = "SELL" if (roic_breach or new_mos <= sell_threshold) else ("BUY" if new_mos >= buy_threshold else "HOLD")
-
-            if new_sig == "BUY":
-                active_buys.append(f"{ticker} ({cur_sym}{new_price:,.2f} vs DCF {cur_sym}{dcf:,.2f}, +{new_mos:.1f}%)")
-            elif new_sig == "SELL":
-                reason = f"ROIC {roic_val}% < WACC {wacc}%" if roic_breach else f"{new_mos:.1f}% MOS (limit {sell_threshold}%)"
-                active_sells.append(f"{ticker} ({cur_sym}{new_price:,.2f}, {reason})")
-
-            if new_sig != old_sig and new_sig in ("BUY", "SELL"):
-                new_triggers.append(f"• {ticker}: {old_sig} → {new_sig} at {cur_sym}{new_price:,.2f}")
-
-            if new_price != old_price:
-                stock["price"] = new_price
-                state_changed = True
-
-    if state_changed:
-        try:
-            requests.patch(
-                gist_url,
-                headers=headers,
-                json={"files": {"watchlist_state.json": {"content": json.dumps(state, indent=2)}}},
-                timeout=15
-            )
-        except Exception as e:
-            print(f"Gist price patch warning: {e}")
-
-    lines = []
-    if new_triggers:
-        lines.append("🔔 NEW SIGNAL SHIFTS:")
-        lines.extend(new_triggers)
-    if active_buys:
-        lines.append("\n✅ BUY ZONE (US ≥25% / IN ≥20% MOS):")
-        lines.extend([f"• {b}" for b in active_buys])
-    if active_sells:
-        lines.append("\n🚨 SELL ZONE (≤-20% MOS or ROIC < WACC):")
-        lines.extend([f"• {s}" for s in active_sells])
-
-    if lines:
-        requests.post(
-            ntfy_url,
-            data="\n".join(lines).encode("utf-8"),
-            headers={
-                "Title": "Watchlist Buy / Sell Alerts",
-                "Tags": "chart_with_upwards_trend",
-                "Click": click_url
-            },
-            timeout=15
-        )
-        print("Sent ntfy push notification.")
-    else:
-        print("No BUY or SELL alerts triggered.")
-'''
 
 _FX_CACHE = {}
-
 def get_live_fx_and_cagr(from_cur, to_cur):
     """Returns (spot_fx_rate, annual_fx_cagr_decimal) dynamically from Yahoo Finance."""
     if not from_cur or not to_cur or from_cur == to_cur:
