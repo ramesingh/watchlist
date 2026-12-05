@@ -514,104 +514,52 @@ def get_live_fx_and_cagr(from_cur, to_cur):
 
 # Generic code to fetch only NSE listed or BSE listed stock
 def fetch_screener_india_fallback(ticker, yf_symbol=""):
-    """Generic fallback for any NSE-only (.NS) or BSE-only (.BO) Indian stock missing on Yahoo Finance."""
+    """Multi-source fallback for BSE-only (.BO) or NSE-only (.NS) stocks missing on Yahoo Finance."""
     base = yf_symbol.split(".")[0].strip() if yf_symbol else ""
     ex_suffix = yf_symbol.split(".")[1].upper() if "." in yf_symbol else ""
 
-    candidates = []
-    if ex_suffix == "BO":
-        for c in [base, ticker]:
-            if c and c not in candidates:
-                candidates.append(c)
-    else:
-        for c in [ticker, base]:
-            if c and c not in candidates:
-                candidates.append(c)
+    candidates = [base, ticker] if ex_suffix == "BO" else [ticker, base]
+    candidates = [c for c in dict.fromkeys(candidates) if c]
 
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.9"
-    }
+    browser_ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
     out = {}
 
-    for slug in candidates:
-        for report_type in ["consolidated", ""]:
-            parts = ["https:/", "www.screener" + ".in", "company", slug]
-            if report_type:
-                parts.append(report_type)
-            url = "/".join(parts) + "/"
-            try:
-                resp = requests.get(url, headers=headers, timeout=15)
-                if resp.status_code != 200 or "Quarterly Results" not in resp.text:
-                    continue
-                html = resp.text
-
-                m_price = re.search(r"Current Price.*?<span class=\"number\">([\d,\.]+)</span>", html, re.S)
-                if m_price:
-                    out["price"] = float(m_price.group(1).replace(",", ""))
-
-                m_roce = re.search(r"ROCE.*?<span class=\"number\">([-\d\.]+)</span>", html, re.S)
-                if m_roce:
-                    out["roic"] = round(float(m_roce.group(1)), 1)
-
-                q_sec = re.search(r"<section id=\"quarters\".*?</section>", html, re.S)
-                if q_sec:
-                    q_html = q_sec.group(0)
-                    ths = [re.sub(r"<.*?>", "", h).strip() for h in re.findall(r"<th[^>]*>(.*?)</th>", q_html, re.S)]
-                    q_dates = [h for h in ths if re.match(r"^[A-Z][a-z]{2}\s+\d{4}$", h)]
-
-                    for label, key in [(r"Sales\s*\+?", "revGrowth"), (r"Net Profit\s*\+?", "profGrowth")]:
-                        row_m = re.search(rf"<td[^>]*>\s*{label}\s*</td>(.*?)</tr>", q_html, re.S)
-                        if row_m:
-                            nums = [float(x.replace(",", "")) for x in re.findall(r"<td[^>]*>\s*([-\d,\.]+)\s*</td>", row_m.group(1))]
-                            yoy = None
-                            if len(q_dates) == len(nums) and len(q_dates) >= 2:
-                                latest_m, latest_y = q_dates[-1].split()
-                                target_header = f"{latest_m} {int(latest_y) - 1}"
-                                if target_header in q_dates:
-                                    prev_idx = q_dates.index(target_header)
-                                    if nums[prev_idx] > 0:
-                                        yoy = ((nums[-1] / nums[prev_idx]) - 1.0) * 100.0
-                            if yoy is None and len(nums) >= 5 and nums[-5] > 0:
-                                yoy = ((nums[-1] / nums[-5]) - 1.0) * 100.0
-                            if yoy is not None:
-                                out[key] = round(yoy, 2)
-
-                if out.get("price") or out.get("revGrowth") is not None:
-                    print(f"Screener fallback succeeded for {ticker} ({slug}/{report_type}): {out}")
-                    return out
-            except Exception as e:
-                print(f"Screener attempt failed for {slug}/{report_type}: {e}")
-
-    # Generic BSE India API fallback (price + quarterly results) for any numeric BSE scrip code (*.BO)
+    # Source 1: BSE India Official API with warm Session cookies (for numeric BSE scrip codes like 544937.BO)
     if ex_suffix == "BO" and base.isdigit():
         try:
-            bse_origin = "/".join(["https:/", "www.bseindia" + ".com"])
-            bse_headers = {
-                "User-Agent": headers["User-Agent"],
-                "Referer": bse_origin + "/",
-                "Origin": bse_origin,
+            sess = requests.Session()
+            bse_home = "/".join(["https:/", "www.bseindia" + ".com", ""])
+            sess.headers.update({
+                "User-Agent": browser_ua,
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "en-US,en;q=0.9"
+            })
+            # Warm up session cookies on BSE homepage
+            sess.get(bse_home, timeout=10)
+
+            api_headers = {
+                "User-Agent": browser_ua,
+                "Referer": bse_home,
+                "Origin": bse_home.rstrip("/"),
                 "Accept": "application/json, text/plain, */*"
             }
-            # 1. Live BSE Stock Price
+            # Live BSE Price
             q_url = "/".join(["https:/", "api.bseindia" + ".com", "BseIndiaAPI", "api", "GetStkHeaderData", "w"]) + f"?Ession_id=&scripcode={base}&flag=Equity"
-            r = requests.get(q_url, headers=bse_headers, timeout=12)
-            if r.status_code == 200:
+            r = sess.get(q_url, headers=api_headers, timeout=12)
+            if r.status_code == 200 and r.text:
                 data = r.json()
                 ltp = data.get("CurrRate") or data.get("LTP")
-                if ltp:
+                if ltp and float(str(ltp).replace(",", "")) > 0:
                     out["price"] = float(str(ltp).replace(",", ""))
 
-            # 2. BSE Official Quarterly Results Table (Consolidated first, then Standalone)
+            # Official BSE Quarterly Financial Results (Consolidated 'C', then Standalone 'S')
             for res_type in ["C", "S"]:
                 res_url = "/".join(["https:/", "api.bseindia" + ".com", "BseIndiaAPI", "api", "TabResults_New", "w"]) + f"?scripcode={base}&tabtype={res_type}"
-                rr = requests.get(res_url, headers=bse_headers, timeout=12)
+                rr = sess.get(res_url, headers=api_headers, timeout=12)
                 if rr.status_code == 200 and rr.text and "Table" in rr.text:
                     tbl = rr.json().get("Table") or []
                     for row in tbl:
                         desc = str(row.get("Description") or "").lower()
-                        # BSE TabResults compares current quarter vs same quarter last year
                         cur_v = row.get("Col1") or row.get("CurQtr")
                         yoy_v = row.get("Col3") or row.get("PrevYrQtr")
                         if cur_v is not None and yoy_v is not None:
@@ -628,12 +576,77 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
                                 pass
                     if "revGrowth" in out or "profGrowth" in out:
                         break
-
-            if out:
-                print(f"BSE API fallback succeeded for {ticker} ({base}): {out}")
         except Exception as e:
-            print(f"BSE API fallback failed for {base}: {e}")
+            print(f"BSE session API check for {base}: {e}")
 
+    # Source 2: Screener.in (Consolidated -> Standalone)
+    if not out.get("price") or out.get("revGrowth") is None:
+        sc_headers = {"User-Agent": browser_ua, "Accept": "text/html,application/xhtml+xml"}
+        for slug in candidates:
+            for report_type in ["consolidated", ""]:
+                parts = ["https:/", "www.screener" + ".in", "company", slug]
+                if report_type:
+                    parts.append(report_type)
+                url = "/".join(parts) + "/"
+                try:
+                    resp = requests.get(url, headers=sc_headers, timeout=12)
+                    if resp.status_code != 200 or "Quarterly Results" not in resp.text:
+                        continue
+                    html = resp.text
+
+                    if not out.get("price"):
+                        m_price = re.search(r"Current Price.*?<span class=\"number\">([\d,\.]+)</span>", html, re.S)
+                        if m_price:
+                            out["price"] = float(m_price.group(1).replace(",", ""))
+
+                    if out.get("roic") is None:
+                        m_roce = re.search(r"ROCE.*?<span class=\"number\">([-\d\.]+)</span>", html, re.S)
+                        if m_roce:
+                            out["roic"] = round(float(m_roce.group(1)), 1)
+
+                    q_sec = re.search(r"<section id=\"quarters\".*?</section>", html, re.S)
+                    if q_sec:
+                        q_html = q_sec.group(0)
+                        ths = [re.sub(r"<.*?>", "", h).strip() for h in re.findall(r"<th[^>]*>(.*?)</th>", q_html, re.S)]
+                        q_dates = [h for h in ths if re.match(r"^[A-Z][a-z]{2}\s+\d{4}$", h)]
+                        for label, key in [(r"Sales\s*\+?", "revGrowth"), (r"Net Profit\s*\+?", "profGrowth")]:
+                            if key in out:
+                                continue
+                            row_m = re.search(rf"<td[^>]*>\s*{label}\s*</td>(.*?)</tr>", q_html, re.S)
+                            if row_m:
+                                nums = [float(x.replace(",", "")) for x in re.findall(r"<td[^>]*>\s*([-\d,\.]+)\s*</td>", row_m.group(1))]
+                                yoy = None
+                                if len(q_dates) == len(nums) and len(q_dates) >= 2:
+                                    latest_m, latest_y = q_dates[-1].split()
+                                    target_header = f"{latest_m} {int(latest_y) - 1}"
+                                    if target_header in q_dates:
+                                        prev_idx = q_dates.index(target_header)
+                                        if nums[prev_idx] > 0:
+                                            yoy = ((nums[-1] / nums[prev_idx]) - 1.0) * 100.0
+                                if yoy is None and len(nums) >= 5 and nums[-5] > 0:
+                                    yoy = ((nums[-1] / nums[-5]) - 1.0) * 100.0
+                                if yoy is not None:
+                                    out[key] = round(yoy, 2)
+
+                    if out.get("price") and out.get("revGrowth") is not None:
+                        break
+                except Exception:
+                    continue
+
+    # Source 3: Google Finance HTML quote fallback (e.g. BOM:544937 or NSE:TICKER)
+    if not out.get("price"):
+        gf_sym = f"BOM:{base}" if (ex_suffix == "BO" and base.isdigit()) else f"NSE:{ticker}"
+        try:
+            gf_url = "/".join(["https:/", "www.google" + ".com", "finance", "quote", gf_sym])
+            gr = requests.get(gf_url, headers={"User-Agent": browser_ua}, timeout=10)
+            if gr.status_code == 200:
+                m_gf = re.search(r'data-last-price="([\d\.]+)"', gr.text)
+                if m_gf and float(m_gf.group(1)) > 0:
+                    out["price"] = round(float(m_gf.group(1)), 2)
+        except Exception:
+            pass
+
+    print(f"Fallback result for {ticker} ({yf_symbol}): {out}")
     return out
 
 _SEC_CIK_MAP = None
