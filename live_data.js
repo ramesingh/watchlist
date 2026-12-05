@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "05 Dec 2026, 06:10 AM IST",
+  "updated_at": "05 Dec 2026, 10:56 AM IST",
   "us_prices": {
     "AAPL": 345.87,
     "ADBE": 218.6,
@@ -31,15 +31,15 @@ window.LIVE_WATCHLIST_DATA = {
     "BHARTIARTL": 2049.0,
     "BAJFINANCE": 1060.5,
     "SUNPHARMA": 1872.4,
-    "PIDILITIND": 1589.2,
+    "PIDILITIND": 1556.4,
     "CAMS": 734.6,
     "HDFCAMC": 2612.0,
-    "ABBOTINDIA": 28470.0,
-    "BRITANNIA": 4835.6,
+    "ABBOTINDIA": 27760.0,
+    "BRITANNIA": 4898.0,
     "CDSL": 1434.0,
-    "NSDL": 782.6,
+    "NSDL": 779.45,
     "ETERNAL": 371.45,
-    "GILLETTE": 7401.0,
+    "GILLETTE": 7542.5,
     "HINDUNILVR": 2207.0,
     "IRCTC": 445.15,
     "JIOFIN": 216.5,
@@ -48,9 +48,9 @@ window.LIVE_WATCHLIST_DATA = {
     "MUTHOOTFIN": 2485.2,
     "NESTLEIND": 1294.2,
     "PGHH": 7109.0,
-    "PROTEAN": 691.2,
+    "PROTEAN": 679.7,
     "URBANCO": 197.42,
-    "WAAREERTL": 742.25,
+    "WAAREERTL": 729.15,
     "NSE": 2323.0
   },
   "gold_sessions": [
@@ -281,7 +281,7 @@ window.LIVE_WATCHLIST_DATA = {
       "RELIANCE": {
         "baseFcf": 11866.13,
         "netCash": -102639.01,
-        "shares": 1353.247,
+        "shares": null,
         "growth": 5.2,
         "revGrowth": 35.7,
         "profGrowth": -5.36,
@@ -295,7 +295,7 @@ window.LIVE_WATCHLIST_DATA = {
       "TCS": {
         "baseFcf": 39459.75,
         "netCash": 40038.0,
-        "shares": 361.809,
+        "shares": null,
         "growth": 5.0,
         "revGrowth": 15.37,
         "profGrowth": 8.81,
