@@ -613,25 +613,25 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
                         # 8 quarters are listed (falling back to 4-quarter YoY only for newly listed companies with
                         # fewer than 8 quarters)
                         for label, key in [(r"Sales\s*\+?", "revGrowth"), (r"Net Profit\s*\+?", "profGrowth")]:
-                        if key in out:
-                            continue
-                        row_m = re.search(rf"<td[^>]*>\s*{label}\s*</td>(.*?)</tr>", q_html, re.S)
-                        if row_m:
-                            nums = [float(x.replace(",", "")) for x in re.findall(r"<td[^>]*>\s*([-\d,\.]+)\s*</td>", row_m.group(1))]
-                            yoy = None
-                            if len(nums) >= 8 and sum(nums[-8:-4]) > 0:
-                                yoy = ((sum(nums[-4:]) / sum(nums[-8:-4])) - 1.0) * 100.0
-                            elif len(q_dates) == len(nums) and len(q_dates) >= 2:
-                                latest_m, latest_y = q_dates[-1].split()
-                                target_header = f"{latest_m} {int(latest_y) - 1}"
-                                if target_header in q_dates:
-                                    prev_idx = q_dates.index(target_header)
-                                    if nums[prev_idx] > 0:
-                                        yoy = ((nums[-1] / nums[prev_idx]) - 1.0) * 100.0
-                            elif len(nums) >= 5 and nums[-5] > 0:
-                                yoy = ((nums[-1] / nums[-5]) - 1.0) * 100.0
-                            if yoy is not None:
-                                out[key] = round(yoy, 2)
+                            if key in out:
+                                continue
+                            row_m = re.search(rf"<td[^>]*>\s*{label}\s*</td>(.*?)</tr>", q_html, re.S)
+                            if row_m:
+                                nums = [float(x.replace(",", "")) for x in re.findall(r"<td[^>]*>\s*([-\d,\.]+)\s*</td>", row_m.group(1))]
+                                yoy = None
+                                if len(nums) >= 8 and sum(nums[-8:-4]) > 0:
+                                    yoy = ((sum(nums[-4:]) / sum(nums[-8:-4])) - 1.0) * 100.0
+                                elif len(q_dates) == len(nums) and len(q_dates) >= 2:
+                                    latest_m, latest_y = q_dates[-1].split()
+                                    target_header = f"{latest_m} {int(latest_y) - 1}"
+                                    if target_header in q_dates:
+                                        prev_idx = q_dates.index(target_header)
+                                        if nums[prev_idx] > 0:
+                                            yoy = ((nums[-1] / nums[prev_idx]) - 1.0) * 100.0
+                                elif len(nums) >= 5 and nums[-5] > 0:
+                                    yoy = ((nums[-1] / nums[-5]) - 1.0) * 100.0
+                                if yoy is not None:
+                                    out[key] = round(yoy, 2)
                         
                     if out.get("price") and out.get("revGrowth") is not None:
                         break
