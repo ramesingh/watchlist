@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "05 Dec 2026, 02:08 PM IST",
+  "updated_at": "05 Dec 2026, 02:25 PM IST",
   "us_prices": {
     "AAPL": 345.87,
     "ADBE": 218.6,
@@ -281,7 +281,7 @@ window.LIVE_WATCHLIST_DATA = {
       "RELIANCE": {
         "baseFcf": 11866.13,
         "netCash": -102639.01,
-        "shares": null,
+        "shares": 1353.247,
         "growth": 5.2,
         "revGrowth": 22.64,
         "profGrowth": 5.31,
@@ -295,7 +295,7 @@ window.LIVE_WATCHLIST_DATA = {
       "TCS": {
         "baseFcf": 39459.75,
         "netCash": 40038.0,
-        "shares": null,
+        "shares": 361.809,
         "growth": 5.0,
         "revGrowth": 9.98,
         "profGrowth": 5.08,
@@ -342,7 +342,9 @@ window.LIVE_WATCHLIST_DATA = {
       },
       "NSE": {
         "price": 2323.0,
-        "roic": 40.6
+        "roic": 40.6,
+        "revGrowth": -3.0,
+        "profGrowth": -16.0
       },
       "BSE": {
         "baseFcf": 3375.73,
@@ -688,7 +690,7 @@ window.LIVE_WATCHLIST_DATA = {
         "shares": 164.305,
         "growth": null,
         "revGrowth": 41.11,
-        "profGrowth": null,
+        "profGrowth": -356.0,
         "roic": -23.7,
         "magicParams": {
           "ebit": -162.6,
