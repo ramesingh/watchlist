@@ -609,25 +609,31 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
                         q_html = q_sec.group(0)
                         ths = [re.sub(r"<.*?>", "", h).strip() for h in re.findall(r"<th[^>]*>(.*?)</th>", q_html, re.S)]
                         q_dates = [h for h in ths if re.match(r"^[A-Z][a-z]{2}\s+\d{4}$", h)]
+                        # uses true 8-quarter rolling TTM YoY (sum(nums[-4:]) / sum(nums[-8:-4]) - 1) whenever at least
+                        # 8 quarters are listed (falling back to 4-quarter YoY only for newly listed companies with
+                        # fewer than 8 quarters)
                         for label, key in [(r"Sales\s*\+?", "revGrowth"), (r"Net Profit\s*\+?", "profGrowth")]:
-                            if key in out:
-                                continue
-                            row_m = re.search(rf"<td[^>]*>\s*{label}\s*</td>(.*?)</tr>", q_html, re.S)
-                            if row_m:
-                                nums = [float(x.replace(",", "")) for x in re.findall(r"<td[^>]*>\s*([-\d,\.]+)\s*</td>", row_m.group(1))]
-                                yoy = None
-                                if len(q_dates) == len(nums) and len(q_dates) >= 2:
-                                    latest_m, latest_y = q_dates[-1].split()
-                                    target_header = f"{latest_m} {int(latest_y) - 1}"
-                                    if target_header in q_dates:
-                                        prev_idx = q_dates.index(target_header)
-                                        if nums[prev_idx] > 0:
-                                            yoy = ((nums[-1] / nums[prev_idx]) - 1.0) * 100.0
-                                if yoy is None and len(nums) >= 5 and nums[-5] > 0:
-                                    yoy = ((nums[-1] / nums[-5]) - 1.0) * 100.0
-                                if yoy is not None:
-                                    out[key] = round(yoy, 2)
-
+                        if key in out:
+                            continue
+                        row_m = re.search(rf"<td[^>]*>\s*{label}\s*</td>(.*?)</tr>", q_html, re.S)
+                        if row_m:
+                            nums = [float(x.replace(",", "")) for x in re.findall(r"<td[^>]*>\s*([-\d,\.]+)\s*</td>", row_m.group(1))]
+                            yoy = None
+                            # Prefer true 8-quarter rolling TTM YoY: Sum(last 4 qtrs) vs Sum(prior 4 qtrs)
+                            if len(nums) >= 8 and sum(nums[-8:-4]) > 0:
+                                yoy = ((sum(nums[-4:]) / sum(nums[-8:-4])) - 1.0) * 100.0
+                            elif len(q_dates) == len(nums) and len(q_dates) >= 2:
+                                latest_m, latest_y = q_dates[-1].split()
+                                target_header = f"{latest_m} {int(latest_y) - 1}"
+                                if target_header in q_dates:
+                                    prev_idx = q_dates.index(target_header)
+                                    if nums[prev_idx] > 0:
+                                        yoy = ((nums[-1] / nums[prev_idx]) - 1.0) * 100.0
+                            elif len(nums) >= 5 and nums[-5] > 0:
+                                yoy = ((nums[-1] / nums[-5]) - 1.0) * 100.0
+                            if yoy is not None:
+                                out[key] = round(yoy, 2)
+                        
                     if out.get("price") and out.get("revGrowth") is not None:
                         break
                 except Exception:
@@ -822,24 +828,22 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             med_cagr = statistics.median(cagr_samples)
             haircut_growth = round(max(5.0, min(25.0, med_cagr * 0.80)), 1)
 
-        # 6. TTM YoY Revenue & Profit Growth (%)
+        # 6. TTM YoY Revenue & Profit Growth (%) — smooths single-quarter seasonality & one-off spikes
         rev_growth, prof_growth = None, None
         qfin = t.quarterly_financials
 
-        # Helper to convert a USD quarterly value to INR using USDINR=X on that exact quarter date
         fx_hist = None
         if is_usd_adr_mismatch:
             try:
-                fx_hist = yf.Ticker("USDINR=X").history(period="2y")["Close"].dropna()
+                fx_hist = yf.Ticker("USDINR=X").history(period="3y")["Close"].dropna()
             except Exception:
                 fx_hist = None
 
-        def to_native_qtr_val(val, col_date):
+        def to_native_val(val, col_date):
             if not is_usd_adr_mismatch:
                 return float(val)
             if fx_hist is not None and not fx_hist.empty:
                 try:
-                    # Match nearest FX rate on or before the quarter end date
                     dt_str = str(col_date)[:10]
                     sub = fx_hist.loc[:dt_str]
                     rate = float(sub.iloc[-1]) if not sub.empty else usd_inr
@@ -848,29 +852,60 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                     pass
             return float(val) * usd_inr
 
-        # Prefer exact YoY (Quarter 0 vs Quarter 4) from quarterly_financials
-        if qfin is not None and not qfin.empty:
-            if "Total Revenue" in qfin.index:
-                s_rev = qfin.loc["Total Revenue"].dropna()
-                if len(s_rev) >= 5 and float(s_rev.iloc[4]) > 0:
-                    v0 = to_native_qtr_val(s_rev.iloc[0], s_rev.index[0])
-                    v4 = to_native_qtr_val(s_rev.iloc[4], s_rev.index[4])
-                    rg = ((v0 / v4) - 1.0) * 100.0
-                    if -80.0 <= rg <= 250.0:
-                        rev_growth = round(rg, 2)
+        def compute_ttm_or_blended_yoy(q_series, ann_series):
+            # 1. Exact 8-quarter rolling TTM YoY: Sum(Q0..Q3) vs Sum(Q4..Q7)
+            if q_series is not None:
+                qs = q_series.dropna()
+                if len(qs) >= 8:
+                    q_vals = [to_native_val(qs.iloc[i], qs.index[i]) for i in range(8)]
+                    prev_ttm = sum(q_vals[4:8])
+                    curr_ttm = sum(q_vals[0:4])
+                    if prev_ttm > 0:
+                        return ((curr_ttm / prev_ttm) - 1.0) * 100.0
 
-            for net_key in ["Net Income", "Net Income Common Stockholders"]:
-                if net_key in qfin.index:
-                    s_net = qfin.loc[net_key].dropna()
-                    if len(s_net) >= 5 and float(s_net.iloc[4]) > 0:
-                        v0 = to_native_qtr_val(s_net.iloc[0], s_net.index[0])
-                        v4 = to_native_qtr_val(s_net.iloc[4], s_net.index[4])
-                        pg = ((v0 / v4) - 1.0) * 100.0
-                        if -150.0 <= pg <= 300.0:
-                            prof_growth = round(pg, 2)
-                        break
+            # 2. Latest Quarter YoY (Q0 vs Q4)
+            q_yoy = None
+            if q_series is not None:
+                qs = q_series.dropna()
+                if len(qs) >= 5 and float(qs.iloc[4]) > 0:
+                    v0 = to_native_val(qs.iloc[0], qs.index[0])
+                    v4 = to_native_val(qs.iloc[4], qs.index[4])
+                    q_yoy = ((v0 / v4) - 1.0) * 100.0
 
-        # Fallback to t.info only if quarterly_financials lacked 5 quarters
+            # 3. Latest Fiscal Year YoY (FY0 vs FY1) from annual financials
+            ann_yoy = None
+            if ann_series is not None:
+                ans = ann_series.dropna()
+                if len(ans) >= 2 and float(ans.iloc[1]) > 0:
+                    a0 = to_native_val(ans.iloc[0], ans.index[0])
+                    a1 = to_native_val(ans.iloc[1], ans.index[1])
+                    ann_yoy = ((a0 / a1) - 1.0) * 100.0
+
+            # Blend 50% Latest Annual YoY + 50% Latest Quarter YoY to eliminate single-quarter spikes
+            if q_yoy is not None and ann_yoy is not None:
+                return (0.5 * ann_yoy) + (0.5 * q_yoy)
+            return q_yoy if q_yoy is not None else ann_yoy
+
+        q_rev_s = qfin.loc["Total Revenue"] if (qfin is not None and not qfin.empty and "Total Revenue" in qfin.index) else None
+        a_rev_s = fin.loc["Total Revenue"] if (fin is not None and not fin.empty and "Total Revenue" in fin.index) else None
+        rg_calc = compute_ttm_or_blended_yoy(q_rev_s, a_rev_s)
+        if rg_calc is not None and -80.0 <= rg_calc <= 250.0:
+            rev_growth = round(rg_calc, 2)
+
+        q_net_s, a_net_s = None, None
+        for net_key in ["Net Income", "Net Income Common Stockholders"]:
+            if qfin is not None and not qfin.empty and net_key in qfin.index:
+                q_net_s = qfin.loc[net_key]
+                break
+        for net_key in ["Net Income", "Net Income Common Stockholders"]:
+            if fin is not None and not fin.empty and net_key in fin.index:
+                a_net_s = fin.loc[net_key]
+                break
+        pg_calc = compute_ttm_or_blended_yoy(q_net_s, a_net_s)
+        if pg_calc is not None and -150.0 <= pg_calc <= 300.0:
+            prof_growth = round(pg_calc, 2)
+
+        # Fallback to t.info only if both quarterly and annual series were unavailable
         if rev_growth is None and info.get("revenueGrowth") is not None:
             rg = float(info["revenueGrowth"]) * 100.0
             if is_usd_adr_mismatch and fx_cagr:
