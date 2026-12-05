@@ -150,7 +150,13 @@ def fetch_moving_averages(ticker_map):
 
         for yf_sym, ticker in yf_to_ticker.items():
             try:
-                df = hist if len(yf_syms) == 1 else hist[yf_sym]
+                if len(yf_syms) == 1:
+                    df = hist
+                elif yf_sym in hist.columns.get_level_values(0):
+                    df = hist[yf_sym]
+                else:
+                    df = hist.xs(yf_sym, axis=1, level=1)
+
                 closes = df["Close"].dropna()
                 if len(closes) >= 200:
                     dma50 = round(float(closes.iloc[-50:].mean()), 2)
@@ -170,6 +176,7 @@ def fetch_moving_averages(ticker_map):
     except Exception as e:
         print(f"DMA & 52W batch fetch failed: {e}")
 
+    print(f"Computed 50/200 DMA & 52W range for {len(dma_map)}/{len(yf_syms)} tickers.")
     return dma_map
 
 def main():
@@ -414,26 +421,28 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
                 if tech_zone != prev_zone:
                     stock["dmaAlertState"] = tech_zone
                     state_changed = True
-                    if tech_zone == "DMA_BELOW_10":
-                        dma_alerts.append(
-                            f"• 📉 {ticker} ({market}): {cur_sym}{new_price:,.2f} is ≥10% BELOW both "
-                            f"50DMA ({cur_sym}{dma50:,.2f}, {pct_50:+.1f}%) & 200DMA ({cur_sym}{dma200:,.2f}, {pct_200:+.1f}%) | {range_note}"
-                        )
-                    elif tech_zone == "DMA_ABOVE_10":
-                        dma_alerts.append(
-                            f"• 📈 {ticker} ({market}): {cur_sym}{new_price:,.2f} is ≥10% ABOVE both "
-                            f"50DMA ({cur_sym}{dma50:,.2f}, {pct_50:+.1f}%) & 200DMA ({cur_sym}{dma200:,.2f}, {pct_200:+.1f}%) | {range_note}"
-                        )
-                    elif tech_zone == "NEAR_52W_LOW":
-                        dma_alerts.append(
-                            f"• 🔻 {ticker} ({market}): {cur_sym}{new_price:,.2f} is near 52W LOW | {range_note} "
-                            f"(50DMA: {pct_50:+.1f}%, 200DMA: {pct_200:+.1f}%)"
-                        )
-                    elif tech_zone == "NEAR_52W_HIGH":
-                        dma_alerts.append(
-                            f"• 🔺 {ticker} ({market}): {cur_sym}{new_price:,.2f} is near/at 52W HIGH | {range_note} "
-                            f"(50DMA: {pct_50:+.1f}%, 200DMA: {pct_200:+.1f}%)"
-                        )
+
+                shift_tag = "🆕 " if tech_zone != prev_zone else ""
+                if tech_zone == "DMA_BELOW_10":
+                    dma_alerts.append(
+                        f"• {shift_tag}📉 {ticker} ({market}): {cur_sym}{new_price:,.2f} is ≥10% BELOW both "
+                        f"50DMA ({cur_sym}{dma50:,.2f}, {pct_50:+.1f}%) & 200DMA ({cur_sym}{dma200:,.2f}, {pct_200:+.1f}%) | {range_note}"
+                    )
+                elif tech_zone == "DMA_ABOVE_10":
+                    dma_alerts.append(
+                        f"• {shift_tag}📈 {ticker} ({market}): {cur_sym}{new_price:,.2f} is ≥10% ABOVE both "
+                        f"50DMA ({cur_sym}{dma50:,.2f}, {pct_50:+.1f}%) & 200DMA ({cur_sym}{dma200:,.2f}, {pct_200:+.1f}%) | {range_note}"
+                    )
+                elif tech_zone == "NEAR_52W_LOW":
+                    dma_alerts.append(
+                        f"• {shift_tag}🔻 {ticker} ({market}): {cur_sym}{new_price:,.2f} is near 52W LOW | {range_note} "
+                        f"(50DMA: {pct_50:+.1f}%, 200DMA: {pct_200:+.1f}%)"
+                    )
+                elif tech_zone == "NEAR_52W_HIGH":
+                    dma_alerts.append(
+                        f"• {shift_tag}🔺 {ticker} ({market}): {cur_sym}{new_price:,.2f} is near/at 52W HIGH | {range_note} "
+                        f"(50DMA: {pct_50:+.1f}%, 200DMA: {pct_200:+.1f}%)"
+                    )
 
             if new_price != old_price:
                 stock["price"] = new_price
