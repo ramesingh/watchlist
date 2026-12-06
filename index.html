@@ -859,32 +859,6 @@ async function refreshLivePrices() {
   btn.textContent = "↻ Refresh Live Prices";
 }
 
-/*function calcMetrics(s) {
-  const mos = s.dcf > 0 ? ((s.dcf - s.price) / s.dcf) * 100 : -100;
-  const buyThreshold = activeTab === "US" ? 25 : 20;
-  const wacc = (s.dcfParams && s.dcfParams.wacc) ? Number(s.dcfParams.wacc) : (activeTab === "US" ? 9.5 : 10.5);
-  const isBank = s.magicParams && s.magicParams.isBank;
-  const roicBreach = !isBank && s.roic != null && Number(s.roic) < wacc;
-
-  let signal = "HOLD";
-  let reason = "Hold range (-20% < MOS < +" + buyThreshold + "%)";
-
-  if (roicBreach && mos <= -20) {
-    signal = "SELL";
-    reason = "ROIC (" + s.roic + "%) < WACC (" + wacc + "%) & Overvalued (" + mos.toFixed(1) + "% MOS)";
-  } else if (roicBreach) {
-    signal = "SELL";
-    reason = "Value Trap: ROIC (" + s.roic + "%) < WACC (" + wacc + "%)";
-  } else if (mos <= -20) {
-    signal = "SELL";
-    reason = "Overvalued by >20% (" + mos.toFixed(1) + "% MOS)";
-  } else if (mos >= buyThreshold) {
-    signal = "BUY";
-    reason = "Margin of Safety ≥ " + buyThreshold + "% (+" + mos.toFixed(1) + "%)";
-  }
-
-  return { mos, signal, roicBreach, reason };
-}*/
 function calcMetrics(s) {
   const mos = s.dcf > 0 ? ((s.dcf - s.price) / s.dcf) * 100 : -100;
   const buyThreshold = activeTab === "US" ? 25 : 20;
@@ -894,7 +868,8 @@ function calcMetrics(s) {
   const profGrowth = s.profGrowth != null ? Number(s.profGrowth) : 0;
 
   // Quality compounder: ROIC >= 20% with positive earnings growth gets wider -50% MOS runway
-  const isCompounder = !isBank && roic != null && roic >= 20 && profGrowth > 0;
+  //const isCompounder = !isBank && roic != null && roic >= 20 && profGrowth > 0;
+  const isCompounder = !isBank && s.roic != null && s.roic >= 20 && ((s.profGrowth != null && s.profGrowth > 0) || (s.revGrowth != null && s.revGrowth >= 15));
   const sellThreshold = isCompounder ? -50 : -20;
 
   // Require ROIC to fall more than 2% below WACC to avoid flagging temporary capex cycles
