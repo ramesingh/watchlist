@@ -371,9 +371,14 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
             is_bank = bool((stock.get("magicParams") or {}).get("isBank"))
             roic = stock.get("roic")
             roic_val = float(roic) if roic is not None else None
+            #prof_growth = float(stock.get("profGrowth") or 0)
+
+            #is_compounder = (not is_bank) and (roic_val is not None) and (roic_val >= 20) and (prof_growth > 0)
+            rev_growth = float(stock.get("revGrowth") or 0)
             prof_growth = float(stock.get("profGrowth") or 0)
 
-            is_compounder = (not is_bank) and (roic_val is not None) and (roic_val >= 20) and (prof_growth > 0)
+            is_compounder = (not is_bank) and (roic_val is not None) and (roic_val >= 20) and (prof_growth > 0 or rev_growth >= 15)
+
             sell_threshold = -50 if is_compounder else -20
             roic_breach = (not is_bank) and (roic_val is not None) and (roic_val < (wacc - 2.0))
 
