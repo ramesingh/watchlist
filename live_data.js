@@ -1,22 +1,22 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "08 Dec 2026, 12:38 PM IST",
+  "updated_at": "08 Dec 2026, 03:57 PM IST",
   "us_prices": {
-    "AAPL": 349.46,
-    "ADBE": 214.91,
-    "AMZN": 255.26,
-    "ANT": 115.68,
-    "AVGO": 310.22,
-    "BRK.B": 576.28,
-    "CDNS": 290.14,
-    "COST": 1096.73,
-    "GOOGL": 287.75,
-    "META": 650.6,
-    "MSFT": 458.57,
-    "NVDA": 130.87,
-    "SNPS": 399.9,
-    "TSLA": 368.12,
-    "V": 433.56,
-    "BRK-B": 576.28
+    "AAPL": 350.9,
+    "ADBE": 218.98,
+    "AMZN": 257.34,
+    "ANT": 113.96,
+    "AVGO": 308.07,
+    "BRK.B": 574.68,
+    "CDNS": 300.3,
+    "COST": 1087.62,
+    "GOOGL": 284.11,
+    "META": 659.36,
+    "MSFT": 467.82,
+    "NVDA": 130.48,
+    "SNPS": 408.36,
+    "TSLA": 356.39,
+    "V": 435.19,
+    "BRK-B": 575.05
   },
   "india_prices": {
     "RELIANCE": 1327.1,
@@ -274,14 +274,14 @@ window.LIVE_WATCHLIST_DATA = {
         }
       },
       "BRK-B": {
-        "price": 576.28
+        "price": 575.05
       }
     },
     "INDIA": {
       "RELIANCE": {
         "baseFcf": 139543.5,
         "netCash": -102639.01,
-        "shares": null,
+        "shares": 1353.247,
         "growth": null,
         "revGrowth": 29.8,
         "profGrowth": 5.31,
@@ -295,7 +295,7 @@ window.LIVE_WATCHLIST_DATA = {
       "TCS": {
         "baseFcf": 39459.75,
         "netCash": 40038.0,
-        "shares": null,
+        "shares": 361.809,
         "growth": null,
         "revGrowth": 11.2,
         "profGrowth": 5.08,
