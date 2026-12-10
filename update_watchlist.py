@@ -1,6 +1,7 @@
 import json
 import os
 import datetime
+import time
 import re
 import glob
 import requests
@@ -247,6 +248,57 @@ def _fetch_one_fundamental(market, ticker, yf_sym, us_prices, india_prices):
         if fb.get("price"):
             india_prices[ticker] = fb["price"]
         return market, ticker, fb
+
+def fetch_prices_and_technicals(ticker_map, chunk_size=150):
+    """Chunked 1y batch download returning (prices_dict, dma_52w_dict) in one network call."""
+    prices, dma_map = {}, {}
+    if not ticker_map:
+        return prices, dma_map
+
+    items = [(t, t.replace(".", "-")) for t in ticker_map] if isinstance(ticker_map, list) else list(ticker_map.items())
+    yf_to_ticker = {yf_sym: t for t, yf_sym in items}
+    all_syms = list(yf_to_ticker.keys())
+
+    for i in range(0, len(all_syms), chunk_size):
+        chunk = all_syms[i:i + chunk_size]
+        try:
+            hist = yf.download(chunk, period="1y", interval="1d", group_by="ticker", progress=False, threads=True)
+            if hist is None or hist.empty:
+                continue
+
+            for yf_sym in chunk:
+                ticker = yf_to_ticker[yf_sym]
+                try:
+                    if len(chunk) == 1:
+                        df = hist
+                    elif yf_sym in hist.columns.get_level_values(0):
+                        df = hist[yf_sym]
+                    else:
+                        df = hist.xs(yf_sym, axis=1, level=1)
+
+                    closes = df["Close"].dropna()
+                    if not closes.empty:
+                        prices[ticker] = round(float(closes.iloc[-1]), 2)
+                    if len(closes) >= 200:
+                        dma50 = round(float(closes.iloc[-50:].mean()), 2)
+                        dma200 = round(float(closes.iloc[-200:].mean()), 2)
+                        highs = df["High"].dropna() if "High" in df else closes
+                        lows = df["Low"].dropna() if "Low" in df else closes
+                        dma_map[ticker] = {
+                            "dma50": dma50,
+                            "dma200": dma200,
+                            "high52": round(float(highs.iloc[-252:].max()), 2),
+                            "low52": round(float(lows.iloc[-252:].min()), 2)
+                        }
+                except Exception:
+                    continue
+        except Exception as e:
+            print(f"Batch chunk {i // chunk_size + 1} warning: {e}")
+
+        if len(all_syms) > chunk_size:
+            time.sleep(0.5)
+
+    return prices, dma_map
 
 '''
 def main():
