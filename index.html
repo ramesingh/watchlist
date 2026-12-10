@@ -749,6 +749,8 @@ function applyLiveData() {
       );
       if (newDcf > 0) row.dcf = Number(newDcf.toFixed(2));
       if (liveDcf) {
+        if (liveDcf.tangible) row.tangible = liveDcf.tangible;
+        if (liveDcf.ncav) row.ncav = liveDcf.ncav;
         if (liveDcf.revGrowth != null) row.revGrowth = liveDcf.revGrowth;
         if (liveDcf.profGrowth != null) row.profGrowth = liveDcf.profGrowth;
         if (liveDcf.roic != null && !(row.dcfParams && row.dcfParams.roicLock)) row.roic = liveDcf.roic;
@@ -1927,6 +1929,15 @@ function quickAddTicker(ticker) {
     magicParams: { ebit: 0, nwc: 0, nfa: 0 }
   });
   saveState();
+  dropdown.style.display = "none";
+  if (typeof searchInput !== "undefined") searchInput.value = "";
+  renderTable();
+  if (typeof triggerLiveRefresh === "function" &&     localStorage.getItem("wl_gh_token")) {
+    showToast("Added " + cleanSym + " — fetching live price & fundamentals now...");
+    setTimeout(() => triggerLiveRefresh(), 1200);
+  } else if (typeof showToast === "function") {
+    showToast("Added " + cleanSym + " — click ↻ Refresh Live Prices to populate live data!");
+  }
   dropdown.style.display = "none";
   if (typeof searchInput !== "undefined") searchInput.value = "";
   renderTable();
