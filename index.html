@@ -1847,9 +1847,26 @@ function renderDropdown() {
     </div>
   `).join("");
   if (q) {
+    const cleanSym = q.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, "");
+    const targetTab = activeTab === "GOLD" ? "US" : activeTab;
+    const alreadyInList = state[targetTab].some(s => s.ticker.toUpperCase() === cleanSym);
+
+    if (cleanSym.length >= 2 && !alreadyInList) {
+      const exLabel = targetTab === "INDIA" ? "NSE" : "NASDAQ";
+      html += `
+        <div class="dropdown-item" onclick="quickAddTicker('${cleanSym}')">
+          <div>
+            <strong>＋ Add "${cleanSym}" (${exLabel})</strong>
+            <div style="font-size:0.75rem;color:var(--muted)">One-click add • Auto-fetches price & fundamentals on next refresh</div>
+          </div>
+          <div style="color:var(--buy);font-size:0.8rem;font-weight:600">Quick Add</div>
+        </div>
+      `;
+    }
+
     html += `
-      <div class="dropdown-item" onclick="openCustomModal('${q.toUpperCase()}')">
-        <div><strong>+ Add "${q.toUpperCase()}" manually</strong></div>
+      <div class="dropdown-item" onclick="openCustomModal('${cleanSym || q.toUpperCase()}')">
+        <div><strong>+ Add "${cleanSym || q.toUpperCase()}" manually</strong></div>
         <div style="color:var(--accent);font-size:0.8rem">Custom Entry</div>
       </div>
     `;
@@ -1875,6 +1892,47 @@ function addFromCatalog(market, ticker) {
     saveState();
   }
   renderTable();
+}
+
+function quickAddTicker(ticker) {
+  const cleanSym = ticker.trim().toUpperCase();
+  const targetTab = activeTab === "GOLD" ? "US" : activeTab;
+  if (!cleanSym || state[targetTab].some(s => s.ticker.toUpperCase() === cleanSym)) {
+    dropdown.style.display = "none";
+    return;
+  }
+  const exLabel = targetTab === "INDIA" ? "NSE" : "NASDAQ";
+  state[targetTab].unshift({
+    ticker: cleanSym,
+    name: cleanSym + " (" + exLabel + ")",
+    aliases: [cleanSym.toLowerCase()],
+    ex: exLabel,
+    price: 0,
+    revGrowth: null,
+    profGrowth: null,
+    roic: null,
+    tangible: "N/A",
+    ncav: "N/A",
+    fcf: "N/A",
+    dcf: 0,
+    dcfParams: {
+      baseFcf: 0,
+      growth: 12.0,
+      years: 5,
+      wacc: targetTab === "US" ? 9.5 : 10.5,
+      terminal: targetTab === "US" ? 3.0 : 5.0,
+      netCash: 0,
+      shares: 1.0
+    },
+    magicParams: { ebit: 0, nwc: 0, nfa: 0 }
+  });
+  saveState();
+  dropdown.style.display = "none";
+  if (typeof searchInput !== "undefined") searchInput.value = "";
+  renderTable();
+  if (typeof showToast === "function") {
+    showToast("Added " + cleanSym + " — click ↻ Refresh Live Prices to fetch live data!");
+  }
 }
 
 function openCustomModal(prefill = "") {
