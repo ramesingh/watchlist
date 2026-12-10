@@ -803,6 +803,7 @@ async function fetchLatestLiveDataJs() {
 }
 
 async function refreshLivePrices() {
+  if (document.activeElement) document.activeElement.blur();
   const btn = document.getElementById("refreshBtn");
   const pill = document.getElementById("syncStatus");
   const cfg = getGistCfg();
@@ -1978,19 +1979,26 @@ async function quickAddTicker(ticker) {
   });
 
   dropdown.style.display = "none";
-  if (typeof searchInput !== "undefined") searchInput.value = "";
+  if (typeof searchInput !== "undefined") {
+    searchInput.value = "";
+    searchInput.blur();
+  }
+  saveState(true);
   renderTable();
 
   const cfg = typeof getGistCfg === "function" ? getGistCfg() : null;
-  if (typeof showToast === "function") {
-    showToast("Saving " + cleanSym + " & fetching live fundamentals...");
-  }
-
-  // Wait for Secret Gist PATCH to finish before triggering GitHub Actions
-  await saveState();
-
-  if (typeof refreshLivePrices === "function" && cfg && cfg.token) {
-    await refreshLivePrices();
+  if (cfg && cfg.token && cfg.gistId) {
+    if (typeof showToast === "function") {
+      showToast("Saving " + cleanSym + " & fetching live fundamentals...");
+    }
+    if (typeof pushToGist === "function") {
+      await pushToGist(false);
+    }
+    if (typeof refreshLivePrices === "function") {
+      await refreshLivePrices();
+    }
+  } else if (typeof showToast === "function") {
+    showToast("Added " + cleanSym + " locally!");
   }
 }
 
