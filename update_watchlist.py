@@ -540,6 +540,13 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
                 if live_dcf_in.get("roic") is not None and not dp.get("roicLock") and live_dcf_in["roic"] != stock.get("roic"):
                     stock["roic"] = live_dcf_in["roic"]
                     state_changed = True
+                if live_dcf_in.get("tangible") and live_dcf_in["tangible"] != stock.get("tangible"):
+                    stock["tangible"] = live_dcf_in["tangible"]
+                    state_changed = True
+                if live_dcf_in.get("ncav") and live_dcf_in["ncav"] != stock.get("ncav"):
+                    stock["ncav"] = live_dcf_in["ncav"]
+                    state_changed = True
+
                 if not is_bank and live_dcf_in.get("magicParams") and not (stock.get("magicParams") or {}).get("manualLock"):
                     if live_dcf_in["magicParams"] != stock.get("magicParams"):
                         stock["magicParams"] = live_dcf_in["magicParams"]
@@ -1200,6 +1207,7 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                 "nfa": round((nfa_raw * fx_mult) / scale, 2)
             }
 
+        '''
         return {
             "baseFcf": base_fcf,
             "netCash": net_cash,
@@ -1208,6 +1216,37 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             "revGrowth": rev_growth,
             "profGrowth": prof_growth,
             "roic": roic_val,
+            "magicParams": magic_out
+        }
+        '''
+                # 8. Tangible Assets & Net Current Asset Value (NCAV) for newly quick-added stocks
+        tangible_str, ncav_str = None, None
+        if bs is not None and not bs.empty:
+            tot_assets = float(bs.loc["Total Assets"].dropna().iloc[0]) if "Total Assets" in bs.index and not bs.loc["Total Assets"].dropna().empty else None
+            tot_liab = float(bs.loc["Total Liabilities Net Minority Interest"].dropna().iloc[0]) if "Total Liabilities Net Minority Interest" in bs.index and not bs.loc["Total Liabilities Net Minority Interest"].dropna().empty else None
+            intangibles = 0.0
+            for ik in ["Goodwill And Other Intangible Assets", "Goodwill", "Other Intangible Assets"]:
+                if ik in bs.index and not bs.loc[ik].dropna().empty:
+                    intangibles = max(0.0, float(bs.loc[ik].dropna().iloc[0]))
+                    break
+            if tot_assets is not None and tot_liab is not None:
+                tang_val = ((tot_assets - tot_liab - intangibles) * fx_mult) / scale
+                tangible_str = f"${tang_val:,.1f}B" if market == "US" else f"₹{tang_val:,.0f} Cr"
+
+            if ca is not None and tot_liab is not None:
+                ncav_val = ((ca - tot_liab) * fx_mult) / scale
+                ncav_str = f"${ncav_val:,.1f}B" if market == "US" else f"₹{ncav_val:,.0f} Cr"
+
+        return {
+            "baseFcf": base_fcf,
+            "netCash": net_cash,
+            "shares": shares,
+            "growth": haircut_growth,
+            "revGrowth": rev_growth,
+            "profGrowth": prof_growth,
+            "roic": roic_val,
+            "tangible": tangible_str,
+            "ncav": ncav_str,
             "magicParams": magic_out
         }
         
