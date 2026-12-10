@@ -1897,7 +1897,7 @@ function addFromCatalog(market, ticker) {
   renderTable();
 }
 
-function quickAddTicker(ticker) {
+/*function quickAddTicker(ticker) {
   const cleanSym = ticker.trim().toUpperCase();
   const targetTab = activeTab === "GOLD" ? "US" : activeTab;
   if (!cleanSym || state[targetTab].some(s => s.ticker.toUpperCase() === cleanSym)) {
@@ -1942,6 +1942,55 @@ function quickAddTicker(ticker) {
     setTimeout(() => refreshLivePrices(), 1200);
   } else if (typeof showToast === "function") {
     showToast("Added " + cleanSym + " — click ↻ Refresh Live Prices to populate live data!");
+  }
+}*/
+async function quickAddTicker(ticker) {
+  const cleanSym = ticker.trim().toUpperCase();
+  const targetTab = activeTab === "GOLD" ? "US" : activeTab;
+  if (!cleanSym || state[targetTab].some(s => s.ticker.toUpperCase() === cleanSym)) {
+    dropdown.style.display = "none";
+    return;
+  }
+  const exLabel = targetTab === "INDIA" ? "NSE" : "NASDAQ";
+  state[targetTab].unshift({
+    ticker: cleanSym,
+    name: cleanSym + " (" + exLabel + ")",
+    aliases: [cleanSym.toLowerCase()],
+    ex: exLabel,
+    price: 0,
+    revGrowth: null,
+    profGrowth: null,
+    roic: null,
+    tangible: "N/A",
+    ncav: "N/A",
+    fcf: "N/A",
+    dcf: 0,
+    dcfParams: {
+      baseFcf: 0,
+      growth: 12.0,
+      years: 5,
+      wacc: targetTab === "US" ? 9.5 : 10.5,
+      terminal: targetTab === "US" ? 3.0 : 5.0,
+      netCash: 0,
+      shares: 1.0
+    },
+    magicParams: { ebit: 0, nwc: 0, nfa: 0 }
+  });
+
+  dropdown.style.display = "none";
+  if (typeof searchInput !== "undefined") searchInput.value = "";
+  renderTable();
+
+  const cfg = typeof getGistCfg === "function" ? getGistCfg() : null;
+  if (typeof showToast === "function") {
+    showToast("Saving " + cleanSym + " & fetching live fundamentals...");
+  }
+
+  // Wait for Secret Gist PATCH to finish before triggering GitHub Actions
+  await saveState();
+
+  if (typeof refreshLivePrices === "function" && cfg && cfg.token) {
+    await refreshLivePrices();
   }
 }
 
