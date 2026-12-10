@@ -861,7 +861,6 @@ async function refreshLivePrices() {
 
 function calcMetrics(s) {
   const mos = s.dcf > 0 ? ((s.dcf - s.price) / s.dcf) * 100 : -100;
-  const buyThreshold = activeTab === "US" ? 25 : 20;
   const wacc = (s.dcfParams && s.dcfParams.wacc) ? Number(s.dcfParams.wacc) : (activeTab === "US" ? 9.5 : 10.5);
   const isBank = s.magicParams && s.magicParams.isBank;
   const roic = s.roic != null ? Number(s.roic) : null;
@@ -869,11 +868,14 @@ function calcMetrics(s) {
 
   // Quality compounder: ROIC >= 20% with positive earnings growth gets wider -50% MOS runway
   //const isCompounder = !isBank && roic != null && roic >= 20 && profGrowth > 0;
-  const isCompounder = !isBank && s.roic != null && s.roic >= 20 && ((s.profGrowth != null && s.profGrowth > 0) || (s.revGrowth != null && s.revGrowth >= 15));
-  const sellThreshold = isCompounder ? -50 : -20;
+  //const sellThreshold = isCompounder ? -50 : -20;
 
   // Require ROIC to fall more than 2% below WACC to avoid flagging temporary capex cycles
-  const roicBreach = !isBank && roic != null && roic < (wacc - 2.0);
+  //const roicBreach = !isBank && roic != null && roic < (wacc - 2.0);
+  const isCompounder = !isBank && s.roic != null && s.roic >= 20 && ((s.profGrowth != null && s.profGrowth > 0) || (s.revGrowth != null && s.revGrowth >= 15));
+  const buyThreshold = isCompounder ? (activeTab === "US" ? 0 : -10) : (activeTab === "US" ? 35 : 30);
+  const sellThreshold = isCompounder ? -100 : -50;
+  const roicBreach = !isBank && s.roic != null && s.roic < (wacc - 3) && (s.profGrowth != null && s.profGrowth < 0);
 
   let signal = "HOLD";
   let reason = isCompounder
@@ -1033,7 +1035,7 @@ function applyMagicModal() {
   renderTable();
 }
 
-function openAnalysisModal(idx) {
+/*function openAnalysisModal(idx) {
   const s = state[activeTab][idx];
   const { mos, signal, roicBreach, reason } = calcMetrics(s);
   const magicMap = computeMagicFormulaMap(state[activeTab]);
@@ -1177,63 +1179,156 @@ function openAnalysisModal(idx) {
   };
 
   document.getElementById("analysisModal").style.display = "flex";
-}
-
-/*function getPortfolioRole(s, peers = []) {
-  const { mos, signal, roicBreach } = calcMetrics(s);
+}*/
+function openAnalysisModal(idx) {
+  const s = state[activeTab][idx];
+  const { mos, signal, roicBreach, reason } = calcMetrics(s);
+  const magicMap = computeMagicFormulaMap(state[activeTab]);
+  const mf = magicMap[s.ticker];
+  const dp = s.dcfParams || {};
   const isBank = s.magicParams && s.magicParams.isBank;
   const roic = s.roic != null ? Number(s.roic) : null;
   const revG = s.revGrowth != null ? Number(s.revGrowth) : null;
   const profG = s.profGrowth != null ? Number(s.profGrowth) : null;
-  const buyThreshold = activeTab === "US" ? 25 : 20;
-  const isCompounder = !isBank && roic != null && roic >= 20 && (profG || 0) > 0;
-  const sellThreshold = isCompounder ? -50 : -20;
+  const wacc = dp.wacc != null ? Number(dp.wacc) : (activeTab === "US" ? 9.5 : 10.5);
+  const isCompounder = !isBank && roic != null && roic >= 20 && ((profG != null && profG > 0) || (revG != null && revG >= 15));
+  const buyThreshold = isCompounder ? (activeTab === "US" ? 0 : -10) : (activeTab === "US" ? 35 : 30);
+  const sellThreshold = isCompounder ? -100 : -50;
 
+  document.getElementById("analysisTitle").textContent = s.name + " (" + s.ticker + ") — Watchlist Frameworks";
+  document.getElementById("analysisSubtitle").textContent =
+    s.ex + " • Price: " + fmtCur(s.price, activeTab) + " • DCF: " + fmtCur(s.dcf, activeTab) +
+    " • MOS: " + (mos >= 0 ? "+" : "") + mos.toFixed(1) + "%";
+
+  // 1. Buffett Moat & Capital Efficiency
+  let moatMetrics = isBank
+    ? "ROE/ROA: " + (roic != null ? roic.toFixed(1) + "%" : "N/A") + " • Bank / NBFC"
+    : "ROIC: " + (roic != null ? roic.toFixed(1) + "%" : "N/A") + " vs WACC " + wacc + "%";
+  if (dp.netCash != null) {
+    const unit = activeTab === "US" ? "$" : "₹";
+    const suf = activeTab === "US" ? "B" : " Cr";
+    moatMetrics += " • Net Cash: " + (dp.netCash >= 0 ? "+" : "") + unit + dp.netCash + suf;
+  }
+
+  let moatNote = "";
+  if (isBank) {
+    moatNote = (roic != null && roic >= 15)
+      ? "Strong lending profitability (≥15% ROE), indicating disciplined underwriting and low-cost deposit/funding franchise."
+      : "Moderate banking return on equity; monitor credit costs, net interest margins, and capital adequacy.";
+  } else if (roic != null && roic >= 25) {
+    moatNote = "Wide-moat capital efficiency (ROIC ≥ 25%), signaling strong brand/network pricing power and low incremental capital needs.";
+  } else if (roic != null && roic >= wacc) {
+    moatNote = "Earns above its " + wacc + "% cost of capital, creating economic value, though with a narrower competitive moat than 25%+ franchises.";
+  } else {
+    moatNote = "ROIC is below its " + wacc + "% WACC, indicating capital intensity or weak pricing power that destroys economic value if sustained.";
+  }
+
+  // 2. Reinvestment & Cash Generation
+  const capMetrics = "FCF: " + (s.fcf || "N/A") + " • Tangible: " + (s.tangible || "N/A") + " • NCAV: " + (s.ncav || "N/A");
+  let capNote = "";
+  if (roic != null && roic >= 40 && (revG != null && revG < 8)) {
+    capNote = "Asset-light model generates high optical ROIC, but low single-digit sales growth shows limited reinvestment runway (typical of high-payout dividend cows).";
+  } else if (isCompounder) {
+    capNote = "High ROIC paired with positive profit or strong revenue growth gives the business a strong runway to reinvest retained earnings at high rates.";
+  } else {
+    capNote = "Compare Free Cash Flow against capex needs and balance-sheet net cash to verify earnings convert cleanly into owner cash.";
+  }
+
+  // 3. Growth Trajectory
+  const growthMetrics =
+    "Rev Growth: " + (revG != null ? (revG >= 0 ? "+" : "") + revG.toFixed(1) + "%" : "N/A") +
+    " • Profit Growth: " + (profG != null ? (profG >= 0 ? "+" : "") + profG.toFixed(1) + "%" : "N/A");
+  let growthNote = "";
+  if (revG != null && profG != null && revG > 12 && profG > revG) {
+    growthNote = "Operating leverage is kicking in—profits are compounding faster than strong top-line revenue growth.";
+  } else if (revG != null && revG > 10 && (profG == null || profG <= 0)) {
+    growthNote = "Top-line demand is healthy, but margin compression, capex depreciation, or non-operating items are weighing on bottom-line profit growth.";
+  } else if ((revG != null && revG <= 5) && (profG != null && profG <= 0)) {
+    growthNote = "Stagnant top-line and contracting profits limit long-term compounding and expose the stock to P/E compression.";
+  } else {
+    growthNote = "Steady operational trajectory; watch quarterly margins to ensure earnings growth keeps pace with revenue.";
+  }
+
+  // 4. Valuation vs Intrinsic Value
+  const valMetrics =
+    "Price " + fmtCur(s.price, activeTab) + " vs DCF " + fmtCur(s.dcf, activeTab) +
+    " (" + (mos >= 0 ? "+" : "") + mos.toFixed(1) + "% MOS)";
+  let valNote = "";
+  const buyLabel = (buyThreshold >= 0 ? "+" : "") + buyThreshold + "%";
+  if (mos >= buyThreshold) {
+    valNote = isCompounder
+      ? "Trades at " + (mos >= 0 ? "a " + mos.toFixed(1) + "% discount" : "only a " + Math.abs(mos).toFixed(1) + "% premium") + " to intrinsic value—clearing your " + buyLabel + " Quality Compounder entry threshold."
+      : "Trades at a " + mos.toFixed(1) + "% discount to intrinsic value—clearing your " + buyLabel + " deep-value Margin of Safety hurdle.";
+  } else if (mos >= 0) {
+    valNote = "Trades at a modest " + mos.toFixed(1) + "% discount to DCF, below your " + buyLabel + " deep-value Buy threshold—fairly priced to hold rather than aggressively accumulate.";
+  } else if (mos > sellThreshold) {
+    valNote = isCompounder
+      ? "Trades at a " + Math.abs(mos).toFixed(1) + "% DCF premium, within your Quality Compounder Buy-and-Hold runway (up to -100% MOS) without triggering a sell."
+      : "Trades above 5-year DCF value, within your -50% Buy-and-Hold tolerance band.";
+  } else {
+    valNote = "Exceeds your " + sellThreshold + "% extreme overvaluation ceiling, leaving negative Margin of Safety if growth or multiples normalize.";
+  }
+
+  // 5. Magic Formula & Watchlist Rule
+  const mfMetrics = (mf && mf.valid)
+    ? "Magic Rank #" + mf.rank + " (ROC " + mf.roc.toFixed(0) + "% • EY " + mf.ey.toFixed(1) + "%)"
+    : "Magic Rank: N/A (Financial / Excluded)";
+  const ruleNote =
+    "Classified as " + signal + " (" + reason + "). " +
+    ((mf && mf.valid)
+      ? "Greenblatt rank combines operating return on tangible capital (" + mf.roc.toFixed(0) + "%) with pre-tax earnings yield (" + mf.ey.toFixed(1) + "%)."
+      : "Banks and financial lenders are excluded from Greenblatt's ROC/EV screen.");
+
+  const rows = [
+    ["Buffett Moat & Return on Capital", moatMetrics, moatNote],
+    ["Capital Efficiency & Cash Flow", capMetrics, capNote],
+    ["Growth Trajectory", growthMetrics, growthNote],
+    ["Valuation vs. Intrinsic Value", valMetrics, valNote],
+    ["Magic Formula & Watchlist Rule", mfMetrics, ruleNote]
+  ];
+
+  const tbody = document.getElementById("analysisBody");
+  tbody.innerHTML = rows.map(r =>
+    "<tr><td><strong>" + r.at(0) + "</strong></td><td>" + r.at(2) + "</td></tr>"
+  ).join("");
+
+  // Determine Portfolio Role based on ROIC, growth, and Margin of Safety
+  let portfolioRole = "Watchlist Hold (MONITOR)";
   if (roicBreach || (!isCompounder && mos <= sellThreshold && (profG || 0) <= 0)) {
-    return (roic != null && roic >= 30 && (revG == null || revG <= 5) && (profG == null || profG <= 0))
+    portfolioRole = (roic != null && roic >= 30 && (revG == null || revG <= 5) && (profG == null || profG <= 0))
       ? "Stagnant Dividend Payout (EXIT/REPLACE)"
       : "Value Trap / Overvalued (EXIT/AVOID)";
-  }
-  if (isBank) {
-    return mos >= buyThreshold
+  } else if (isBank) {
+    portfolioRole = mos >= buyThreshold
       ? "Undervalued Financial Franchise (ACCUMULATE)"
       : ((roic != null && roic >= 15) ? "Core Financial Compounder (CORE/HOLD)" : "Cyclical Lender (MONITOR)");
-  }
-  if (roic != null && roic >= 35 && (revG == null || revG <= 6) && (profG != null && profG > 0 && profG <= 12)) {
-    return "Steady Defensive Cash Cow (HOLD)";
-  }
-  if (roic != null && roic >= 40 && (revG == null || revG <= 5) && (profG == null || profG <= 0)) {
-    return "Stagnant Dividend Payout (EXIT/REPLACE)";
-  }
-
-  // Check if a stronger peer is selected in the Compare table
-  const strongerPeer = peers.find(p =>
-    p.ticker !== s.ticker &&
-    p.roic != null && roic != null && (Number(p.roic) - roic) >= 8 &&
-    p.profGrowth != null && profG != null && (Number(p.profGrowth) - profG) >= 10
-  );
-  if (strongerPeer) {
-    return "Secondary Peer (PREFER " + strongerPeer.ticker + ")";
+  } else if (roic != null && roic >= 35 && (revG == null || revG <= 6) && (profG != null && profG > 0 && profG <= 12)) {
+    portfolioRole = "Steady Defensive Cash Cow (HOLD)";
+  } else if (roic != null && roic >= 40 && (revG == null || revG <= 5) && (profG == null || profG <= 0)) {
+    portfolioRole = "Stagnant Dividend Payout (EXIT/REPLACE)";
+  } else if (isCompounder && ((revG || 0) >= 10 || (profG || 0) >= 10)) {
+    portfolioRole = mos >= buyThreshold
+      ? "Attractively Priced Compounder (CORE BUY)"
+      : (mos > sellThreshold ? "True Reinvesting Compounder (CORE)" : "Bubble-Priced Compounder (TRIM/HOLD)");
+  } else if (mos >= buyThreshold) {
+    portfolioRole = "Discounted Value Opportunity (ACCUMULATE)";
+  } else if (mos <= sellThreshold) {
+    portfolioRole = "Overextended Valuation (TRIM/EXIT)";
   }
 
-  // Tier 1 Core Compounder: ROIC >= 25% AND Profit Growth >= 15%
-  if (isCompounder && roic >= 25 && (revG || 0) >= 12 && (profG || 0) >= 15) {
-    return mos >= buyThreshold
-      ? "Discounted Reinvesting Compounder (CORE BUY)"
-      : (mos > sellThreshold ? "True Reinvesting Compounder (CORE)" : "Expensive Compounder (TRIM/HOLD)");
-  }
+  const verdictColor = signal === "BUY" ? "var(--buy)" : (signal === "SELL" ? "var(--sell)" : "var(--hold)");
+  document.getElementById("analysisVerdict").innerHTML =
+    "<div style='margin-bottom:4px'><strong style='color:var(--accent)'>Portfolio Role:</strong> <strong>" + portfolioRole + "</strong></div>" +
+    "<strong style='color:" + verdictColor + "'>Bottom-Line Signal: " + signal + "</strong> — " + reason + ".";
 
-  // Tier 2 Moderate Compounder (e.g. 20-25% ROIC or 10-15% profit growth)
-  if (isCompounder && (revG || 0) >= 10 && (profG || 0) >= 10) {
-    return mos >= buyThreshold
-      ? "Discounted Moderate Compounder (BUY)"
-      : "Moderate Compounder / Secondary Peer (HOLD)";
-  }
+  document.getElementById("btnOpenDcfFromAnalysis").onclick = function () {
+    document.getElementById("analysisModal").style.display = "none";
+    openDcfModal(idx);
+  };
 
-  if (mos >= buyThreshold) return "Discounted Value Opportunity (ACCUMULATE)";
-  if (mos <= sellThreshold) return "Overextended Valuation (TRIM/EXIT)";
-  return "Watchlist Hold (" + signal + ")";
-}*/
+  document.getElementById("analysisModal").style.display = "flex";
+}
+
 function getPortfolioRole(s, peers = []) {
   const { mos, signal, roicBreach } = calcMetrics(s);
   const isBank = s.magicParams && s.magicParams.isBank;
