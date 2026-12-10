@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "10 Dec 2026, 01:57 PM IST",
+  "updated_at": "10 Dec 2026, 01:58 PM IST",
   "us_prices": {
     "BRK.B": 571.49,
     "NVDA": 132.82,
@@ -123,22 +123,6 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 3978.93
         }
       },
-      "INFY": {
-        "baseFcf": 30614.71,
-        "netCash": 38307.81,
-        "shares": 405.066,
-        "growth": null,
-        "revGrowth": 5.05,
-        "profGrowth": 10.58,
-        "roic": 50.0,
-        "tangible": "\u20b976,653 Cr",
-        "ncav": "\u20b939,940 Cr",
-        "magicParams": {
-          "ebit": 42231.35,
-          "nwc": 50050.6,
-          "nfa": 19079.7
-        }
-      },
       "GILLETTE": {
         "baseFcf": 687.78,
         "netCash": 597.99,
@@ -155,6 +139,22 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 350.81
         }
       },
+      "INFY": {
+        "baseFcf": 30614.71,
+        "netCash": 38307.81,
+        "shares": 405.066,
+        "growth": null,
+        "revGrowth": 5.05,
+        "profGrowth": 10.58,
+        "roic": 50.0,
+        "tangible": "\u20b976,653 Cr",
+        "ncav": "\u20b939,940 Cr",
+        "magicParams": {
+          "ebit": 42231.35,
+          "nwc": 50050.6,
+          "nfa": 19079.7
+        }
+      },
       "TCS": {
         "baseFcf": 39459.75,
         "netCash": 40038.0,
@@ -169,22 +169,6 @@ window.LIVE_WATCHLIST_DATA = {
           "ebit": 66714.0,
           "nwc": 74791.0,
           "nfa": 25100.0
-        }
-      },
-      "TRENT": {
-        "baseFcf": 1109.5,
-        "netCash": -1147.49,
-        "shares": 53.323,
-        "growth": null,
-        "revGrowth": 21.9,
-        "profGrowth": 17.12,
-        "roic": 22.0,
-        "tangible": "\u20b96,994 Cr",
-        "ncav": "\u20b9-562 Cr",
-        "magicParams": {
-          "ebit": 2404.83,
-          "nwc": 847.31,
-          "nfa": 6620.76
         }
       },
       "BSE": {
@@ -233,6 +217,22 @@ window.LIVE_WATCHLIST_DATA = {
           "ebit": 4687.96,
           "nwc": 0.0,
           "nfa": 6838.4
+        }
+      },
+      "TRENT": {
+        "baseFcf": 1109.5,
+        "netCash": -1147.49,
+        "shares": 53.323,
+        "growth": null,
+        "revGrowth": 21.9,
+        "profGrowth": 17.12,
+        "roic": 22.0,
+        "tangible": "\u20b96,994 Cr",
+        "ncav": "\u20b9-562 Cr",
+        "magicParams": {
+          "ebit": 2404.83,
+          "nwc": 847.31,
+          "nfa": 6620.76
         }
       },
       "DMART": {
