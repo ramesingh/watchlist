@@ -318,7 +318,8 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
     state_changed = False
 
     for market, cur_sym in [("US", "$"), ("INDIA", "₹")]:
-        buy_threshold = 25 if market == "US" else 20
+        buy_threshold = 35 if market == "US" else 30
+        comp_buy_threshold = 0 if market == "US" else -10
         default_wacc = 9.5 if market == "US" else 10.5
 
         for stock in state.get(market, []):
@@ -377,14 +378,19 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
             rev_growth = float(stock.get("revGrowth") or 0)
             prof_growth = float(stock.get("profGrowth") or 0)
 
+            #is_compounder = (not is_bank) and (roic_val is not None) and (roic_val >= 20) and (prof_growth > 0 or rev_growth >= 15)
+            #sell_threshold = -50 if is_compounder else -20
+            #roic_breach = (not is_bank) and (roic_val is not None) and (roic_val < (wacc - 2.0))
             is_compounder = (not is_bank) and (roic_val is not None) and (roic_val >= 20) and (prof_growth > 0 or rev_growth >= 15)
-
-            sell_threshold = -50 if is_compounder else -20
-            roic_breach = (not is_bank) and (roic_val is not None) and (roic_val < (wacc - 2.0))
+            buy_threshold = comp_buy_threshold if is_compounder else std_buy_threshold
+            sell_threshold = -100 if is_compounder else -50
+            roic_breach = (not is_bank) and (roic_val is not None) and (roic_val < (wacc - 3.0)) and (prof_growth < 0)
 
             old_mos = ((dcf - old_price) / dcf) * 100
             new_mos = ((dcf - new_price) / dcf) * 100
 
+            #old_sig = "SELL" if (roic_breach or old_mos <= sell_threshold) else ("BUY" if old_mos >= buy_threshold else "HOLD")
+            #new_sig = "SELL" if (roic_breach or new_mos <= sell_threshold) else ("BUY" if new_mos >= buy_threshold else "HOLD")
             old_sig = "SELL" if (roic_breach or old_mos <= sell_threshold) else ("BUY" if old_mos >= buy_threshold else "HOLD")
             new_sig = "SELL" if (roic_breach or new_mos <= sell_threshold) else ("BUY" if new_mos >= buy_threshold else "HOLD")
 
@@ -469,10 +475,10 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
         lines.append("🔔 NEW SIGNAL SHIFTS:")
         lines.extend(new_triggers)
     if active_buys:
-        lines.append("\n✅ BUY ZONE (US ≥25% / IN ≥20% MOS):")
+        lines.append("\n✅ BUY ZONE (Compounders: US ≥0% / IN ≥-10% MOS | Others: US ≥35% / IN ≥30%):")
         lines.extend([f"• {b}" for b in active_buys])
     if active_sells:
-        lines.append("\n🚨 SELL ZONE (≤-20% MOS or ROIC < WACC):")
+        lines.append("\n🚨 EXTREME SELL ZONE (Compounders ≤-100% / Others ≤-50% MOS or Decay):")
         lines.extend([f"• {s}" for s in active_sells])
     if dma_alerts:
         lines.append("\n📊 TECHNICAL ALERTS (50/200 DMA ±10% & 52W Range):")
