@@ -847,6 +847,7 @@ async function refreshLivePrices() {
 
       await fetchLatestLiveDataJs();
       await pullFromGist(false);
+      renderTable();
       showToast("Live prices updated in " + (elapsed / 1000).toFixed(1) + "s!");
     } catch (err) {
       await fetchLatestLiveDataJs();
@@ -1932,17 +1933,15 @@ function quickAddTicker(ticker) {
   dropdown.style.display = "none";
   if (typeof searchInput !== "undefined") searchInput.value = "";
   renderTable();
-  if (typeof triggerLiveRefresh === "function" &&     localStorage.getItem("wl_gh_token")) {
-    showToast("Added " + cleanSym + " — fetching live price & fundamentals now...");
-    setTimeout(() => triggerLiveRefresh(), 1200);
+
+  const cfg = typeof getGistCfg === "function" ? getGistCfg() : null;
+  if (typeof refreshLivePrices === "function" && cfg && cfg.token) {
+    if (typeof showToast === "function") {
+      showToast("Added " + cleanSym + " — fetching live price & fundamentals now...");
+    }
+    setTimeout(() => refreshLivePrices(), 1200);
   } else if (typeof showToast === "function") {
     showToast("Added " + cleanSym + " — click ↻ Refresh Live Prices to populate live data!");
-  }
-  dropdown.style.display = "none";
-  if (typeof searchInput !== "undefined") searchInput.value = "";
-  renderTable();
-  if (typeof showToast === "function") {
-    showToast("Added " + cleanSym + " — click ↻ Refresh Live Prices to fetch live data!");
   }
 }
 
