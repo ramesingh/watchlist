@@ -7,6 +7,7 @@ import requests
 import statistics
 from bs4 import BeautifulSoup
 import yfinance as yf
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 DEFAULT_US_TICKERS = [
     "AAPL", "MSFT", "NVDA", "GOOGL", "ANT", "COST", "ADBE",
@@ -179,6 +180,75 @@ def fetch_moving_averages(ticker_map):
     print(f"Computed 50/200 DMA & 52W range for {len(dma_map)}/{len(yf_syms)} tickers.")
     return dma_map
 
+def get_active_watchlist_map():
+    """Reads ONLY the active US & India stocks currently listed in your Secret Gist watchlist."""
+    us_tickers = []
+    india_map = {}  # {ticker: yf_symbol}
+
+    token = os.environ.get("GIST_TOKEN", "").strip()
+    gist_id = "9b931bfd9705abf7ea906151a921e3dd"
+    gist_url = "/".join(["https:/", "api." + "github.com", "gists", gist_id])
+
+    if token:
+        try:
+            res = requests.get(
+                gist_url,
+                headers={"Accept": "application/vnd.github+json", "Authorization": f"token {token}"},
+                timeout=12
+            )
+            if res.status_code == 200:
+                state = json.loads(res.json()["files"]["watchlist_state.json"]["content"])
+                for s in state.get("US", []):
+                    t = (s.get("ticker") or "").strip().upper()
+                    if t and t not in us_tickers:
+                        us_tickers.append(t)
+
+                for s in state.get("INDIA", []):
+                    t = (s.get("ticker") or "").strip().upper()
+                    if not t:
+                        continue
+                    ex = (s.get("ex") or "").upper()
+                    bse_match = re.search(r"BSE:\s*(\d+)", ex)
+                    if s.get("yfSymbol"):
+                        yf_sym = s["yfSymbol"].strip()
+                    elif bse_match:
+                        yf_sym = f"{bse_match.group(1)}.BO"
+                    elif ex.startswith("BSE") and not ex.includes("NSE") if hasattr(ex, "includes") else ("BSE" in ex and "NSE" not in ex):
+                        yf_sym = f"{t}.BO"
+                    else:
+                        yf_sym = DEFAULT_INDIA_TICKERS.get(t, f"{t}.NS")
+                    india_map[t] = yf_sym
+
+                if us_tickers or india_map:
+                    return us_tickers, india_map
+        except Exception as e:
+            print(f"Gist active watchlist read warning (falling back to defaults): {e}")
+
+    return list(DEFAULT_US_TICKERS), dict(DEFAULT_INDIA_TICKERS)
+
+def _fetch_one_fundamental(market, ticker, yf_sym, us_prices, india_prices):
+    if market == "US":
+        if ticker in us_prices:
+            return market, ticker, fetch_dynamic_dcf_inputs(yf_sym, "US")
+        fb = fetch_us_ipo_fallback(ticker)
+        if fb.get("price"):
+            us_prices[ticker] = fb["price"]
+        return market, ticker, fb
+    else:
+        if ticker in india_prices:
+            data = fetch_dynamic_dcf_inputs(yf_sym, "INDIA")
+            if data.get("revGrowth") is None or data.get("profGrowth") is None:
+                fb = fetch_screener_india_fallback(ticker, yf_sym)
+                for k in ("revGrowth", "profGrowth", "roic"):
+                    if data.get(k) is None and fb.get(k) is not None:
+                        data[k] = fb[k]
+            return market, ticker, data
+        fb = fetch_screener_india_fallback(ticker, yf_sym)
+        if fb.get("price"):
+            india_prices[ticker] = fb["price"]
+        return market, ticker, fb
+
+'''
 def main():
     us_tickers, india_tickers = load_custom_tickers()
 
@@ -262,6 +332,65 @@ def main():
         "US": fetch_moving_averages(DEFAULT_US_TICKERS),
         "INDIA": fetch_moving_averages(DEFAULT_INDIA_TICKERS)
     }
+
+    send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals, dma_data)
+    print(f"Done! Updated {len(us_prices)} US stocks, {len(india_prices)} India stocks, and {len(gold_sessions)} gold sessions.")
+'''
+
+def main():
+    # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
+    active_us, active_india_map = get_active_watchlist_map()
+    if not active_us and not active_india_map:
+        us_syms, active_india_map = load_custom_tickers()
+        active_us = ["BRK.B" if s == "BRK-B" else s for s in us_syms]
+
+    print(f"Refreshing ONLY active watchlist stocks: {len(active_us)} US & {len(active_india_map)} India...")
+
+    # 2. Fetch live prices + 50/200 DMA + 52-week high/low in one batch per market
+    us_prices, us_dma = fetch_prices_and_technicals(active_us)
+    india_prices, india_dma = fetch_prices_and_technicals(active_india_map)
+    dma_data = {"US": us_dma, "INDIA": india_dma}
+
+    # Retry .BO suffix if an .NS ticker missed in the initial batch
+    missing_ns = {t: f"{t}.BO" for t, sym in active_india_map.items() if t not in india_prices and sym.endswith(".NS")}
+    if missing_ns:
+        bo_prices, bo_dma = fetch_prices_and_technicals(missing_ns)
+        india_prices.update(bo_prices)
+        india_dma.update(bo_dma)
+
+    # 3. Fetch dynamic DCF, ROIC, Magic Formula & TTM growth in parallel for active stocks only
+    print("Fetching dynamic DCF fundamentals in parallel...")
+    dcf_fundamentals = {"US": {}, "INDIA": {}}
+
+    tasks = [("US", t, t.replace(".", "-")) for t in active_us] + [
+        ("INDIA", t, yf_sym) for t, yf_sym in active_india_map.items()
+    ]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = [
+            pool.submit(_fetch_one_fundamental, m, t, sym, us_prices, india_prices)
+            for m, t, sym in tasks
+        ]
+        for fut in as_completed(futures):
+            try:
+                m, t, data = fut.result()
+                if data:
+                    dcf_fundamentals[m][t] = data
+            except Exception as e:
+                print(f"Parallel fundamental worker warning: {e}")
+
+    print("Fetching IBJA 24K Gold rates...")
+    gold_sessions = fetch_ibja_gold()
+
+    payload = {
+        "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
+        "us_prices": us_prices,
+        "india_prices": india_prices,
+        "gold_sessions": gold_sessions,
+        "dcfFundamentals": dcf_fundamentals
+    }
+
+    with open("live_data.js", "w", encoding="utf-8") as f:
+        f.write("window.LIVE_WATCHLIST_DATA = " + json.dumps(payload, indent=2) + ";\n")
 
     send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals, dma_data)
     print(f"Done! Updated {len(us_prices)} US stocks, {len(india_prices)} India stocks, and {len(gold_sessions)} gold sessions.")
