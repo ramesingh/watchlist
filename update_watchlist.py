@@ -318,7 +318,7 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
     state_changed = False
 
     for market, cur_sym in [("US", "$"), ("INDIA", "₹")]:
-        buy_threshold = 35 if market == "US" else 30
+        std_buy_threshold = 35 if market == "US" else 30
         comp_buy_threshold = 0 if market == "US" else -10
         default_wacc = 9.5 if market == "US" else 10.5
 
