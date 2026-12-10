@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "10 Dec 2026, 03:48 AM IST",
+  "updated_at": "10 Dec 2026, 06:06 AM IST",
   "us_prices": {
     "AAPL": 352.27,
     "ADBE": 208.1,
@@ -19,39 +19,39 @@ window.LIVE_WATCHLIST_DATA = {
     "BRK-B": 571.49
   },
   "india_prices": {
-    "RELIANCE": 1317.9,
-    "TCS": 2650.4,
-    "INFY": 1227.5,
-    "HDFCBANK": 866.15,
-    "ICICIBANK": 1674.4,
-    "BSE": 4108.8,
-    "TRENT": 3279.7,
-    "DMART": 3582.1,
-    "ITC": 301.05,
-    "BHARTIARTL": 2032.0,
-    "BAJFINANCE": 1089.2,
-    "SUNPHARMA": 1929.4,
-    "PIDILITIND": 1593.2,
-    "CAMS": 735.1,
-    "HDFCAMC": 2670.7,
-    "ABBOTINDIA": 27815.0,
-    "BRITANNIA": 4939.4,
-    "CDSL": 1424.5,
-    "NSDL": 778.4,
-    "ETERNAL": 406.45,
-    "GILLETTE": 7478.0,
-    "HINDUNILVR": 2233.2,
-    "IRCTC": 441.65,
-    "JIOFIN": 215.42,
-    "KWIL": 39.06,
-    "LENSKART": 713.9,
-    "MUTHOOTFIN": 2583.8,
-    "NESTLEIND": 1294.5,
-    "PGHH": 6923.5,
-    "PROTEAN": 670.8,
-    "URBANCO": 187.95,
-    "WAAREERTL": 726.3,
-    "NSE": 2399.0
+    "RELIANCE": 1304.6,
+    "TCS": 2685.5,
+    "INFY": 1230.8,
+    "HDFCBANK": 861.85,
+    "ICICIBANK": 1665.1,
+    "BSE": 4018.5,
+    "TRENT": 3220.0,
+    "DMART": 3555.5,
+    "ITC": 303.1,
+    "BHARTIARTL": 2006.1,
+    "BAJFINANCE": 1087.8,
+    "SUNPHARMA": 1937.5,
+    "PIDILITIND": 1600.0,
+    "CAMS": 729.2,
+    "HDFCAMC": 2669.5,
+    "ABBOTINDIA": 27610.0,
+    "BRITANNIA": 4915.6,
+    "CDSL": 1426.0,
+    "NSDL": 774.95,
+    "ETERNAL": 406.15,
+    "GILLETTE": 7471.5,
+    "HINDUNILVR": 2218.2,
+    "IRCTC": 442.0,
+    "JIOFIN": 214.71,
+    "KWIL": 39.2,
+    "LENSKART": 707.75,
+    "MUTHOOTFIN": 2588.4,
+    "NESTLEIND": 1296.5,
+    "PGHH": 6893.0,
+    "PROTEAN": 671.0,
+    "URBANCO": 189.08,
+    "WAAREERTL": 723.0,
+    "NSE": 2429.0
   },
   "gold_sessions": [
     {
@@ -307,17 +307,17 @@ window.LIVE_WATCHLIST_DATA = {
         }
       },
       "INFY": {
-        "baseFcf": 30540.45,
-        "netCash": 38214.89,
+        "baseFcf": 30582.7,
+        "netCash": 38267.75,
         "shares": 405.066,
         "growth": null,
-        "revGrowth": 4.96,
+        "revGrowth": 5.01,
         "profGrowth": 10.58,
         "roic": 50.0,
         "magicParams": {
-          "ebit": 42128.91,
-          "nwc": 49929.19,
-          "nfa": 19033.42
+          "ebit": 42187.19,
+          "nwc": 49998.26,
+          "nfa": 19059.75
         }
       },
       "HDFCBANK": {
@@ -341,7 +341,7 @@ window.LIVE_WATCHLIST_DATA = {
         "magicParams": null
       },
       "NSE": {
-        "price": 2399.0,
+        "price": 2429.0,
         "roic": 40.6,
         "revGrowth": -3.0,
         "profGrowth": -16.0
