@@ -803,7 +803,7 @@ async function fetchLatestLiveDataJs() {
 }
 
 async function refreshLivePrices() {
-  if (document.activeElement) document.activeElement.blur();
+  //if (document.activeElement) document.activeElement.blur();
   const btn = document.getElementById("refreshBtn");
   const pill = document.getElementById("syncStatus");
   const cfg = getGistCfg();
@@ -1898,7 +1898,7 @@ function addFromCatalog(market, ticker) {
   renderTable();
 }
 
-/*function quickAddTicker(ticker) {
+function quickAddTicker(ticker) {
   const cleanSym = ticker.trim().toUpperCase();
   const targetTab = activeTab === "GOLD" ? "US" : activeTab;
   if (!cleanSym || state[targetTab].some(s => s.ticker.toUpperCase() === cleanSym)) {
@@ -1944,7 +1944,8 @@ function addFromCatalog(market, ticker) {
   } else if (typeof showToast === "function") {
     showToast("Added " + cleanSym + " — click ↻ Refresh Live Prices to populate live data!");
   }
-}*/
+}
+/*
 async function quickAddTicker(ticker) {
   const cleanSym = ticker.trim().toUpperCase();
   const targetTab = activeTab === "GOLD" ? "US" : activeTab;
@@ -2000,7 +2001,7 @@ async function quickAddTicker(ticker) {
   } else if (typeof showToast === "function") {
     showToast("Added " + cleanSym + " locally!");
   }
-}
+}*/
 
 function openCustomModal(prefill = "") {
   dropdown.style.display = "none";
