@@ -1,27 +1,25 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "11 Dec 2026, 05:43 AM IST",
+  "updated_at": "11 Dec 2026, 06:14 AM IST",
   "us_prices": {
+    "MSFT": 441.6,
     "BRK.B": 563.55,
     "NVDA": 125.57,
-    "GOOGL": 271.98,
-    "MSFT": 441.6
+    "GOOGL": 271.98
   },
   "india_prices": {
-    "GILLETTE": 7382.5,
-    "HDFCAMC": 2636.7,
-    "INFY": 1205.6,
-    "TCS": 2644.7,
-    "BSE": 4027.9,
-    "BEL": 419.3,
-    "NESTLEIND": 1278.4,
-    "CDSL": 1369.0,
-    "DMART": 3513.5,
-    "TRENT": 3212.2,
-    "LENSKART": 711.35,
-    "GROWW": 233.63,
-    "ICICIBANK": 1650.2,
-    "HDFCBANK": 852.75,
-    "NSE": 2472.0
+    "GILLETTE": 7384.0,
+    "HDFCAMC": 2637.6,
+    "INFY": 1210.7,
+    "TCS": 2653.0,
+    "BSE": 4073.1,
+    "NESTLEIND": 1280.5,
+    "CDSL": 1377.6,
+    "DMART": 3516.0,
+    "TRENT": 3214.3,
+    "LENSKART": 709.4,
+    "ICICIBANK": 1649.6,
+    "HDFCBANK": 856.75,
+    "NSE": 2462.0
   },
   "gold_sessions": [
     {
@@ -48,19 +46,20 @@ window.LIVE_WATCHLIST_DATA = {
   "dcfFundamentals": {
     "US": {
       "MSFT": {
-        "price": 441.6
-      },
-      "BRK.B": {
-        "baseFcf": 52.47,
-        "netCash": 903.66,
-        "shares": 2.125,
+        "baseFcf": 2.99,
+        "netCash": -33.07,
+        "shares": 7.426,
         "growth": null,
-        "revGrowth": 11.2,
-        "profGrowth": 27.0,
-        "roic": 15.2,
-        "tangible": "$602.8B",
-        "ncav": null,
-        "magicParams": null
+        "revGrowth": 18.8,
+        "profGrowth": 31.68,
+        "roic": 26.6,
+        "tangible": "$304.1B",
+        "ncav": "$-108.3B",
+        "magicParams": {
+          "ebit": 168.99,
+          "nwc": 38.88,
+          "nfa": 337.25
+        }
       },
       "NVDA": {
         "baseFcf": 99.24,
@@ -93,6 +92,18 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 103.29,
           "nfa": 261.82
         }
+      },
+      "BRK.B": {
+        "baseFcf": 52.47,
+        "netCash": 903.66,
+        "shares": 2.125,
+        "growth": null,
+        "revGrowth": 11.2,
+        "profGrowth": 27.0,
+        "roic": 15.2,
+        "tangible": "$602.8B",
+        "ncav": null,
+        "magicParams": null
       }
     },
     "INDIA": {
@@ -129,19 +140,19 @@ window.LIVE_WATCHLIST_DATA = {
         }
       },
       "INFY": {
-        "baseFcf": 30574.28,
-        "netCash": 38257.22,
+        "baseFcf": 30593.26,
+        "netCash": 38280.97,
         "shares": 405.066,
         "growth": null,
-        "revGrowth": 5.0,
+        "revGrowth": 5.02,
         "profGrowth": 10.58,
         "roic": 50.0,
-        "tangible": "\u20b976,551 Cr",
-        "ncav": "\u20b939,888 Cr",
+        "tangible": "\u20b976,599 Cr",
+        "ncav": "\u20b939,912 Cr",
         "magicParams": {
-          "ebit": 42175.58,
-          "nwc": 49984.5,
-          "nfa": 19054.51
+          "ebit": 42201.76,
+          "nwc": 50015.53,
+          "nfa": 19066.33
         }
       },
       "TCS": {
@@ -176,38 +187,6 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 595.14
         }
       },
-      "CDSL": {
-        "baseFcf": 422.1,
-        "netCash": 1475.47,
-        "shares": 20.9,
-        "growth": null,
-        "revGrowth": 22.2,
-        "profGrowth": 5.3,
-        "roic": 38.1,
-        "tangible": "\u20b91,964 Cr",
-        "ncav": "\u20b9665 Cr",
-        "magicParams": {
-          "ebit": 609.16,
-          "nwc": 711.13,
-          "nfa": 469.2
-        }
-      },
-      "BEL": {
-        "baseFcf": 1425.49,
-        "netCash": 9856.23,
-        "shares": 730.978,
-        "growth": null,
-        "revGrowth": 26.5,
-        "profGrowth": 36.36,
-        "roic": 40.9,
-        "tangible": "\u20b923,122 Cr",
-        "ncav": "\u20b917,526 Cr",
-        "magicParams": {
-          "ebit": 8059.46,
-          "nwc": 18797.12,
-          "nfa": 3978.93
-        }
-      },
       "NESTLEIND": {
         "baseFcf": 3655.95,
         "netCash": 1332.27,
@@ -222,22 +201,6 @@ window.LIVE_WATCHLIST_DATA = {
           "ebit": 4687.96,
           "nwc": 0.0,
           "nfa": 6838.4
-        }
-      },
-      "TRENT": {
-        "baseFcf": 1109.5,
-        "netCash": -1147.49,
-        "shares": 53.323,
-        "growth": null,
-        "revGrowth": 21.9,
-        "profGrowth": 17.12,
-        "roic": 22.0,
-        "tangible": "\u20b96,994 Cr",
-        "ncav": "\u20b9-562 Cr",
-        "magicParams": {
-          "ebit": 2404.83,
-          "nwc": 847.31,
-          "nfa": 6620.76
         }
       },
       "DMART": {
@@ -256,6 +219,22 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 21268.32
         }
       },
+      "TRENT": {
+        "baseFcf": 1109.5,
+        "netCash": -1147.49,
+        "shares": 53.323,
+        "growth": null,
+        "revGrowth": 21.9,
+        "profGrowth": 17.12,
+        "roic": 22.0,
+        "tangible": "\u20b96,994 Cr",
+        "ncav": "\u20b9-562 Cr",
+        "magicParams": {
+          "ebit": 2404.83,
+          "nwc": 847.31,
+          "nfa": 6620.76
+        }
+      },
       "LENSKART": {
         "baseFcf": 1123.05,
         "netCash": 690.88,
@@ -272,20 +251,20 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 4704.82
         }
       },
-      "GROWW": {
-        "baseFcf": null,
-        "netCash": 8153.03,
-        "shares": 621.096,
+      "CDSL": {
+        "baseFcf": 422.1,
+        "netCash": 1475.47,
+        "shares": 20.9,
         "growth": null,
-        "revGrowth": 44.9,
-        "profGrowth": 53.95,
-        "roic": 76.1,
-        "tangible": "\u20b98,248 Cr",
-        "ncav": "\u20b95,447 Cr",
+        "revGrowth": 22.2,
+        "profGrowth": 5.3,
+        "roic": 38.1,
+        "tangible": "\u20b91,964 Cr",
+        "ncav": "\u20b9665 Cr",
         "magicParams": {
-          "ebit": 2864.93,
-          "nwc": 5570.54,
-          "nfa": 88.46
+          "ebit": 609.16,
+          "nwc": 711.13,
+          "nfa": 469.2
         }
       },
       "ICICIBANK": {
@@ -313,7 +292,7 @@ window.LIVE_WATCHLIST_DATA = {
         "magicParams": null
       },
       "NSE": {
-        "price": 2472.0,
+        "price": 2462.0,
         "roic": 40.6,
         "revGrowth": -3.0,
         "profGrowth": -16.0
