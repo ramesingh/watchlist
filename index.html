@@ -802,7 +802,7 @@ async function fetchLatestLiveDataJs() {
   });
 }
 
-async function refreshLivePrices() {
+/*async function refreshLivePrices() {
   if (document.activeElement) document.activeElement.blur();
   const btn = document.getElementById("refreshBtn");
   const pill = document.getElementById("syncStatus");
@@ -853,6 +853,68 @@ async function refreshLivePrices() {
     } catch (err) {
       await fetchLatestLiveDataJs();
       showToast("Cloud trigger failed (" + err.message + ") • Reloaded latest data");
+    }
+  } else {
+    const ok = await fetchLatestLiveDataJs();
+    showToast(ok ? "Loaded latest live prices!" : "No live_data.js found yet");
+  }
+
+  btn.disabled = false;
+  btn.textContent = "↻ Refresh Live Prices";
+}*/
+async function refreshLivePrices(targetTicker = "") {
+  const btn = document.getElementById("refreshBtn");
+  const pill = document.getElementById("syncStatus");
+  const cfg = getGistCfg();
+
+  btn.disabled = true;
+  btn.textContent = targetTicker ? `↻ Fetching ${targetTicker}...` : "↻ Refreshing...";
+
+  if (cfg && cfg.token) {
+    try {
+      pill.textContent = targetTicker ? `Fetching ${targetTicker} in cloud...` : "Starting cloud update...";
+      const baseApi = window.location.protocol + "//api." + "https://github.com";
+      const headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": "token " + cfg.token
+      };
+
+      const startTime = Date.now() - 5000;
+      const bodyPayload = targetTicker
+        ? { ref: "main", inputs: { target_ticker: targetTicker } }
+        : { ref: "main" };
+
+      const res = await fetch(baseApi + "/workflows/update.yml/dispatches", {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify(bodyPayload)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+
+      let elapsed = 0;
+      let done = false;
+      while (elapsed < 60000 && !done) {
+        await new Promise(r => setTimeout(r, 2000));
+        elapsed += 2000;
+        pill.textContent = (targetTicker ? `Fetching ${targetTicker}` : "Updating in cloud") + " (" + (elapsed / 1000).toFixed(1) + "s)...";
+
+        const runsRes = await fetch(baseApi + "/workflows/update.yml/runs?per_page=1&t=" + Date.now(), { headers: headers });
+        if (runsRes.ok) {
+          const runsData = await runsRes.json();
+          const latest = runsData && runsData.workflow_runs && runsData.workflow_runs.at(0);
+          if (latest && new Date(latest.created_at).getTime() >= startTime && latest.status === "completed") {
+            done = true;
+          }
+        }
+      }
+
+      if (!targetTicker) await fetchLatestLiveDataJs();
+      await pullFromGist(false);
+      renderTable();
+      showToast((targetTicker || "Live prices") + " updated in " + (elapsed / 1000).toFixed(1) + "s!");
+    } catch (err) {
+      if (!targetTicker) await fetchLatestLiveDataJs();
+      showToast("Cloud trigger failed (" + err.message + ")");
     }
   } else {
     const ok = await fetchLatestLiveDataJs();
@@ -1990,7 +2052,7 @@ function quickAddTicker(ticker) {
     if (typeof showToast === "function") {
       showToast("Added " + cleanSym + " — fetching live price & fundamentals now...");
     }
-    setTimeout(() => refreshLivePrices(), 2000);
+    setTimeout(() => refreshLivePrices(cleanSym), 2000);
   } else if (typeof showToast === "function") {
     showToast("Added " + cleanSym + " — click ↻ Refresh Live Prices to populate live data!");
   }
