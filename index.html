@@ -803,7 +803,7 @@ async function fetchLatestLiveDataJs() {
 }
 
 async function refreshLivePrices() {
-  //if (document.activeElement) document.activeElement.blur();
+  if (document.activeElement) document.activeElement.blur();
   const btn = document.getElementById("refreshBtn");
   const pill = document.getElementById("syncStatus");
   const cfg = getGistCfg();
