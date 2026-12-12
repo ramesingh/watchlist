@@ -394,6 +394,7 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
   <button class="btn" onclick="undoDelete()">Undo</button>
 </div>
 
+<script src="nse_symbols.js"></script>
 <script>
 const CATALOG={
   US:[
@@ -1917,6 +1918,29 @@ function renderDropdown() {
     const targetTab = activeTab === "GOLD" ? "US" : activeTab;
     const alreadyInList = state[targetTab].some(s => s.ticker.toUpperCase() === cleanSym);
 
+    if (targetTab === "INDIA" && Array.isArray(window.NSE_SYMBOL_DIRECTORY) && q.trim().length >= 2) {
+      const qLower = q.trim().toLowerCase();
+      const existingSet = new Set([
+        ...state.INDIA.map(s => s.ticker.toUpperCase()),
+        ...(CATALOG.INDIA || []).map(c => c.ticker.toUpperCase())
+      ]);
+      const dirMatches = window.NSE_SYMBOL_DIRECTORY
+        .filter(([sym, name]) => !existingSet.has(sym) && (sym.toLowerCase().includes(qLower) || name.toLowerCase().includes(qLower)))
+        .slice(0, 8);
+
+      dirMatches.forEach(([sym, name]) => {
+        html += `
+          <div class="dropdown-item" onclick="quickAddTicker('${sym}', '${name.replace(/'/g, "\\'")}')">
+            <div>
+              <strong>${sym}</strong> <span style="color:var(--muted);font-size:0.82rem">— ${name}</span>
+              <div style="font-size:0.74rem;color:var(--muted)">NSE Listed • Click to add & fetch live fundamentals</div>
+            </div>
+            <div style="color:var(--buy);font-size:0.8rem;font-weight:600">+ Add NSE</div>
+          </div>
+        `;
+      });
+    }
+
     if (cleanSym.length >= 2 && !alreadyInList) {
       const exLabel = targetTab === "INDIA" ? "NSE" : "NASDAQ";
       html += `
@@ -2007,7 +2031,8 @@ function addFromCatalog(market, ticker) {
     showToast("Added " + cleanSym + " — click ↻ Refresh Live Prices to populate live data!");
   }
 }*/
-function quickAddTicker(ticker) {
+//function quickAddTicker(ticker) {
+function quickAddTicker(ticker, companyName = "") {
   const cleanSym = ticker.trim().toUpperCase();
   const targetTab = activeTab === "GOLD" ? "US" : activeTab;
   if (!cleanSym || state[targetTab].some(s => s.ticker.toUpperCase() === cleanSym)) {
@@ -2017,7 +2042,7 @@ function quickAddTicker(ticker) {
   const exLabel = targetTab === "INDIA" ? "NSE" : "NASDAQ";
   state[targetTab].unshift({
     ticker: cleanSym,
-    name: cleanSym + " (" + exLabel + ")",
+    name: companyName || (cleanSym + " (" + exLabel + ")"),
     aliases: [cleanSym.toLowerCase()],
     ex: exLabel,
     price: 0,
