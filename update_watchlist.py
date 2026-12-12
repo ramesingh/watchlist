@@ -396,7 +396,13 @@ def main():
         us_syms, active_india_map = load_custom_tickers()
         active_us = ["BRK.B" if s == "BRK-B" else s for s in us_syms]
 
-    print(f"Refreshing ONLY active watchlist stocks: {len(active_us)} US & {len(active_india_map)} India...")
+    target_ticker = os.environ.get("TARGET_TICKER", "").strip().upper()
+    if target_ticker:
+        active_us = [t for t in active_us if t == target_ticker]
+        active_india_map = {t: sym for t, sym in active_india_map.items() if t == target_ticker}
+        print(f"Targeted single-stock refresh for: {target_ticker}")
+    else:
+        print(f"Refreshing ONLY active watchlist stocks: {len(active_us)} US & {len(active_india_map)} India...")
 
     # 2. Fetch live prices + 50/200 DMA + 52-week high/low in one batch per market
     us_prices, us_dma = fetch_prices_and_technicals(active_us)
@@ -430,22 +436,23 @@ def main():
             except Exception as e:
                 print(f"Parallel fundamental worker warning: {e}")
 
-    print("Fetching IBJA 24K Gold rates...")
-    gold_sessions = fetch_ibja_gold()
+    if not target_ticker:
+        print("Fetching IBJA 24K Gold rates...")
+        gold_sessions = fetch_ibja_gold()
 
-    payload = {
-        "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
-        "us_prices": us_prices,
-        "india_prices": india_prices,
-        "gold_sessions": gold_sessions,
-        "dcfFundamentals": dcf_fundamentals
-    }
+        payload = {
+            "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
+            "us_prices": us_prices,
+            "india_prices": india_prices,
+            "gold_sessions": gold_sessions,
+            "dcfFundamentals": dcf_fundamentals
+        }
 
-    with open("live_data.js", "w", encoding="utf-8") as f:
-        f.write("window.LIVE_WATCHLIST_DATA = " + json.dumps(payload, indent=2) + ";\n")
+        with open("live_data.js", "w", encoding="utf-8") as f:
+            f.write("window.LIVE_WATCHLIST_DATA = " + json.dumps(payload, indent=2) + ";\n")
 
     send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals, dma_data)
-    print(f"Done! Updated {len(us_prices)} US stocks, {len(india_prices)} India stocks, and {len(gold_sessions)} gold sessions.")
+    print(f"Done! Updated {len(us_prices)} US stocks and {len(india_prices)} India stocks.")
 
 def compute_dcf_per_share(dp):
     base_fcf = float(dp.get("baseFcf") or 0)
@@ -661,6 +668,10 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
             )
         except Exception as e:
             print(f"Gist price patch warning: {e}")
+
+    if os.environ.get("TARGET_TICKER", "").strip():
+        print("Single-stock Gist patch complete (skipping full ntfy alert).")
+        return
 
     lines = []
     if new_triggers:
