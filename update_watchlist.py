@@ -552,6 +552,10 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
                         stock["magicParams"] = live_dcf_in["magicParams"]
                         state_changed = True
 
+            if new_price > 0 and new_price != old_price:
+                stock["price"] = new_price
+                state_changed = True
+                
             dcf = float(stock.get("dcf") or 0)
             if new_price <= 0 or dcf <= 0:
                 continue
