@@ -229,6 +229,7 @@ def get_active_watchlist_map():
 
     return list(DEFAULT_US_TICKERS), dict(DEFAULT_INDIA_TICKERS)
 
+'''
 def _fetch_one_fundamental(market, ticker, yf_sym, us_prices, india_prices):
     if market == "US":
         if ticker in us_prices:
@@ -250,6 +251,27 @@ def _fetch_one_fundamental(market, ticker, yf_sym, us_prices, india_prices):
         if fb.get("price"):
             india_prices[ticker] = fb["price"]
         return market, ticker, fb
+'''
+def _fetch_one_fundamental(market, ticker, yf_sym, us_prices, india_prices):
+    if market == "US":
+        data = fetch_dynamic_dcf_inputs(yf_sym, "US") if ticker in us_prices else {}
+        if not data:
+            fb = fetch_us_ipo_fallback(ticker)
+            if fb.get("price") and ticker not in us_prices:
+                us_prices[ticker] = fb["price"]
+            return market, ticker, fb
+        return market, ticker, data
+    else:
+        data = fetch_dynamic_dcf_inputs(yf_sym, "INDIA")
+        needed = ("baseFcf", "netCash", "shares", "growth", "revGrowth", "profGrowth", "roic", "tangible", "ncav", "magicParams")
+        if ticker not in india_prices or any(data.get(k) is None for k in needed):
+            fb = fetch_screener_india_fallback(ticker, yf_sym)
+            if fb.get("price") and ticker not in india_prices:
+                india_prices[ticker] = fb["price"]
+            for k in needed:
+                if data.get(k) is None and fb.get(k) is not None:
+                    data[k] = fb[k]
+        return market, ticker, data
 
 def fetch_prices_and_technicals(ticker_map, chunk_size=150):
     """Chunked 1y batch download returning (prices_dict, dma_52w_dict) in one network call."""
@@ -271,7 +293,7 @@ def fetch_prices_and_technicals(ticker_map, chunk_size=150):
             for yf_sym in chunk:
                 ticker = yf_to_ticker[yf_sym]
                 try:
-                    if len(chunk) == 1:
+                    if not hasattr(hist.columns, "levels"):
                         df = hist
                     elif yf_sym in hist.columns.get_level_values(0):
                         df = hist[yf_sym]
