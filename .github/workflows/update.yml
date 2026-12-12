@@ -39,11 +39,12 @@ jobs:
           TARGET_TICKER: ${{ github.event.inputs.target_ticker }}
         run: python update_watchlist.py
 
-
-      - name: Commit updated live_data.js
+      - name: Commit updated live_data.js & nse_symbols.js
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
           git add live_data.js
-          git commit -m "Auto-update daily prices" || exit 0
+          if [ -f nse_symbols.js ]; then git add nse_symbols.js; fi
+          git commit -m "Auto-update daily prices & NSE catalog" || exit 0
           git push
+
