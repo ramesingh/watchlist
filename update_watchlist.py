@@ -549,6 +549,7 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
 
             # Dynamically update DCF inputs unless manually locked in the UI modal
             if live_dcf_in and not dp.get("manualLock"):
+                dp.setdefault("years", 5)
                 if live_dcf_in.get("baseFcf"):
                     dp["baseFcf"] = live_dcf_in["baseFcf"]
                     stock["fcf"] = f"${dp['baseFcf']}B" if market == "US" else f"₹{dp['baseFcf']:,.0f} Cr"
