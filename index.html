@@ -726,9 +726,12 @@ function applyLiveData() {
     if (map && map[row.ticker]) row.price = map[row.ticker];
 
     const liveDcf = d.dcfFundamentals && d.dcfFundamentals[m] && d.dcfFundamentals[m][row.ticker];
-    if (liveDcf && row.dcfParams && !row.dcfParams.manualLock) {
+    if (!liveDcf) return;
+
+    const isBank = row.magicParams && row.magicParams.isBank;
+
+    if (row.dcfParams && !row.dcfParams.manualLock) {
       const p = row.dcfParams;
-      const isBank = row.magicParams && row.magicParams.isBank;
 
       if (liveDcf.baseFcf) {
         p.baseFcf = liveDcf.baseFcf;
@@ -749,17 +752,15 @@ function applyLiveData() {
         Number(p.shares) || 1
       );
       if (newDcf > 0) row.dcf = Number(newDcf.toFixed(2));
-      if (liveDcf) {
-        if (liveDcf.tangible) row.tangible = liveDcf.tangible;
-        if (liveDcf.ncav) row.ncav = liveDcf.ncav;
-        if (liveDcf.revGrowth != null) row.revGrowth = liveDcf.revGrowth;
-        if (liveDcf.profGrowth != null) row.profGrowth = liveDcf.profGrowth;
-        if (liveDcf.roic != null && !(row.dcfParams && row.dcfParams.roicLock)) row.roic = liveDcf.roic;
-        const isBank = row.magicParams && row.magicParams.isBank;
-        if (!isBank && liveDcf.magicParams && !(row.magicParams &&    row.magicParams.manualLock)) {
-          row.magicParams = Object.assign({}, row.magicParams, liveDcf.magicParams);
-      }
     }
+
+    if (liveDcf.tangible) row.tangible = liveDcf.tangible;
+    if (liveDcf.ncav) row.ncav = liveDcf.ncav;
+    if (liveDcf.revGrowth != null) row.revGrowth = liveDcf.revGrowth;
+    if (liveDcf.profGrowth != null) row.profGrowth = liveDcf.profGrowth;
+    if (liveDcf.roic != null && !(row.dcfParams && row.dcfParams.roicLock)) row.roic = liveDcf.roic;
+    if (!isBank && liveDcf.magicParams && !(row.magicParams && row.magicParams.manualLock)) {
+      row.magicParams = Object.assign({}, row.magicParams, liveDcf.magicParams);
     }
   };
 
@@ -1599,8 +1600,8 @@ function renderTable() {
       <td class="editable" onclick="openMagicModal(${idx})" title="Click to view/edit EBIT, Net Working Capital & Net Fixed Assets">
   ${mf && mf.valid
     ? `<strong>#${mf.rank}</strong> <span style="font-size:.76rem;color:var(--muted)">(ROC ${mf.roc.toFixed(0)}% • EY ${mf.ey.toFixed(1)}%)</span>`
-    : `<span style="color:var(--muted)">N/A (Bank)</span>`}
-</td>
+    : `<span style="color:var(--muted)">${(s.magicParams && s.magicParams.isBank) ? "N/A (Bank)" : "N/A"}</span>`}
+      </td>
       <td><span class="dcf-link" title="Click to adjust WACC, growth & DCF parameters" onclick="openDcfModal(${idx})">${fmtCur(s.dcf, activeTab)} ✎</span></td>
       <td class="${mos >= 0 ? 'pos' : 'neg'}">${(mos >= 0 ? '+' : '') + mos.toFixed(1)}%</td>
       <td><span class="sig sig-${signal}" onclick="openAnalysisModal(${idx})" title="${reason} • Click for full framework analysis">${signal}</span></td>
