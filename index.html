@@ -1898,7 +1898,7 @@ function addFromCatalog(market, ticker) {
   renderTable();
 }
 
-function quickAddTicker(ticker) {
+/*function quickAddTicker(ticker) {
   const cleanSym = ticker.trim().toUpperCase();
   const targetTab = activeTab === "GOLD" ? "US" : activeTab;
   if (!cleanSym || state[targetTab].some(s => s.ticker.toUpperCase() === cleanSym)) {
@@ -1944,9 +1944,8 @@ function quickAddTicker(ticker) {
   } else if (typeof showToast === "function") {
     showToast("Added " + cleanSym + " — click ↻ Refresh Live Prices to populate live data!");
   }
-}
-/*
-async function quickAddTicker(ticker) {
+}*/
+function quickAddTicker(ticker) {
   const cleanSym = ticker.trim().toUpperCase();
   const targetTab = activeTab === "GOLD" ? "US" : activeTab;
   if (!cleanSym || state[targetTab].some(s => s.ticker.toUpperCase() === cleanSym)) {
@@ -1978,30 +1977,24 @@ async function quickAddTicker(ticker) {
     },
     magicParams: { ebit: 0, nwc: 0, nfa: 0 }
   });
-
+  saveState();
   dropdown.style.display = "none";
-  if (typeof searchInput !== "undefined") {
+  if (typeof searchInput !== "undefined" && searchInput) {
     searchInput.value = "";
     searchInput.blur();
   }
-  saveState(true);
   renderTable();
 
   const cfg = typeof getGistCfg === "function" ? getGistCfg() : null;
-  if (cfg && cfg.token && cfg.gistId) {
+  if (typeof refreshLivePrices === "function" && cfg && cfg.token) {
     if (typeof showToast === "function") {
-      showToast("Saving " + cleanSym + " & fetching live fundamentals...");
+      showToast("Added " + cleanSym + " — fetching live price & fundamentals now...");
     }
-    if (typeof pushToGist === "function") {
-      await pushToGist(false);
-    }
-    if (typeof refreshLivePrices === "function") {
-      await refreshLivePrices();
-    }
+    setTimeout(() => refreshLivePrices(), 2000);
   } else if (typeof showToast === "function") {
-    showToast("Added " + cleanSym + " locally!");
+    showToast("Added " + cleanSym + " — click ↻ Refresh Live Prices to populate live data!");
   }
-}*/
+}
 
 function openCustomModal(prefill = "") {
   dropdown.style.display = "none";
