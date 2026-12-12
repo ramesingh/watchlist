@@ -7,6 +7,11 @@ on:
     # Runs Monday–Friday at 2:00 AM IST (20:30 UTC) after US markets close
     - cron: "30 20 * * 1-5"
   workflow_dispatch: # Allows manual runs from GitHub's Actions tab
+    inputs:
+      target_ticker:
+        description: 'Optional single ticker to refresh (leave blank for full watchlist)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
