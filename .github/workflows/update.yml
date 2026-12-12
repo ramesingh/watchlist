@@ -36,6 +36,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
+          TARGET_TICKER: ${{ github.event.inputs.target_ticker }}
         run: python update_watchlist.py
 
 
