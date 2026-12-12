@@ -873,7 +873,7 @@ async function refreshLivePrices(targetTicker = "") {
   if (cfg && cfg.token) {
     try {
       pill.textContent = targetTicker ? `Fetching ${targetTicker} in cloud...` : "Starting cloud update...";
-      const baseApi = window.location.protocol + "//api." + "https://github.com";
+      const baseApi = [window.location.protocol + "/", "api." + "github.com", "repos", "ramesingh", "watchlist", "actions"].join("/");
       const headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": "token " + cfg.token
