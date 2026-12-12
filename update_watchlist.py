@@ -9,6 +9,8 @@ import statistics
 from bs4 import BeautifulSoup
 import yfinance as yf
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import csv
+import io
 
 DEFAULT_US_TICKERS = [
     "AAPL", "MSFT", "NVDA", "GOOGL", "ANT", "COST", "ADBE",
@@ -300,6 +302,31 @@ def fetch_prices_and_technicals(ticker_map, chunk_size=150):
 
     return prices, dma_map
 
+def update_nse_symbol_catalog():
+    """Fetches official active NSE equity list (EQUITY_L.csv) and writes nse_symbols.js for UI search autocomplete."""
+    nse_csv_url = "/".join(["https:/", "nsearchives.nseindia" + ".com", "content", "equities", "EQUITY_L.csv"])
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept": "text/csv,*/*"
+    }
+    try:
+        resp = requests.get(nse_csv_url, headers=headers, timeout=15)
+        if resp.status_code == 200 and "SYMBOL" in resp.text[:200]:
+            reader = csv.DictReader(io.StringIO(resp.text))
+            symbols = []
+            for row in reader:
+                sym = (row.get("SYMBOL") or "").strip().upper()
+                name = (row.get("NAME OF COMPANY") or "").strip()
+                series = (row.get(" SERIES") or row.get("SERIES") or "").strip().upper()
+                if sym and name and series in ("EQ", "BE"):
+                    symbols.append([sym, name])
+            if symbols:
+                with open("nse_symbols.js", "w", encoding="utf-8") as f:
+                    f.write("window.NSE_SYMBOL_DIRECTORY = " + json.dumps(symbols, separators=(",", ":")) + ";\n")
+                print(f"Updated nse_symbols.js with {len(symbols)} active NSE equities.")
+    except Exception as e:
+        print(f"NSE symbol catalog update warning: {e}")
+
 '''
 def main():
     us_tickers, india_tickers = load_custom_tickers()
@@ -437,6 +464,7 @@ def main():
                 print(f"Parallel fundamental worker warning: {e}")
 
     if not target_ticker:
+        update_nse_symbol_catalog()
         print("Fetching IBJA 24K Gold rates...")
         gold_sessions = fetch_ibja_gold()
 
