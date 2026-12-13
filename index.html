@@ -145,6 +145,7 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
             <th onclick="sortBy('ncav')">Net Current Asset Val</th>
             <th onclick="sortBy('fcf')">Free Cash Flow</th>
             <th onclick="sortBy('magic')" title="Sort by Joel Greenblatt Magic Formula (ROC Rank + Earnings Yield Rank)">Magic Formula ✎</th>
+            <th>10Y CAGR</th>
             <th onclick="sortBy('dcf')">DCF Value ✎</th>
             <th onclick="sortBy('mos')">Margin of Safety</th>
             <th onclick="sortBy('signal')">Advice</th>
@@ -724,6 +725,12 @@ function applyLiveData() {
 
   const syncRow = (row, m, map) => {
     if (map && map[row.ticker]) row.price = map[row.ticker];
+
+    const liveCagr = d.cagr10y && d.cagr10y[m] && d.cagr10y[m][row.ticker];
+    if (liveCagr) {
+      row.cagr10y = liveCagr.cagr;
+      row.cagrYears = liveCagr.years;
+    }
 
     const liveDcf = d.dcfFundamentals && d.dcfFundamentals[m] && d.dcfFundamentals[m][row.ticker];
     if (!liveDcf) return;
@@ -1602,6 +1609,10 @@ function renderTable() {
     ? `<strong>#${mf.rank}</strong> <span style="font-size:.76rem;color:var(--muted)">(ROC ${mf.roc.toFixed(0)}% • EY ${mf.ey.toFixed(1)}%)</span>`
     : `<span style="color:var(--muted)">${(s.magicParams && s.magicParams.isBank) ? "N/A (Bank)" : "N/A"}</span>`}
       </td>
+      <td>${s.cagr10y != null
+        ? `<strong style="color:${s.cagr10y >= 12 ? 'var(--buy)' : (s.cagr10y >= 0 ? 'var(--text)' : 'var(--sell)')}">${s.cagr10y >= 0 ? '+' : ''}${Number(s.cagr10y).toFixed(1)}%</strong>` +
+          (s.cagrYears && s.cagrYears < 9.5 ? ` <span style="font-size:.72rem;color:var(--muted)">(${s.cagrYears}Y)</span>` : "")
+        : `<span style="color:var(--muted)">N/A</span>`}</td>
       <td><span class="dcf-link" title="Click to adjust WACC, growth & DCF parameters" onclick="openDcfModal(${idx})">${fmtCur(s.dcf, activeTab)} ✎</span></td>
       <td class="${mos >= 0 ? 'pos' : 'neg'}">${(mos >= 0 ? '+' : '') + mos.toFixed(1)}%</td>
       <td><span class="sig sig-${signal}" onclick="openAnalysisModal(${idx})" title="${reason} • Click for full framework analysis">${signal}</span></td>
