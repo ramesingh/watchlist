@@ -338,7 +338,7 @@ def fetch_prices_and_technicals(ticker_map, chunk_size=150):
     for i in range(0, len(all_syms), chunk_size):
         chunk = all_syms[i:i + chunk_size]
         try:
-            hist = yf.download(chunk, period="10y", interval="1d", group_by="ticker", auto_adjust=True, progress=False, threads=True)
+            hist = yf.download(chunk, period="10y", interval="1d", group_by="ticker", auto_adjust=True, progress=False, threads=False)
             if hist is None or hist.empty:
                 continue
 
@@ -555,20 +555,46 @@ def main():
 
     if not target_ticker:
         update_nse_symbol_catalog()
+    
+    existing_payload = {}
+    if target_ticker and os.path.exists("live_data.js"):
+        try:
+            with open("live_data.js", "r", encoding="utf-8") as f:
+                raw_js = f.read()
+            m_json = re.search(r"window\.LIVE_WATCHLIST_DATA\s*=\s*(\{.*\});", raw_js, re.S)
+            if m_json:
+                existing_payload = json.loads(m_json.group(1))
+        except Exception as e:
+            print(f"Existing live_data.js merge read warning: {e}")
+
+    if target_ticker and existing_payload:
+        final_us = existing_payload.get("us_prices", {})
+        final_us.update(us_prices)
+        final_in = existing_payload.get("india_prices", {})
+        final_in.update(india_prices)
+        final_dcf = existing_payload.get("dcfFundamentals", {"US": {}, "INDIA": {}})
+        final_cagr = existing_payload.get("cagr10y", {"US": {}, "INDIA": {}})
+        for m_key in ("US", "INDIA"):
+            final_dcf.setdefault(m_key, {}).update(dcf_fundamentals.get(m_key, {}))
+            final_cagr.setdefault(m_key, {}).update(cagr_data.get(m_key, {}))
+        gold_sessions = existing_payload.get("gold_sessions", [])
+    else:
+        update_nse_symbol_catalog()
         print("Fetching IBJA 24K Gold rates...")
         gold_sessions = fetch_ibja_gold()
-        payload = {
-            "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
-            "us_prices": final_us,
-            "india_prices": final_in,
-            "gold_sessions": gold_sessions,
-            "dcfFundamentals": final_dcf,
-            "cagr10y": cagr_data
-        }
+        final_us, final_in, final_dcf, final_cagr = us_prices, india_prices, dcf_fundamentals, cagr_data
 
+    payload = {
+        "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
+        "us_prices": final_us,
+        "india_prices": final_in,
+        "gold_sessions": gold_sessions,
+        "dcfFundamentals": final_dcf,
+        "cagr10y": final_cagr
+    }
 
-        with open("live_data.js", "w", encoding="utf-8") as f:
-            f.write("window.LIVE_WATCHLIST_DATA = " + json.dumps(payload, indent=2) + ";\n")
+    with open("live_data.js", "w", encoding="utf-8") as f:
+        f.write("window.LIVE_WATCHLIST_DATA = " + json.dumps(payload, indent=2) + ";\n")
 
     send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals, dma_data, cagr_data)
     print(f"Done! Updated {len(us_prices)} US stocks and {len(india_prices)} India stocks.")
