@@ -272,8 +272,7 @@ def _fetch_one_fundamental(market, ticker, yf_sym, us_prices, india_prices):
                 if data.get(k) is None and fb.get(k) is not None:
                     data[k] = fb[k]
         return market, ticker, data
-
-'''
+        
 def fetch_prices_and_technicals(ticker_map, chunk_size=150):
     """Chunked 1y batch download returning (prices_dict, dma_52w_dict) in one network call."""
     prices, dma_map = {}, {}
@@ -324,7 +323,8 @@ def fetch_prices_and_technicals(ticker_map, chunk_size=150):
             time.sleep(0.5)
 
     return prices, dma_map
-    '''
+    
+'''
 def fetch_prices_and_technicals(ticker_map, chunk_size=150):
     """Chunked 10y batch download returning (prices_dict, dma_52w_dict, cagr10y_dict)."""
     prices, dma_map, cagr_map = {}, {}, {}
@@ -389,6 +389,7 @@ def fetch_prices_and_technicals(ticker_map, chunk_size=150):
             time.sleep(0.5)
 
     return prices, dma_map, cagr_map
+    '''
 
 def update_nse_symbol_catalog():
     """Fetches official active NSE equity list (EQUITY_L.csv) and writes nse_symbols.js for UI search autocomplete."""
@@ -520,18 +521,16 @@ def main():
         print(f"Refreshing ONLY active watchlist stocks: {len(active_us)} US & {len(active_india_map)} India...")
 
     # 2. Fetch live prices + 50/200 DMA + 52-week high/low in one batch per market
-    us_prices, us_dma, us_cagr = fetch_prices_and_technicals(active_us)
-    india_prices, india_dma, india_cagr = fetch_prices_and_technicals(active_india_map)
+    us_prices, us_dma = fetch_prices_and_technicals(active_us)
+    india_prices, india_dma = fetch_prices_and_technicals(active_india_map)
     dma_data = {"US": us_dma, "INDIA": india_dma}
-    cagr_data = {"US": us_cagr, "INDIA": india_cagr}
 
     # Retry .BO suffix if an .NS ticker missed in the initial batch
     missing_ns = {t: f"{t}.BO" for t, sym in active_india_map.items() if t not in india_prices and sym.endswith(".NS")}
     if missing_ns:
-        bo_prices, bo_dma, bo_cagr = fetch_prices_and_technicals(missing_ns)
+        bo_prices, bo_dma = fetch_prices_and_technicals(missing_ns)
         india_prices.update(bo_prices)
         india_dma.update(bo_dma)
-        india_cagr.update(bo_cagr)
 
     # 3. Fetch dynamic DCF, ROIC, Magic Formula & TTM growth in parallel for active stocks only
     print("Fetching dynamic DCF fundamentals in parallel...")
@@ -573,16 +572,14 @@ def main():
         final_in = existing_payload.get("india_prices", {})
         final_in.update(india_prices)
         final_dcf = existing_payload.get("dcfFundamentals", {"US": {}, "INDIA": {}})
-        final_cagr = existing_payload.get("cagr10y", {"US": {}, "INDIA": {}})
         for m_key in ("US", "INDIA"):
             final_dcf.setdefault(m_key, {}).update(dcf_fundamentals.get(m_key, {}))
-            final_cagr.setdefault(m_key, {}).update(cagr_data.get(m_key, {}))
         gold_sessions = existing_payload.get("gold_sessions", [])
     else:
         update_nse_symbol_catalog()
         print("Fetching IBJA 24K Gold rates...")
         gold_sessions = fetch_ibja_gold()
-        final_us, final_in, final_dcf, final_cagr = us_prices, india_prices, dcf_fundamentals, cagr_data
+        final_us, final_in, final_dcf = us_prices, india_prices, dcf_fundamentals
 
     payload = {
         "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
@@ -590,13 +587,12 @@ def main():
         "india_prices": final_in,
         "gold_sessions": gold_sessions,
         "dcfFundamentals": final_dcf,
-        "cagr10y": final_cagr
     }
 
     with open("live_data.js", "w", encoding="utf-8") as f:
         f.write("window.LIVE_WATCHLIST_DATA = " + json.dumps(payload, indent=2) + ";\n")
 
-    send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals, dma_data, cagr_data)
+    send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals, dma_data)
     print(f"Done! Updated {len(us_prices)} US stocks and {len(india_prices)} India stocks.")
 
 def compute_dcf_per_share(dp):
@@ -622,7 +618,7 @@ def compute_dcf_per_share(dp):
 
 # Send notifications: new_triggers, active_buys, active_sells, all valuation alerts,
 # and TECHNICAL ALERTS (50/200 DMA ±10% & 52W Range) 
-def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None, cagr_data=None):
+def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
     topic = os.environ.get("NTFY_TOPIC", "").strip()
     token = os.environ.get("GIST_TOKEN", "").strip()
     if not topic or not token:
@@ -659,12 +655,6 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None, cagr_dat
             ticker = stock.get("ticker", "")
             old_price = float(stock.get("price") or 0)
             new_price = float(live_prices.get(market, {}).get(ticker) or old_price)
-
-            cagr_info = (cagr_data or {}).get(market, {}).get(ticker)
-            if cagr_info and cagr_info.get("cagr") != stock.get("cagr10y"):
-                stock["cagr10y"] = cagr_info["cagr"]
-                stock["cagrYears"] = cagr_info["years"]
-                state_changed = True
 
             dp = stock.setdefault("dcfParams", {})
             is_bank = bool((stock.get("magicParams") or {}).get("isBank"))
@@ -704,6 +694,9 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None, cagr_dat
                     state_changed = True
                 if live_dcf_in.get("ncav") and live_dcf_in["ncav"] != stock.get("ncav"):
                     stock["ncav"] = live_dcf_in["ncav"]
+                    state_changed = True
+                if live_dcf_in.get("divYield") is not None and live_dcf_in["divYield"] != stock.get("divYield"):
+                    stock["divYield"] = live_dcf_in["divYield"]
                     state_changed = True
 
                 if not is_bank and live_dcf_in.get("magicParams") and not (stock.get("magicParams") or {}).get("manualLock"):
@@ -1144,6 +1137,15 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
         raw_shares = info.get("impliedSharesOutstanding") or info.get("sharesOutstanding")
         shares = round(float(raw_shares) / scale, 3) if raw_shares and float(raw_shares) > 0 else None
 
+        raw_dy = info.get("dividendYield")
+        div_yield = 0.0
+        if raw_dy is not None:
+            dy_f = float(raw_dy)
+            if 0 < dy_f < 0.25:
+                div_yield = round(dy_f * 100.0, 2)
+            elif 0.25 <= dy_f <= 25.0:
+                div_yield = round(dy_f, 2)
+
         # 2. Trailing Free Cash Flow (TTM) with Growth-CapEx Normalization
         ocf = info.get("operatingCashflow")
         raw_fcf = info.get("freeCashflow")
@@ -1408,6 +1410,7 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             "baseFcf": base_fcf,
             "netCash": net_cash,
             "shares": shares,
+            "divYield": div_yield,
             "growth": haircut_growth,
             "revGrowth": rev_growth,
             "profGrowth": prof_growth,
