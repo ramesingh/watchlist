@@ -145,7 +145,7 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
             <th onclick="sortBy('ncav')">Net Current Asset Val</th>
             <th onclick="sortBy('fcf')">Free Cash Flow</th>
             <th onclick="sortBy('magic')" title="Sort by Joel Greenblatt Magic Formula (ROC Rank + Earnings Yield Rank)">Magic Formula ✎</th>
-            <th>10Y CAGR</th>
+            <th>Fwd 10Y CAGR</th>
             <th onclick="sortBy('dcf')">DCF Value ✎</th>
             <th onclick="sortBy('mos')">Margin of Safety</th>
             <th onclick="sortBy('signal')">Advice</th>
@@ -726,15 +726,10 @@ function applyLiveData() {
   const syncRow = (row, m, map) => {
     if (map && map[row.ticker]) row.price = map[row.ticker];
 
-    const liveCagr = d.cagr10y && d.cagr10y[m] && d.cagr10y[m][row.ticker];
-    if (liveCagr) {
-      row.cagr10y = liveCagr.cagr;
-      row.cagrYears = liveCagr.years;
-    }
-
     const liveDcf = d.dcfFundamentals && d.dcfFundamentals[m] && d.dcfFundamentals[m][row.ticker];
     if (!liveDcf) return;
 
+    if (liveDcf.divYield != null) row.divYield = liveDcf.divYield;
     const isBank = row.magicParams && row.magicParams.isBank;
 
     if (row.dcfParams && !row.dcfParams.manualLock) {
@@ -1354,11 +1349,22 @@ function openAnalysisModal(idx) {
       ? "Greenblatt rank combines operating return on tangible capital (" + mf.roc.toFixed(0) + "%) with pre-tax earnings yield (" + mf.ey.toFixed(1) + "%)."
       : "Banks and financial lenders are excluded from Greenblatt's ROC/EV screen.");
 
+  const bogle = computeBogleFwd10Y(s);
+  const hurdle = activeTab === "US" ? 12 : 14;
+  const bogleNote =
+    "<strong>" + (bogle.total >= 0 ? "+" : "") + bogle.total.toFixed(1) + "% / yr</strong> expected over next 10Y " +
+    "(Investment Return: " + bogle.divY.toFixed(1) + "% yield + " + bogle.earnG.toFixed(1) + "% growth = " + bogle.invReturn.toFixed(1) + "% " +
+    "| Valuation Mean-Reversion: " + (bogle.specReturn >= 0 ? "+" : "") + bogle.specReturn.toFixed(1) + "%/yr). " +
+    (bogle.total >= hurdle
+      ? "Clears your " + hurdle + "% hurdle rate—priced for index-beating forward compounding."
+      : "Below your " + hurdle + "% hurdle rate due to valuation drag; waiting for a pullback improves forward return.");
+
   const rows = [
     ["Buffett Moat & Return on Capital", moatMetrics, moatNote],
     ["Capital Efficiency & Cash Flow", capMetrics, capNote],
     ["Growth Trajectory", growthMetrics, growthNote],
     ["Valuation vs. Intrinsic Value", valMetrics, valNote],
+    ["Bogle Forward 10Y Expected Return", bogle.total.toFixed(1) + "%", bogleNote],
     ["Magic Formula & Watchlist Rule", mfMetrics, ruleNote]
   ];
 
@@ -1558,6 +1564,25 @@ function openCompareModal() {
   document.getElementById("compareModal").style.display = "flex";
 }
 
+function computeBogleFwd10Y(s) {
+  const dp = s.dcfParams || {};
+  const divY = s.divYield != null ? Number(s.divYield) : 0;
+  const earnG = dp.growth != null
+    ? Number(dp.growth)
+    : (s.profGrowth != null ? Math.max(0, Math.min(20, Number(s.profGrowth))) : 10);
+  const invReturn = divY + earnG;
+  const specReturn = (s.price > 0 && s.dcf > 0)
+    ? (Math.pow(Number(s.dcf) / Number(s.price), 0.1) - 1) * 100
+    : 0;
+  return {
+    total: invReturn + specReturn,
+    divY,
+    earnG,
+    invReturn,
+    specReturn
+  };
+}
+
 function renderTable() {
   if (activeTab === "GOLD") return renderGold();
   const tbody = document.getElementById("tableBody");
@@ -1609,10 +1634,17 @@ function renderTable() {
     ? `<strong>#${mf.rank}</strong> <span style="font-size:.76rem;color:var(--muted)">(ROC ${mf.roc.toFixed(0)}% • EY ${mf.ey.toFixed(1)}%)</span>`
     : `<span style="color:var(--muted)">${(s.magicParams && s.magicParams.isBank) ? "N/A (Bank)" : "N/A"}</span>`}
       </td>
-      <td>${s.cagr10y != null
-        ? `<strong style="color:${s.cagr10y >= 12 ? 'var(--buy)' : (s.cagr10y >= 0 ? 'var(--text)' : 'var(--sell)')}">${s.cagr10y >= 0 ? '+' : ''}${Number(s.cagr10y).toFixed(1)}%</strong>` +
-          (s.cagrYears && s.cagrYears < 9.5 ? ` <span style="font-size:.72rem;color:var(--muted)">(${s.cagrYears}Y)</span>` : "")
-        : `<span style="color:var(--muted)">N/A</span>`}</td>
+      <td title="${(() => {
+        const b = computeBogleFwd10Y(s);
+        return `Bogle Fwd 10Y: ${b.divY.toFixed(1)}% Div + ${b.earnG.toFixed(1)}% Growth ${b.specReturn >= 0 ? '+' : ''}${b.specReturn.toFixed(1)}% Valuation Reversion`;
+      })()}">${(() => {
+        if (!s.price || s.price <= 0 || !s.dcf || s.dcf <= 0) return `<span style="color:var(--muted)">N/A</span>`;
+        const b = computeBogleFwd10Y(s);
+        const hurdle = activeTab === "US" ? 12 : 14;
+        const color = b.total >= hurdle ? "var(--buy)" : (b.total >= 0 ? "var(--text)" : "var(--sell)");
+        return `<strong style="color:${color}">${b.total >= 0 ? "+" : ""}${b.total.toFixed(1)}%</strong>` +
+               `<div style="font-size:.70rem;color:var(--muted)">${b.invReturn.toFixed(0)}% fund ${b.specReturn >= 0 ? "+" : ""}${b.specReturn.toFixed(1)}% val</div>`;
+      })()}</td>
       <td><span class="dcf-link" title="Click to adjust WACC, growth & DCF parameters" onclick="openDcfModal(${idx})">${fmtCur(s.dcf, activeTab)} ✎</span></td>
       <td class="${mos >= 0 ? 'pos' : 'neg'}">${(mos >= 0 ? '+' : '') + mos.toFixed(1)}%</td>
       <td><span class="sig sig-${signal}" onclick="openAnalysisModal(${idx})" title="${reason} • Click for full framework analysis">${signal}</span></td>
