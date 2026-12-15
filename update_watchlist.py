@@ -1223,30 +1223,43 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             med_cagr = statistics.median(cagr_samples)
             haircut_growth = round(max(5.0, min(25.0, med_cagr * 0.80)), 1)
         '''
-        # 5. Revenue-anchored multi-year CAGR (70% Sales + 30% capped Profit) + 20% haircut
-        rev_hist_cagr, prof_hist_cagr = None, None
-        if fin is not None and not fin.empty:
-            if "Total Revenue" in fin.index:
-                vals = [float(v) for v in fin.loc["Total Revenue"].dropna().tolist() if v is not None]
-                if len(vals) >= 2 and vals[0] > 0 and vals[-1] > 0:
-                    n_years = len(vals) - 1
-                    raw_cagr = ((vals[0] / vals[-1]) ** (1.0 / n_years)) - 1.0
-                    adj_cagr = (((1.0 + raw_cagr) * (1.0 + fx_cagr)) - 1.0) * 100.0
-                    if -20.0 <= adj_cagr <= 60.0:
-                        rev_hist_cagr = adj_cagr
+        # 5. Date-verified Revenue-anchored multi-year CAGR (skips stub/partial fiscal years like GILLETTE)
+        def _extract_clean_annual_cagr(df_fin, row_name):
+            if df_fin is None or df_fin.empty or row_name not in df_fin.index:
+                return None
+            s = df_fin.loc[row_name].dropna()
+            # Sort newest -> oldest by column timestamp
+            pairs = sorted([(col, float(val)) for col, val in s.items() if val is not None and float(val) > 0], key=lambda x: x[0], reverse=True)
+            if len(pairs) < 2:
+                return None
 
-            if "Net Income" in fin.index:
-                vals = [float(v) for v in fin.loc["Net Income"].dropna().tolist() if v is not None]
-                if len(vals) >= 2 and vals[0] > 0 and vals[-1] > 0:
-                    n_years = len(vals) - 1
-                    raw_cagr = ((vals[0] / vals[-1]) ** (1.0 / n_years)) - 1.0
-                    adj_cagr = (((1.0 + raw_cagr) * (1.0 + fx_cagr)) - 1.0) * 100.0
-                    if -20.0 <= adj_cagr <= 60.0:
-                        prof_hist_cagr = adj_cagr
+            # Keep only full ~12-month fiscal columns (skip 6M/9M transition stub periods < 300 days apart)
+            clean_pairs = [pairs[0]]
+            for col_dt, val in pairs[1:]:
+                days_gap = (clean_pairs[-1][0] - col_dt).days
+                if days_gap >= 300:
+                    clean_pairs.append((col_dt, val))
+
+            if len(clean_pairs) < 2:
+                return None
+
+            total_years = (clean_pairs[0][0] - clean_pairs[-1][0]).days / 365.25
+            if total_years < 0.9:
+                return None
+
+            raw_cagr = ((clean_pairs[0][1] / clean_pairs[-1][1]) ** (1.0 / total_years)) - 1.0
+            adj_cagr = (((1.0 + raw_cagr) * (1.0 + fx_cagr)) - 1.0) * 100.0
+            return adj_cagr if -20.0 <= adj_cagr <= 60.0 else None
+
+        rev_hist_cagr = _extract_clean_annual_cagr(fin, "Total Revenue")
+        prof_hist_cagr = _extract_clean_annual_cagr(fin, "Net Income")
+
+        # Anchor to TTM revenue growth if annual history only had 1 full year after removing stub periods
+        if rev_hist_cagr is None and rev_growth is not None:
+            rev_hist_cagr = max(5.0, min(25.0, rev_growth))
 
         haircut_growth = None
         if rev_hist_cagr is not None and prof_hist_cagr is not None:
-            # Cap profit CAGR at rev_hist_cagr + 5% so temporary margin expansion doesn't inflate 10Y growth
             capped_prof = min(prof_hist_cagr, rev_hist_cagr + 5.0)
             blended_cagr = (0.70 * rev_hist_cagr) + (0.30 * capped_prof)
             haircut_growth = round(max(5.0, min(25.0, blended_cagr * 0.80)), 1)
