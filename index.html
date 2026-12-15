@@ -271,6 +271,60 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
   </div>
 </div>
 
+<div class="modal-bg" id="bogleModal">
+  <div class="modal" style="max-width:460px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 id="bogleTitle" style="margin:0">Bogle Forward 10Y CAGR</h3>
+      <button onclick="document.getElementById('bogleModal').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer">✕</button>
+    </div>
+    <p id="bogleSubtitle" style="font-size:.82rem;color:var(--muted);margin:0 0 14px">
+      John Bogle Formula: Expected Return = Dividend Yield + Earnings Growth + Valuation Mean-Reversion
+    </p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+      <div>
+        <label style="display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px">Dividend Yield (%)</label>
+        <input type="number" id="bDivYield" step="0.1" oninput="previewBogleCalc()" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+      </div>
+      <div>
+        <label style="display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px">Sustainable Growth (%)</label>
+        <input type="number" id="bEarnGrowth" step="0.5" oninput="previewBogleCalc()" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+      </div>
+      <div>
+        <label style="display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px">Reversion Horizon (Years)</label>
+        <input type="number" id="bHorizon" step="1" min="1" max="30" oninput="previewBogleCalc()" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+      </div>
+      <div>
+        <label style="display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px">Target Fair Value (DCF)</label>
+        <input type="text" id="bTargetDcf" disabled style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--muted);opacity:.8">
+      </div>
+    </div>
+
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:14px;font-size:.85rem">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="color:var(--muted)">Fundamental Investment Return:</span>
+        <strong id="bPreviewInv">—</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="color:var(--muted)">Valuation Mean-Reversion:</span>
+        <strong id="bPreviewSpec">—</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:6px;font-size:.95rem">
+        <span><strong>Expected Annual CAGR:</strong></span>
+        <strong id="bPreviewTotal" style="color:var(--buy)">—</strong>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <button onclick="resetBogleAuto()" style="background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 12px;border-radius:6px;cursor:pointer">↻ Use Auto Inputs</button>
+      <div style="display:flex;gap:8px">
+        <button onclick="document.getElementById('bogleModal').style.display='none'" style="background:transparent;border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:6px;cursor:pointer">Cancel</button>
+        <button onclick="saveBogleInputs()" style="background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:6px;font-weight:600;cursor:pointer">Save & Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="analysisModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal" style="max-width:740px;width:94%">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
@@ -1564,7 +1618,7 @@ function openCompareModal() {
   document.getElementById("compareModal").style.display = "flex";
 }
 
-function computeBogleFwd10Y(s) {
+/*function computeBogleFwd10Y(s) {
   const dp = s.dcfParams || {};
   const divY = s.divYield != null ? Number(s.divYield) : 0;
   const earnG = dp.growth != null
@@ -1581,6 +1635,97 @@ function computeBogleFwd10Y(s) {
     invReturn,
     specReturn
   };
+}*/
+function computeBogleFwd10Y(s) {
+  const dp = s.dcfParams || {};
+  const bp = s.bogleParams || {};
+  const divY = bp.manualLock && bp.divYield != null
+    ? Number(bp.divYield)
+    : (s.divYield != null ? Number(s.divYield) : 0);
+  const earnG = bp.manualLock && bp.growth != null
+    ? Number(bp.growth)
+    : (dp.growth != null
+        ? Number(dp.growth)
+        : (s.profGrowth != null ? Math.max(0, Math.min(20, Number(s.profGrowth))) : 10));
+  const years = bp.horizon != null && Number(bp.horizon) > 0 ? Number(bp.horizon) : 10;
+
+  const invReturn = divY + earnG;
+  const specReturn = (s.price > 0 && s.dcf > 0)
+    ? (Math.pow(Number(s.dcf) / Number(s.price), 1 / years) - 1) * 100
+    : 0;
+  return {
+    total: invReturn + specReturn,
+    divY,
+    earnG,
+    years,
+    invReturn,
+    specReturn
+  };
+}
+
+let activeBogleIdx = null;
+
+function openBogleModal(idx) {
+  activeBogleIdx = idx;
+  const s = state[activeTab][idx];
+  const b = computeBogleFwd10Y(s);
+
+  document.getElementById("bogleTitle").textContent = s.ticker + " — Bogle Forward CAGR";
+  document.getElementById("bogleSubtitle").textContent =
+    s.name + " • Price: " + fmtCur(s.price, activeTab) + " vs DCF: " + fmtCur(s.dcf, activeTab);
+  document.getElementById("bDivYield").value = b.divY.toFixed(2);
+  document.getElementById("bEarnGrowth").value = b.earnG.toFixed(1);
+  document.getElementById("bHorizon").value = b.years;
+  document.getElementById("bTargetDcf").value = fmtCur(s.dcf, activeTab);
+
+  previewBogleCalc();
+  document.getElementById("bogleModal").style.display = "flex";
+}
+
+function previewBogleCalc() {
+  if (activeBogleIdx == null) return;
+  const s = state[activeTab][activeBogleIdx];
+  const divY = parseFloat(document.getElementById("bDivYield").value) || 0;
+  const earnG = parseFloat(document.getElementById("bEarnGrowth").value) || 0;
+  const years = Math.max(1, parseFloat(document.getElementById("bHorizon").value) || 10);
+
+  const inv = divY + earnG;
+  const spec = (s.price > 0 && s.dcf > 0)
+    ? (Math.pow(Number(s.dcf) / Number(s.price), 1 / years) - 1) * 100
+    : 0;
+  const tot = inv + spec;
+  const hurdle = activeTab === "US" ? 12 : 14;
+
+  document.getElementById("bPreviewInv").textContent = `${divY.toFixed(1)}% + ${earnG.toFixed(1)}% = ${inv.toFixed(1)}%`;
+  document.getElementById("bPreviewSpec").textContent = `${spec >= 0 ? "+" : ""}${spec.toFixed(1)}% / yr`;
+  const totEl = document.getElementById("bPreviewTotal");
+  totEl.textContent = `${tot >= 0 ? "+" : ""}${tot.toFixed(1)}% / yr`;
+  totEl.style.color = tot >= hurdle ? "var(--buy)" : (tot >= 0 ? "var(--text)" : "var(--sell)");
+}
+
+function saveBogleInputs() {
+  if (activeBogleIdx == null) return;
+  const s = state[activeTab][activeBogleIdx];
+  s.bogleParams = {
+    divYield: parseFloat(document.getElementById("bDivYield").value) || 0,
+    growth: parseFloat(document.getElementById("bEarnGrowth").value) || 0,
+    horizon: Math.max(1, parseFloat(document.getElementById("bHorizon").value) || 10),
+    manualLock: true
+  };
+  saveState();
+  document.getElementById("bogleModal").style.display = "none";
+  renderTable();
+  if (typeof showToast === "function") showToast("Saved custom Bogle CAGR inputs for " + s.ticker);
+}
+
+function resetBogleAuto() {
+  if (activeBogleIdx == null) return;
+  const s = state[activeTab][activeBogleIdx];
+  delete s.bogleParams;
+  saveState();
+  openBogleModal(activeBogleIdx);
+  renderTable();
+  if (typeof showToast === "function") showToast("Reset " + s.ticker + " to automatic Bogle CAGR inputs");
 }
 
 function renderTable() {
@@ -1634,9 +1779,9 @@ function renderTable() {
     ? `<strong>#${mf.rank}</strong> <span style="font-size:.76rem;color:var(--muted)">(ROC ${mf.roc.toFixed(0)}% • EY ${mf.ey.toFixed(1)}%)</span>`
     : `<span style="color:var(--muted)">${(s.magicParams && s.magicParams.isBank) ? "N/A (Bank)" : "N/A"}</span>`}
       </td>
-      <td title="${(() => {
+      <td class="editable" onclick="openBogleModal(${idx})" title="${(() => {
         const b = computeBogleFwd10Y(s);
-        return `Bogle Fwd 10Y: ${b.divY.toFixed(1)}% Div + ${b.earnG.toFixed(1)}% Growth ${b.specReturn >= 0 ? '+' : ''}${b.specReturn.toFixed(1)}% Valuation Reversion`;
+        return `Click to edit • Bogle Fwd ${b.years}Y: ${b.divY.toFixed(1)}% Div + ${b.earnG.toFixed(1)}% Growth ${b.specReturn >= 0 ? '+' : ''}${b.specReturn.toFixed(1)}% Valuation Reversion`;
       })()}">${(() => {
         if (!s.price || s.price <= 0 || !s.dcf || s.dcf <= 0) return `<span style="color:var(--muted)">N/A</span>`;
         const b = computeBogleFwd10Y(s);
