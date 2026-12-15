@@ -1203,6 +1203,7 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                 net_cash = round(net_cash * usd_inr, 2)
             fx_cagr = usd_inr_cagr
 
+        '''
         # 5. Multi-year Sales & Net Income CAGR (adjusted for FX if converted) + 20% haircut
         cagr_samples = []
         fin = t.financials
@@ -1221,6 +1222,38 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
         if len(cagr_samples) >= 2:
             med_cagr = statistics.median(cagr_samples)
             haircut_growth = round(max(5.0, min(25.0, med_cagr * 0.80)), 1)
+        '''
+        # 5. Revenue-anchored multi-year CAGR (70% Sales + 30% capped Profit) + 20% haircut
+        rev_hist_cagr, prof_hist_cagr = None, None
+        if fin is not None and not fin.empty:
+            if "Total Revenue" in fin.index:
+                vals = [float(v) for v in fin.loc["Total Revenue"].dropna().tolist() if v is not None]
+                if len(vals) >= 2 and vals[0] > 0 and vals[-1] > 0:
+                    n_years = len(vals) - 1
+                    raw_cagr = ((vals[0] / vals[-1]) ** (1.0 / n_years)) - 1.0
+                    adj_cagr = (((1.0 + raw_cagr) * (1.0 + fx_cagr)) - 1.0) * 100.0
+                    if -20.0 <= adj_cagr <= 60.0:
+                        rev_hist_cagr = adj_cagr
+
+            if "Net Income" in fin.index:
+                vals = [float(v) for v in fin.loc["Net Income"].dropna().tolist() if v is not None]
+                if len(vals) >= 2 and vals[0] > 0 and vals[-1] > 0:
+                    n_years = len(vals) - 1
+                    raw_cagr = ((vals[0] / vals[-1]) ** (1.0 / n_years)) - 1.0
+                    adj_cagr = (((1.0 + raw_cagr) * (1.0 + fx_cagr)) - 1.0) * 100.0
+                    if -20.0 <= adj_cagr <= 60.0:
+                        prof_hist_cagr = adj_cagr
+
+        haircut_growth = None
+        if rev_hist_cagr is not None and prof_hist_cagr is not None:
+            # Cap profit CAGR at rev_hist_cagr + 5% so temporary margin expansion doesn't inflate 10Y growth
+            capped_prof = min(prof_hist_cagr, rev_hist_cagr + 5.0)
+            blended_cagr = (0.70 * rev_hist_cagr) + (0.30 * capped_prof)
+            haircut_growth = round(max(5.0, min(25.0, blended_cagr * 0.80)), 1)
+        elif rev_hist_cagr is not None:
+            haircut_growth = round(max(5.0, min(25.0, rev_hist_cagr * 0.80)), 1)
+        elif prof_hist_cagr is not None:
+            haircut_growth = round(max(5.0, min(25.0, prof_hist_cagr * 0.80)), 1)
 
         # 6. TTM YoY Revenue & Profit Growth (%) — smooths single-quarter seasonality & one-off spikes
         rev_growth, prof_growth = None, None
