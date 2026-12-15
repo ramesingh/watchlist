@@ -1223,7 +1223,7 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             med_cagr = statistics.median(cagr_samples)
             haircut_growth = round(max(5.0, min(25.0, med_cagr * 0.80)), 1)
         '''
-        # 5. Date-verified Revenue-anchored multi-year CAGR (skips stub/partial fiscal years like GILLETTE)
+        # 5. Extract raw date-verified multi-year CAGRs (skips stub/partial fiscal years)
         def _extract_clean_annual_cagr(df_fin, row_name):
             if df_fin is None or df_fin.empty or row_name not in df_fin.index:
                 return None
@@ -1232,7 +1232,6 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             if len(pairs) < 2:
                 return None
 
-            # Keep only full ~12-month fiscal columns (skip 6M/9M transition stub periods < 300 days apart)
             clean_pairs = [pairs[0]]
             for col_dt, val in pairs[1:]:
                 days_gap = (clean_pairs[-1][0] - col_dt).days
@@ -1252,16 +1251,6 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
 
         rev_hist_cagr = _extract_clean_annual_cagr(fin, "Total Revenue")
         prof_hist_cagr = _extract_clean_annual_cagr(fin, "Net Income")
-
-        haircut_growth = None
-        if rev_hist_cagr is not None and prof_hist_cagr is not None:
-            capped_prof = min(prof_hist_cagr, rev_hist_cagr + 5.0)
-            blended_cagr = (0.70 * rev_hist_cagr) + (0.30 * capped_prof)
-            haircut_growth = round(max(5.0, min(25.0, blended_cagr * 0.80)), 1)
-        elif rev_hist_cagr is not None:
-            haircut_growth = round(max(5.0, min(25.0, rev_hist_cagr * 0.80)), 1)
-        elif prof_hist_cagr is not None:
-            haircut_growth = round(max(5.0, min(25.0, prof_hist_cagr * 0.80)), 1)
 
         # 6. TTM YoY Revenue & Profit Growth (%) — smooths single-quarter seasonality & one-off spikes
         rev_growth, prof_growth = None, None
@@ -1355,9 +1344,27 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             if -150.0 <= pg <= 300.0:
                 prof_growth = round(pg, 2)
 
-        if haircut_growth is None and rev_growth is not None:
+        #if haircut_growth is None and rev_growth is not None:
+        #    haircut_growth = round(max(5.0, min(25.0, rev_growth * 0.80)), 1)
+                
+        # TTM-Slowdown Guardrail: Temper multi-year historical CAGR if current TTM revenue growth has decelerated
+        eff_rev_cagr = rev_hist_cagr
+        if eff_rev_cagr is not None and rev_growth is not None and rev_growth > 0:
+            ttm_ceiling = max(rev_growth * 1.25, 10.0)
+            eff_rev_cagr = min(eff_rev_cagr, ttm_ceiling)
+
+        haircut_growth = None
+        if eff_rev_cagr is not None and prof_hist_cagr is not None:
+            capped_prof = min(prof_hist_cagr, eff_rev_cagr + 5.0)
+            blended_cagr = (0.70 * eff_rev_cagr) + (0.30 * capped_prof)
+            haircut_growth = round(max(5.0, min(25.0, blended_cagr * 0.80)), 1)
+        elif eff_rev_cagr is not None:
+            haircut_growth = round(max(5.0, min(25.0, eff_rev_cagr * 0.80)), 1)
+        elif rev_growth is not None:
             haircut_growth = round(max(5.0, min(25.0, rev_growth * 0.80)), 1)
-        
+        elif prof_hist_cagr is not None:
+            haircut_growth = round(max(5.0, min(25.0, prof_hist_cagr * 0.80)), 1)
+
         # 7. ROIC & Magic Formula Inputs (EBIT, NWC, NFA) in native currency
         fx_mult = usd_inr if is_usd_adr_mismatch else 1.0
         ebit_raw = None
