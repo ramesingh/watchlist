@@ -1228,7 +1228,6 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             if df_fin is None or df_fin.empty or row_name not in df_fin.index:
                 return None
             s = df_fin.loc[row_name].dropna()
-            # Sort newest -> oldest by column timestamp
             pairs = sorted([(col, float(val)) for col, val in s.items() if val is not None and float(val) > 0], key=lambda x: x[0], reverse=True)
             if len(pairs) < 2:
                 return None
@@ -1253,10 +1252,6 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
 
         rev_hist_cagr = _extract_clean_annual_cagr(fin, "Total Revenue")
         prof_hist_cagr = _extract_clean_annual_cagr(fin, "Net Income")
-
-        # Anchor to TTM revenue growth if annual history only had 1 full year after removing stub periods
-        if rev_hist_cagr is None and rev_growth is not None:
-            rev_hist_cagr = max(5.0, min(25.0, rev_growth))
 
         haircut_growth = None
         if rev_hist_cagr is not None and prof_hist_cagr is not None:
@@ -1359,6 +1354,9 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                 pg = (((1.0 + pg / 100.0) * (1.0 + fx_cagr)) - 1.0) * 100.0
             if -150.0 <= pg <= 300.0:
                 prof_growth = round(pg, 2)
+
+        if haircut_growth is None and rev_growth is not None:
+            haircut_growth = round(max(5.0, min(25.0, rev_growth * 0.80)), 1)
         
         # 7. ROIC & Magic Formula Inputs (EBIT, NWC, NFA) in native currency
         fx_mult = usd_inr if is_usd_adr_mismatch else 1.0
