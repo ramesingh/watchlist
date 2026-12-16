@@ -1427,19 +1427,20 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                 "nfa": round((nfa_raw * fx_mult) / scale, 2)
             }
 
-        '''
-        return {
-            "baseFcf": base_fcf,
-            "netCash": net_cash,
-            "shares": shares,
-            "growth": haircut_growth,
-            "revGrowth": rev_growth,
-            "profGrowth": prof_growth,
-            "roic": roic_val,
-            "magicParams": magic_out
-        }
-        '''
-                # 8. Tangible Assets & Net Current Asset Value (NCAV) for newly quick-added stocks
+        # 7b. Generic Net-Income Owner-Earnings Floor Guard for high-ROIC asset-light compounders
+        # Smooths temporary working-capital FCF dips (e.g. ABBOTINDIA) without inflating capital-intensive traps
+        if roic_val is not None and roic_val >= 20.0 and fin is not None and not fin.empty:
+            net_inc_raw = None
+            for nk in ["Net Income", "Net Income Common Stockholders"]:
+                if nk in fin.index and not fin.loc[nk].dropna().empty:
+                    net_inc_raw = float(fin.loc[nk].dropna().iloc[0])
+                    break
+            if net_inc_raw is not None and net_inc_raw > 0:
+                norm_net_inc = round((net_inc_raw * fx_mult) / scale, 2)
+                if base_fcf is None or base_fcf < (0.65 * norm_net_inc):
+                    base_fcf = round(0.85 * norm_net_inc, 2)
+        
+        # 8. Tangible Assets & Net Current Asset Value (NCAV) for newly quick-added stocks
         tangible_str, ncav_str = None, None
         if bs is not None and not bs.empty:
             tot_assets = float(bs.loc["Total Assets"].dropna().iloc[0]) if "Total Assets" in bs.index and not bs.loc["Total Assets"].dropna().empty else None
