@@ -145,7 +145,7 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
             <th onclick="sortBy('ncav')">Net Current Asset Val</th>
             <th onclick="sortBy('fcf')">Free Cash Flow</th>
             <th onclick="sortBy('magic')" title="Sort by Joel Greenblatt Magic Formula (ROC Rank + Earnings Yield Rank)">Magic Formula ✎</th>
-            <th>Fwd 10Y CAGR</th>
+            <th onclick="sortBy('fwd10y')" style="cursor:pointer" title="Sort by Bogle Forward 10Y Expected CAGR">Fwd 10Y CAGR ✎</th>
             <th onclick="sortBy('dcf')">DCF Value ✎</th>
             <th onclick="sortBy('mos')">Margin of Safety</th>
             <th onclick="sortBy('signal')">Advice</th>
@@ -2328,6 +2328,20 @@ function sortBy(k) {
       if (!va) return 1;
       if (!vb) return -1;
       return (ma.rank - mb.rank) * (sortAsc ? 1 : -1);
+    });
+    saveState();
+    renderTable();
+    return;
+  }
+
+  if (k === "fwd10y") {
+    state[activeTab].sort((a, b) => {
+      const va = (a.price > 0 && a.dcf > 0) ? computeBogleFwd10Y(a).total : null;
+      const vb = (b.price > 0 && b.dcf > 0) ? computeBogleFwd10Y(b).total : null;
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      return (va - vb) * (sortAsc ? 1 : -1);
     });
     saveState();
     renderTable();
