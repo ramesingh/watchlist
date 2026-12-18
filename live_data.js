@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "18 Dec 2026, 10:04 AM IST",
+  "updated_at": "18 Dec 2026, 10:12 AM IST",
   "us_prices": {
     "NVDA": 137.77,
     "MSFT": 439.2,
@@ -32,7 +32,8 @@ window.LIVE_WATCHLIST_DATA = {
     "ABBOTINDIA": 26925.0,
     "DMART": 3519.9,
     "NSE": 2614.0,
-    "CRISIL": 4008.9
+    "CRISIL": 4008.9,
+    "MOTHERSON": 166.17
   },
   "gold_sessions": [
     {
@@ -548,6 +549,23 @@ window.LIVE_WATCHLIST_DATA = {
           "ebit": 1063.25,
           "nwc": 1063.35,
           "nfa": 455.08
+        }
+      },
+      "MOTHERSON": {
+        "baseFcf": 1570.41,
+        "netCash": -12261.35,
+        "shares": 1063.064,
+        "divYield": 0.3,
+        "growth": 14.8,
+        "revGrowth": 18.91,
+        "profGrowth": 21.8,
+        "roic": 9.5,
+        "tangible": "\u20b934,349 Cr",
+        "ncav": "\u20b9-14,708 Cr",
+        "magicParams": {
+          "ebit": 7048.7,
+          "nwc": 2943.0,
+          "nfa": 33349.5
         }
       }
     }
