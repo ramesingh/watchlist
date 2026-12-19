@@ -114,15 +114,15 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
     <button class="tab-btn" onclick="switchTab('GOLD', this)">🪙 Gold (IBJA)</button>
   </div>
 
-  <!-- Right: Market Tracker Box (Reserves space so layout never shifts) -->
-  <div id="indiaTickerStrip" style="display:inline-flex;visibility:hidden;flex-direction:column;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 12px;font-size:0.78rem;margin-left:auto">
-    <div style="font-size:0.68rem;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:3px">
-      Market Tracker
+   <!-- Right: Unified Market Tracker Box (US on US tab, India on India tab, hidden on Gold tab) -->
+  <div id="mktTrackerBox" style="display:inline-flex;flex-direction:column;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 12px;font-size:0.78rem;margin-left:auto">
+    <div id="mktTrackerTitle" style="font-size:0.68rem;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:3px">
+      US Market Tracker
     </div>
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      <a id="idxSensex" href="https://bseindia.com" target="_blank" rel="noopener noreferrer" title="Open BSE SENSEX live page" style="text-decoration:none;color:inherit;line-height:1.25;cursor:pointer"></a>
-      <a id="idxNifty" href="https://nseindia.com" target="_blank" rel="noopener noreferrer" title="Open NSE NIFTY 50 live page" style="text-decoration:none;color:inherit;line-height:1.25;border-left:1px solid var(--border);padding-left:12px;cursor:pointer"></a>
-      <a id="idxGold" href="https://ibjarates.com" target="_blank" rel="noopener noreferrer" title="Open IBJA Official Gold Rates" style="text-decoration:none;color:inherit;line-height:1.25;border-left:1px solid var(--border);padding-left:12px;cursor:pointer"></a>
+      <a id="mktSlot1" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;line-height:1.25;cursor:pointer"></a>
+      <a id="mktSlot2" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;line-height:1.25;border-left:1px solid var(--border);padding-left:12px;cursor:pointer"></a>
+      <a id="mktSlot3" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;line-height:1.25;border-left:1px solid var(--border);padding-left:12px;cursor:pointer"></a>
     </div>
   </div>
 </div>
@@ -843,7 +843,7 @@ function applyLiveData() {
 
   if (d.gold_sessions && d.gold_sessions.length) state.GOLD = d.gold_sessions;
   saveState();
-  renderIndiaTickerStrip();
+  renderMarketTracker();
 }
 
 async function fetchLatestLiveDataJs() {
@@ -1521,56 +1521,83 @@ function resetBogleAuto() {
   if (typeof showToast === "function") showToast("Reset " + s.ticker + " to automatic Bogle CAGR inputs");
 }
 
-function renderIndiaTickerStrip() {
-  const strip = document.getElementById("indiaTickerStrip");
-  if (!strip) return;
+function renderMarketTracker() {
+  const box = document.getElementById("mktTrackerBox");
+  if (!box) return;
 
-  if (activeTab !== "INDIA") {
-    strip.style.visibility = "hidden";
+  if (activeTab === "GOLD") {
+    box.style.visibility = "hidden";
     return;
   }
-  strip.style.visibility = "visible";
-  strip.style.display = "inline-flex";
+  box.style.visibility = "visible";
 
   const d = window.LIVE_WATCHLIST_DATA || {};
-  const idx = d.india_indices || {};
+  const allIdx = d.market_indices || {};
 
-  const fmtIdxCard = (label, price, chg) => {
-    if (!price || price <= 0) {
+  const fmtCard = (label, val, chg, prefix = "", suffix = "", locale = "en-US") => {
+    if (!val || val <= 0) {
       return `<div style="font-weight:700;color:var(--muted)">${label} ↗</div><div>—</div>`;
     }
     const up = chg >= 0;
     const arrow = up ? "↗" : "↘";
     const color = up ? "var(--buy)" : "var(--sell)";
-    const priceStr = Number(price).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const chgStr = (up ? "+" : "") + Number(chg).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const valStr = Number(val).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chgStr = (up ? "+" : "") + Number(chg).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + suffix;
     return `
       <div style="font-weight:700;color:var(--text)">${label} <span style="color:${color}">${arrow}</span></div>
-      <div style="font-weight:600">₹ ${priceStr}</div>
+      <div style="font-weight:600">${prefix}${valStr}${suffix}</div>
       <div style="color:${color};font-size:0.73rem;font-weight:600">${chgStr}</div>
     `;
   };
 
-  const sData = idx.SENSEX || {};
-  document.getElementById("idxSensex").innerHTML = fmtIdxCard("SENSEX", sData.price, sData.change || 0);
+  const s1 = document.getElementById("mktSlot1");
+  const s2 = document.getElementById("mktSlot2");
+  const s3 = document.getElementById("mktSlot3");
 
-  const nData = idx.NIFTY || {};
-  document.getElementById("idxNifty").innerHTML = fmtIdxCard("NIFTY 50", nData.price, nData.change || 0);
+  if (activeTab === "US") {
+    document.getElementById("mktTrackerTitle").textContent = "US Market Tracker";
+    const usIdx = allIdx.US || {};
 
-  let goldPrice = 0, goldChg = 0;
-  if (Array.isArray(state.GOLD) && state.GOLD.length > 0) {
-    const parseG = (r) => Number(String(r.rate24k || r.price || r.pm || r.am || 0).replace(/[^0-9.-]/g, "")) || 0;
-    goldPrice = parseG(state.GOLD[0]);
-    if (state.GOLD.length >= 2) {
-      const prevGold = parseG(state.GOLD[1]);
-      if (goldPrice > 0 && prevGold > 0) goldChg = goldPrice - prevGold;
+    s1.href = "https://yahoo.com";
+    s1.title = "Open S&P 500 (^GSPC) live chart";
+    s1.innerHTML = fmtCard("S&P 500", usIdx.SP500?.price, usIdx.SP500?.change || 0, "", "", "en-US");
+
+    s2.href = "https://yahoo.com";
+    s2.title = "Open NASDAQ Composite (^IXIC) live chart";
+    s2.innerHTML = fmtCard("NASDAQ", usIdx.NASDAQ?.price, usIdx.NASDAQ?.change || 0, "", "", "en-US");
+
+    s3.href = "https://yahoo.com";
+    s3.title = "Open US 10-Year Treasury Yield (^TNX)";
+    s3.innerHTML = fmtCard("10Y YIELD", usIdx.US10Y?.price, usIdx.US10Y?.change || 0, "", "%", "en-US");
+  } else {
+    document.getElementById("mktTrackerTitle").textContent = "India Market Tracker";
+    const inIdx = allIdx.INDIA || d.india_indices || {};
+
+    s1.href = "https://bseindia.com";
+    s1.title = "Open BSE SENSEX live page";
+    s1.innerHTML = fmtCard("SENSEX", inIdx.SENSEX?.price, inIdx.SENSEX?.change || 0, "₹ ", "", "en-IN");
+
+    s2.href = "https://nseindia.com";
+    s2.title = "Open NSE NIFTY 50 live page";
+    s2.innerHTML = fmtCard("NIFTY 50", inIdx.NIFTY?.price, inIdx.NIFTY?.change || 0, "₹ ", "", "en-IN");
+
+    let goldPrice = 0, goldChg = 0;
+    if (Array.isArray(state.GOLD) && state.GOLD.length > 0) {
+      const parseG = (r) => Number(String(r.rate24k || r.price || r.pm || r.am || 0).replace(/[^0-9.-]/g, "")) || 0;
+      goldPrice = parseG(state.GOLD[0]);
+      if (state.GOLD.length >= 2) {
+        const prevGold = parseG(state.GOLD[1]);
+        if (goldPrice > 0 && prevGold > 0) goldChg = goldPrice - prevGold;
+      }
     }
+    s3.href = "https://ibjarates.com";
+    s3.title = "Open IBJA Official Gold Rates";
+    s3.innerHTML = fmtCard("GOLD", goldPrice, goldChg, "₹ ", "", "en-IN");
   }
-  document.getElementById("idxGold").innerHTML = fmtIdxCard("GOLD", goldPrice, goldChg);
 }
 
 function renderTable() {
-  renderIndiaTickerStrip();
+  renderMarketTracker();
   if (activeTab === "GOLD") return renderGold();
   const tbody = document.getElementById("tableBody");
   tbody.innerHTML = "";
