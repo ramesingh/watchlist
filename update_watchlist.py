@@ -401,6 +401,20 @@ def fetch_market_indices():
         out["INDIA"]["IN10Y"] = in10y
     return out
 
+def get_usd_inr_rate():
+    """Fetches the latest USD/INR spot exchange rate via Yahoo Finance (USDINR=X)."""
+    try:
+        hist = yf.download("USDINR=X", period="5d", interval="1d", progress=False, threads=False)
+        if hist is not None and not hist.empty and "Close" in hist:
+            closes = hist["Close"].dropna()
+            if not closes.empty:
+                rate = float(closes.iloc[-1])
+                if 70.0 <= rate <= 150.0:
+                    return round(rate, 2)
+    except Exception as e:
+        print(f"USD/INR rate fetch warning: {e}")
+    return 98.5
+
 def main():
     # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
     active_us, active_india_map = get_active_watchlist_map()
