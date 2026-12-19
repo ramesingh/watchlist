@@ -401,53 +401,6 @@ def fetch_market_indices():
         out["INDIA"]["IN10Y"] = in10y
     return out
 
-'''
-def fetch_market_indices():
-    """Fetches latest level and daily change for Indian (SENSEX, NIFTY, IN10Y) and US (SP500, NASDAQ, US10Y, GOLD_USD_10G)."""
-    out = {"INDIA": {}, "US": {}}
-    targets = {
-        ("INDIA", "SENSEX"): "^BSESN",
-        ("INDIA", "NIFTY"): "^NSEI",
-        ("US", "SP500"): "^GSPC",
-        ("US", "NASDAQ"): "^IXIC",
-        ("US", "US10Y"): "^TNX",
-        ("US", "GOLD_OZ"): "GC=F",
-    }
-    try:
-        hist = yf.download(list(targets.values()), period="5d", interval="1d", group_by="ticker", progress=False, threads=False)
-        if hist is not None and not hist.empty:
-            for (mkt, label), sym in targets.items():
-                try:
-                    df = hist[sym] if hasattr(hist.columns, "levels") and sym in hist.columns.get_level_values(0) else hist
-                    closes = df["Close"].dropna()
-                    if len(closes) >= 2:
-                        cur = float(closes.iloc[-1])
-                        prev = float(closes.iloc[-2])
-                        if label == "GOLD_OZ":
-                            oz_to_10g = 10.0 / 31.1034768
-                            cur_10g = round(cur * oz_to_10g, 2)
-                            prev_10g = round(prev * oz_to_10g, 2)
-                            out["US"]["GOLD10G"] = {"price": cur_10g, "change": round(cur_10g - prev_10g, 2)}
-                        else:
-                            out[mkt][label] = {"price": round(cur, 2), "change": round(cur - prev, 2)}
-                    elif len(closes) == 1:
-                        cur = float(closes.iloc[-1])
-                        if label == "GOLD_OZ":
-                            cur_10g = round(cur * (10.0 / 31.1034768), 2)
-                            out["US"]["GOLD10G"] = {"price": cur_10g, "change": 0.0}
-                        else:
-                            out[mkt][label] = {"price": round(cur, 2), "change": 0.0}
-                except Exception:
-                    continue
-    except Exception as e:
-        print(f"Market indices fetch warning: {e}")
-
-    in10y = fetch_india_10y_yield()
-    if in10y:
-        out["INDIA"]["IN10Y"] = in10y
-    return out
-    '''
-
 def main():
     # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
     active_us, active_india_map = get_active_watchlist_map()
@@ -526,13 +479,15 @@ def main():
         final_indices = fetch_market_indices()
         final_us, final_in, final_dcf = us_prices, india_prices, dcf_fundamentals
 
+    usd_inr = round(get_usd_inr_rate(), 2)
     payload = {
         "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
         "us_prices": final_us,
         "india_prices": final_in,
         "gold_sessions": gold_sessions,
         "market_indices": final_indices,
-        "dcfFundamentals": final_dcf,
+        "usd_inr": usd_inr,
+        "dcfFundamentals": final_dcf
     }
 
     with open("live_data.js", "w", encoding="utf-8") as f:
