@@ -229,29 +229,6 @@ def get_active_watchlist_map():
 
     return list(DEFAULT_US_TICKERS), dict(DEFAULT_INDIA_TICKERS)
 
-'''
-def _fetch_one_fundamental(market, ticker, yf_sym, us_prices, india_prices):
-    if market == "US":
-        if ticker in us_prices:
-            return market, ticker, fetch_dynamic_dcf_inputs(yf_sym, "US")
-        fb = fetch_us_ipo_fallback(ticker)
-        if fb.get("price"):
-            us_prices[ticker] = fb["price"]
-        return market, ticker, fb
-    else:
-        if ticker in india_prices:
-            data = fetch_dynamic_dcf_inputs(yf_sym, "INDIA")
-            if data.get("revGrowth") is None or data.get("profGrowth") is None:
-                fb = fetch_screener_india_fallback(ticker, yf_sym)
-                for k in ("revGrowth", "profGrowth", "roic"):
-                    if data.get(k) is None and fb.get(k) is not None:
-                        data[k] = fb[k]
-            return market, ticker, data
-        fb = fetch_screener_india_fallback(ticker, yf_sym)
-        if fb.get("price"):
-            india_prices[ticker] = fb["price"]
-        return market, ticker, fb
-'''
 def _fetch_one_fundamental(market, ticker, yf_sym, us_prices, india_prices):
     if market == "US":
         data = fetch_dynamic_dcf_inputs(yf_sym, "US") if ticker in us_prices else {}
@@ -324,73 +301,6 @@ def fetch_prices_and_technicals(ticker_map, chunk_size=150):
 
     return prices, dma_map
     
-'''
-def fetch_prices_and_technicals(ticker_map, chunk_size=150):
-    """Chunked 10y batch download returning (prices_dict, dma_52w_dict, cagr10y_dict)."""
-    prices, dma_map, cagr_map = {}, {}, {}
-    if not ticker_map:
-        return prices, dma_map, cagr_map
-
-    items = [(t, t.replace(".", "-")) for t in ticker_map] if isinstance(ticker_map, list) else list(ticker_map.items())
-    yf_to_ticker = {yf_sym: t for t, yf_sym in items}
-    all_syms = list(yf_to_ticker.keys())
-
-    for i in range(0, len(all_syms), chunk_size):
-        chunk = all_syms[i:i + chunk_size]
-        try:
-            hist = yf.download(chunk, period="10y", interval="1d", group_by="ticker", auto_adjust=True, progress=False, threads=False)
-            if hist is None or hist.empty:
-                continue
-
-            for yf_sym in chunk:
-                ticker = yf_to_ticker[yf_sym]
-                try:
-                    if not hasattr(hist.columns, "levels"):
-                        df = hist
-                    elif yf_sym in hist.columns.get_level_values(0):
-                        df = hist[yf_sym]
-                    else:
-                        df = hist.xs(yf_sym, axis=1, level=1)
-
-                    closes = df["Close"].dropna()
-                    if not closes.empty:
-                        cur_p = float(closes.iloc[-1])
-                        prices[ticker] = round(cur_p, 2)
-
-                        # John Bogle 10-Year (or Max >=1Y) Adjusted CAGR
-                        if len(closes) >= 240:
-                            start_p = float(closes.iloc[0])
-                            days_span = (closes.index[-1] - closes.index[0]).days
-                            years_span = days_span / 365.25
-                            if start_p > 0 and cur_p > 0 and years_span >= 0.95:
-                                cagr_val = ((cur_p / start_p) ** (1.0 / years_span) - 1.0) * 100.0
-                                cagr_map[ticker] = {
-                                    "cagr": round(cagr_val, 1),
-                                    "years": round(years_span, 1)
-                                }
-
-                    if len(closes) >= 200:
-                        dma50 = round(float(closes.iloc[-50:].mean()), 2)
-                        dma200 = round(float(closes.iloc[-200:].mean()), 2)
-                        highs = df["High"].dropna() if "High" in df else closes
-                        lows = df["Low"].dropna() if "Low" in df else closes
-                        dma_map[ticker] = {
-                            "dma50": dma50,
-                            "dma200": dma200,
-                            "high52": round(float(highs.iloc[-252:].max()), 2),
-                            "low52": round(float(lows.iloc[-252:].min()), 2)
-                        }
-                except Exception:
-                    continue
-        except Exception as e:
-            print(f"Batch chunk {i // chunk_size + 1} warning: {e}")
-
-        if len(all_syms) > chunk_size:
-            time.sleep(0.5)
-
-    return prices, dma_map, cagr_map
-    '''
-
 def update_nse_symbol_catalog():
     """Fetches official active NSE equity list (EQUITY_L.csv) and writes nse_symbols.js for UI search autocomplete."""
     nse_csv_url = "/".join(["https:/", "nsearchives.nseindia" + ".com", "content", "equities", "EQUITY_L.csv"])
@@ -415,95 +325,6 @@ def update_nse_symbol_catalog():
                 print(f"Updated nse_symbols.js with {len(symbols)} active NSE equities.")
     except Exception as e:
         print(f"NSE symbol catalog update warning: {e}")
-
-'''
-def main():
-    us_tickers, india_tickers = load_custom_tickers()
-
-    print(f"Fetching {len(us_tickers)} US stock prices...")
-    us_prices = {}
-    for sym in us_tickers:
-        key = "BRK.B" if sym == "BRK-B" else sym
-        price = fetch_price(sym)
-        if price is not None:
-            us_prices[key] = price
-
-    print(f"Fetching {len(india_tickers)} India stock prices...")
-    india_prices = {}
-    for key, yf_sym in india_tickers.items():
-        price = fetch_price(yf_sym)
-        if price is not None:
-            india_prices[key] = price
-        elif yf_sym.endswith(".NS"):
-            # Fallback to BSE suffix if NSE ticker is unavailable
-            bo_price = fetch_price(f"{key}.BO")
-            if bo_price is not None:
-                india_prices[key] = bo_price
-    
-    # 3. Fetch dynamic DCF fundamentals (baseFcf, netCash, shares, 20%-haircut median growth)
-    print("Fetching dynamic DCF fundamentals...")
-    dcf_fundamentals = {"US": {}, "INDIA": {}}
-
-    for ticker in DEFAULT_US_TICKERS:
-        if ticker in us_prices:
-            yf_sym = ticker.replace(".", "-")
-            data = fetch_dynamic_dcf_inputs(yf_sym, "US")
-            if data:
-                dcf_fundamentals["US"][ticker] = data
-
-    # Part 1: Run the Fallback for Every Active Gist Ticker When yfinance Misses It
-    for ticker, yf_sym in DEFAULT_INDIA_TICKERS.items():
-        if ticker in india_prices:
-            data = fetch_dynamic_dcf_inputs(yf_sym, "INDIA")
-        else:
-            # Generic fallback for ANY Indian stock where yfinance returned no price
-            data = fetch_screener_india_fallback(ticker, yf_sym)
-            if data.get("price"):
-                india_prices[ticker] = data["price"]
-        if data:
-            dcf_fundamentals["INDIA"][ticker] = data
-
-    # For any Indian ticker that yfinance missed (like "NSE": "544937.BO"), call fetch_screener_india_fallback
-    # and for US ticker call fetch_us_ipo_fallback()
-    for ticker in DEFAULT_US_TICKERS:
-        if ticker not in us_prices:
-            fb = fetch_us_ipo_fallback(ticker)
-            if fb.get("price"):
-                us_prices[ticker] = fb["price"]
-            if fb:
-                dcf_fundamentals["US"][ticker] = fb
-
-    for ticker, yf_sym in DEFAULT_INDIA_TICKERS.items():
-        if ticker not in india_prices:
-            fb = fetch_screener_india_fallback(ticker, yf_sym)
-            if fb.get("price"):
-                india_prices[ticker] = fb["price"]
-            if fb:
-                dcf_fundamentals["INDIA"][ticker] = fb
-    
-    print("Fetching IBJA 24K Gold rates...")
-    gold_sessions = fetch_ibja_gold()
-
-    payload = {
-        "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
-        "us_prices": us_prices,
-        "india_prices": india_prices,
-        "gold_sessions": gold_sessions,
-        "dcfFundamentals": dcf_fundamentals
-    }
-
-    with open("live_data.js", "w", encoding="utf-8") as f:
-        f.write("window.LIVE_WATCHLIST_DATA = " + json.dumps(payload, indent=2) + ";\n")
-
-    print("Fetching 50/200 DMA & 52-week high/low levels...")
-    dma_data = {
-        "US": fetch_moving_averages(DEFAULT_US_TICKERS),
-        "INDIA": fetch_moving_averages(DEFAULT_INDIA_TICKERS)
-    }
-
-    send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals, dma_data)
-    print(f"Done! Updated {len(us_prices)} US stocks, {len(india_prices)} India stocks, and {len(gold_sessions)} gold sessions.")
-'''
 
 def main():
     # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
@@ -1203,26 +1024,6 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                 net_cash = round(net_cash * usd_inr, 2)
             fx_cagr = usd_inr_cagr
 
-        '''
-        # 5. Multi-year Sales & Net Income CAGR (adjusted for FX if converted) + 20% haircut
-        cagr_samples = []
-        fin = t.financials
-        if fin is not None and not fin.empty:
-            for row_name in ["Total Revenue", "Net Income"]:
-                if row_name in fin.index:
-                    vals = [float(v) for v in fin.loc[row_name].dropna().tolist() if v is not None]
-                    if len(vals) >= 2 and vals[0] > 0 and vals[-1] > 0:
-                        n_years = len(vals) - 1
-                        raw_cagr = ((vals[0] / vals[-1]) ** (1.0 / n_years)) - 1.0
-                        adj_cagr = (((1.0 + raw_cagr) * (1.0 + fx_cagr)) - 1.0) * 100.0
-                        if -20.0 <= adj_cagr <= 60.0:
-                            cagr_samples.append(adj_cagr)
-
-        haircut_growth = None
-        if len(cagr_samples) >= 2:
-            med_cagr = statistics.median(cagr_samples)
-            haircut_growth = round(max(5.0, min(25.0, med_cagr * 0.80)), 1)
-        '''
         # 5. Extract raw date-verified multi-year CAGRs (skips stub/partial fiscal years)
         def _extract_clean_annual_cagr(df_fin, row_name):
             if df_fin is None or df_fin.empty or row_name not in df_fin.index:
