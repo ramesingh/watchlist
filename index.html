@@ -1560,11 +1560,11 @@ function renderMarketTracker() {
     document.getElementById("mktTrackerTitle").textContent = "US Market Tracker";
     const usIdx = allIdx.US || {};
 
-    s1.href = "https://yahoo.com";
+    s1.href = "https://finance.yahoo.com/quote/%5EGSPC/";
     s1.title = "Open S&P 500 (^GSPC) live chart";
     s1.innerHTML = fmtCard("S&P 500", usIdx.SP500?.price, usIdx.SP500?.change || 0, "", "", "en-US");
 
-    s2.href = "https://yahoo.com";
+    s2.href = "https://finance.yahoo.com/quote/%5EIXIC/";
     s2.title = "Open NASDAQ Composite (^IXIC) live chart";
     s2.innerHTML = fmtCard("NASDAQ", usIdx.NASDAQ?.price, usIdx.NASDAQ?.change || 0, "", "", "en-US");
 
@@ -1573,7 +1573,7 @@ function renderMarketTracker() {
     s3.innerHTML = fmtCard("10Y YIELD", usIdx.US10Y?.price, usIdx.US10Y?.change || 0, "", "%", "en-US");
 
     s4.href = "https://yahoo.com";
-    s4.title = "Open International 24K Gold Price ($ per 10g)";
+    s4.title = "Open International Gold Futures (GC=F)";
     s4.innerHTML = fmtCard("GOLD (10g)", usIdx.GOLD10G?.price, usIdx.GOLD10G?.change || 0, "$ ", "", "en-US");
   } else {
     document.getElementById("mktTrackerTitle").textContent = "India Market Tracker";
