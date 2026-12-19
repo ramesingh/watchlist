@@ -326,6 +326,32 @@ def update_nse_symbol_catalog():
     except Exception as e:
         print(f"NSE symbol catalog update warning: {e}")
 
+# fetch the latest close and daily point change
+def fetch_indian_indices():
+    """Fetches latest level and daily point change for SENSEX (^BSESN) and NIFTY 50 (^NSEI)."""
+    indices = {}
+    targets = {"SENSEX": "^BSESN", "NIFTY": "^NSEI"}
+    try:
+        hist = yf.download(list(targets.values()), period="5d", interval="1d", group_by="ticker", progress=False, threads=False)
+        if hist is None or hist.empty:
+            return indices
+        for label, sym in targets.items():
+            try:
+                df = hist[sym] if hasattr(hist.columns, "levels") and sym in hist.columns.get_level_values(0) else hist
+                closes = df["Close"].dropna()
+                if len(closes) >= 2:
+                    cur = round(float(closes.iloc[-1]), 2)
+                    prev = round(float(closes.iloc[-2]), 2)
+                    chg = round(cur - prev, 2)
+                    indices[label] = {"price": cur, "change": chg}
+                elif len(closes) == 1:
+                    indices[label] = {"price": round(float(closes.iloc[-1]), 2), "change": 0.0}
+            except Exception:
+                continue
+    except Exception as e:
+        print(f"Indian indices fetch warning: {e}")
+    return indices
+
 def main():
     # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
     active_us, active_india_map = get_active_watchlist_map()
@@ -396,10 +422,12 @@ def main():
         for m_key in ("US", "INDIA"):
             final_dcf.setdefault(m_key, {}).update(dcf_fundamentals.get(m_key, {}))
         gold_sessions = existing_payload.get("gold_sessions", [])
+        final_indices = existing_payload.get("india_indices", {})
     else:
         update_nse_symbol_catalog()
-        print("Fetching IBJA 24K Gold rates...")
+        print("Fetching IBJA 24K Gold rates & SENSEX/NIFTY 50 indices...")
         gold_sessions = fetch_ibja_gold()
+        final_indices = fetch_indian_indices()
         final_us, final_in, final_dcf = us_prices, india_prices, dcf_fundamentals
 
     payload = {
@@ -407,6 +435,7 @@ def main():
         "us_prices": final_us,
         "india_prices": final_in,
         "gold_sessions": gold_sessions,
+        "india_indices": final_indices,
         "dcfFundamentals": final_dcf,
     }
 
