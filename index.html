@@ -106,15 +106,15 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
     </div>
   </header>
 
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:70px;margin-bottom:14px">
-  <!-- Left: Existing Market Tab Buttons -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;min-height:70px;margin-bottom:14px">
+  <!-- Left: Existing Market Tab Buttons (bottom-aligned) -->
   <div class="tabs" style="margin-bottom:0">
     <button class="tab-btn active" onclick="switchTab('US', this)">🇺🇸 US Stocks ($)</button>
     <button class="tab-btn" onclick="switchTab('INDIA', this)">🇮🇳 India Stocks (₹)</button>
     <button class="tab-btn" onclick="switchTab('GOLD', this)">🪙 Gold (IBJA)</button>
   </div>
 
-  <!-- Right: Unified 4-Slot Market Tracker Box (US on US tab, India on India tab, hidden on Gold tab) -->
+  <!-- Right: Unified 4-Slot Market Tracker Box (bottom-aligned) -->
   <div id="mktTrackerBox" style="display:inline-flex;flex-direction:column;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 12px;font-size:0.78rem;margin-left:auto">
     <div id="mktTrackerTitle" style="font-size:0.68rem;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:3px">
       US Market Tracker
