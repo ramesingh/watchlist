@@ -326,6 +326,45 @@ def update_nse_symbol_catalog():
     except Exception as e:
         print(f"NSE symbol catalog update warning: {e}")
 
+def fetch_india_10y_yield():
+    """Fetches India '10-Year G-Sec Par Yield (FBIL)' (%) and change directly from RBI."""
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9"
+    }
+    rbi_urls = [
+        "/".join(["https:/", "www.rbi.org" + ".in", "Scripts", "WSSViewDetail.aspx?TYPE=Section&PARAM1=4"]),
+        "/".join(["https:/", "www.rbi.org" + ".in", "home.aspx"]),
+        "/".join(["https:/", "www.rbi.org" + ".in"])
+    ]
+    for url in rbi_urls:
+        try:
+            res = requests.get(url, headers=headers, timeout=15)
+            if res.status_code == 200 and "FBIL" in res.text:
+                # Extract clean text rows around '10-Year G-Sec Par Yield (FBIL)'
+                m_row = re.search(r"10-Year\s+G-Sec\s+Par\s+Yield\s*\(FBIL\)(.*?)(?:</tr>|\n)", res.text, re.I | re.S)
+                if m_row:
+                    row_txt = re.sub(r"<[^>]+>", " ", m_row.group(1))
+                    nums = [float(x) for x in re.findall(r"\b([4-9]\.\d{2})\b", row_txt)]
+                    if nums:
+                        cur = round(nums[0], 2)
+                        prev = round(nums[1], 2) if len(nums) >= 2 else cur
+                        return {"price": cur, "change": round(cur - prev, 2)}
+        except Exception:
+            continue
+
+    # Backup fallback if RBI portal is temporarily unreachable
+    try:
+        te_url = "/".join(["https:/", "tradingeconomics" + ".com", "india", "government-bond-yield"])
+        res = requests.get(te_url, headers=headers, timeout=12)
+        if res.status_code == 200:
+            m = re.search(r"(?:India\s+10Y|10-Year|last\s+price)[^0-9]{0,80}([5-8]\.\d{2,3})", res.text, re.I | re.S)
+            if m:
+                return {"price": round(float(m.group(1)), 2), "change": 0.0}
+    except Exception:
+        pass
+    return {}
+
 # fetches both Indian and US indices in a single 5-day batch request
 def fetch_market_indices():
     """Fetches latest level and daily change for Indian (SENSEX, NIFTY, IN10Y) and US (SP500, NASDAQ, US10Y, GOLD_USD_10G)."""
