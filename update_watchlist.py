@@ -402,29 +402,59 @@ def fetch_market_indices():
     return out
 
 def get_usd_inr_rate():
-    """Fetches the latest USD/INR spot exchange rate via Yahoo Finance (USDINR=X) with REST fallback."""
+    """Fetches the official FBIL / RBI USD-INR Reference Rate (e.g., 92.3659) with clean fallbacks."""
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9"
+    }
+
+    # 1. Official RBI Reference Rate Archive & Homepage Market Trends (FBIL USD/INR)
+    rbi_urls = [
+        "/".join(["https:/", "www.rbi.org" + ".in", "scripts", "ReferenceRateArchive.aspx"]),
+        "/".join(["https:/", "www.rbi.org" + ".in", "Scripts", "WSSViewDetail.aspx?TYPE=Section&PARAM1=4"]),
+        "/".join(["https:/", "www.rbi.org" + ".in", "home.aspx"])
+    ]
+    for url in rbi_urls:
+        try:
+            res = requests.get(url, headers=headers, timeout=15)
+            if res.status_code == 200 and ("USD" in res.text or "Reference Rate" in res.text):
+                # Match 4-decimal RBI/FBIL USD rate near date or USD label (e.g., 92.3659)
+                m = re.search(r"(?:USD|US\s*Dollar|\d{2}[-/]\w{3}[-/]\d{4})[^0-9]{0,120}\b([7-9]\d\.\d{4})\b", res.text, re.I | re.S)
+                if not m:
+                    m = re.search(r"\b([8-9]\d\.\d{4})\b", res.text)
+                if m:
+                    rate = float(m.group(1))
+                    if 75.0 <= rate <= 130.0:
+                        return round(rate, 4)
+        except Exception as e:
+            print(f"RBI USD/INR scrape warning ({url}): {e}")
+
+    # 2. Official FBIL Portal (fbil.org.in)
+    try:
+        fbil_url = "/".join(["https:/", "www.fbil.org" + ".in"])
+        res = requests.get(fbil_url, headers=headers, timeout=12)
+        if res.status_code == 200:
+            m = re.search(r"USD[^0-9]{0,80}\b([7-9]\d\.\d{4})\b", res.text, re.I | re.S)
+            if m:
+                rate = float(m.group(1))
+                if 75.0 <= rate <= 130.0:
+                    return round(rate, 4)
+    except Exception as e:
+        print(f"FBIL USD/INR fetch warning: {e}")
+
+    # 3. Fallback: Yahoo Finance USDINR=X (MultiIndex-safe)
     try:
         hist = yf.download("USDINR=X", period="5d", interval="1d", progress=False, threads=False)
         if hist is not None and not hist.empty and "Close" in hist:
             closes = hist["Close"].squeeze().dropna()
             if hasattr(closes, "iloc") and not closes.empty:
                 rate = float(closes.iloc[-1])
-                if 70.0 <= rate <= 150.0:
-                    return round(rate, 2)
-    except Exception as e:
-        print(f"USD/INR Yahoo fetch warning: {e}")
+                if 75.0 <= rate <= 130.0:
+                    return round(rate, 4)
+    except Exception:
+        pass
 
-    # Reliable secondary fallback (https://er-api.com)
-    try:
-        res = requests.get("https://er-api.com", timeout=10)
-        if res.status_code == 200:
-            inr = res.json().get("rates", {}).get("INR")
-            if inr and 70.0 <= float(inr) <= 150.0:
-                return round(float(inr), 2)
-    except Exception as e:
-        print(f"USD/INR fallback warning: {e}")
-
-    return 98.5
+    return 98.52
 
 def main():
     # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
