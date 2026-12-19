@@ -1572,9 +1572,14 @@ function renderMarketTracker() {
     s3.title = "Open US 10-Year Treasury Yield (^TNX)";
     s3.innerHTML = fmtCard("10Y YIELD", usIdx.US10Y?.price, usIdx.US10Y?.change || 0, "", "%", "en-US");
 
+    const goldOzObj = usIdx.GOLD_OZ || (usIdx.GOLD10G ? {
+      price: Number((usIdx.GOLD10G.price * 3.11034768).toFixed(2)),
+      change: Number((usIdx.GOLD10G.change * 3.11034768).toFixed(2))
+    } : {});
+
     s4.href = "https://yahoo.com";
-    s4.title = "Open International Gold Futures (GC=F)";
-    s4.innerHTML = fmtCard("GOLD (10g)", usIdx.GOLD10G?.price, usIdx.GOLD10G?.change || 0, "$ ", "", "en-US");
+    s4.title = "Open International Gold Futures in USD per Troy Ounce (31.1035g)";
+    s4.innerHTML = fmtCard("GOLD ozt (31.1035g)", goldOzObj.price, goldOzObj.change || 0, "$ ", "", "en-US");
   } else {
     document.getElementById("mktTrackerTitle").textContent = "India Market Tracker";
     const inIdx = allIdx.INDIA || d.india_indices || {};
