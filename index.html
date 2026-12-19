@@ -1605,8 +1605,25 @@ function renderMarketTracker() {
         if (goldPrice > 0 && prevGold > 0) goldChg = goldPrice - prevGold;
       }
     }
+
+    // Compute live USD/INR international parity (10g) + 6% import duty vs. IBJA spot price
+    const usGoldOz = (allIdx.US && allIdx.US.GOLD_OZ && allIdx.US.GOLD_OZ.price) || 0;
+    const fxRate = Number(d.usd_inr) || 0;
+    let goldTooltip = "Open IBJA Official 24K Gold Rates (₹ per 10g)";
+    if (goldPrice > 0 && usGoldOz > 0 && fxRate > 0) {
+      const rawParity10g = (usGoldOz / 31.1034768) * 10 * fxRate;
+      const dutyLanded10g = rawParity10g * 1.06; // 5% BCD + 1% AIDC = 6% duty
+      const premPct = ((goldPrice / dutyLanded10g) - 1) * 100;
+      const fmtInr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+      goldTooltip =
+        `IBJA 24K Spot: ${fmtInr(goldPrice)}/10g (excl. 3% GST)\n` +
+        `Global Parity ($${usGoldOz.toLocaleString("en-US")}/oz @ ₹${fxRate.toFixed(2)}): ${fmtInr(rawParity10g)}/10g\n` +
+        `Landed Parity (+6% Duty): ${fmtInr(dutyLanded10g)}/10g\n` +
+        `Domestic Premium/Discount: ${premPct >= 0 ? "+" : ""}${premPct.toFixed(2)}%`;
+    }
+
     s4.href = "https://ibjarates.com";
-    s4.title = "Open IBJA Official 24K Gold Rates (₹ per 10g)";
+    s4.title = goldTooltip;
     s4.innerHTML = fmtCard("GOLD (10g)", goldPrice, goldChg, "₹ ", "", "en-IN");
   }
 }
