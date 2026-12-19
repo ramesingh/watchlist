@@ -326,37 +326,9 @@ def update_nse_symbol_catalog():
     except Exception as e:
         print(f"NSE symbol catalog update warning: {e}")
 
-# fetch the latest close and daily point change
-'''
-def fetch_indian_indices():
-    """Fetches latest level and daily point change for SENSEX (^BSESN) and NIFTY 50 (^NSEI)."""
-    indices = {}
-    targets = {"SENSEX": "^BSESN", "NIFTY": "^NSEI"}
-    try:
-        hist = yf.download(list(targets.values()), period="5d", interval="1d", group_by="ticker", progress=False, threads=False)
-        if hist is None or hist.empty:
-            return indices
-        for label, sym in targets.items():
-            try:
-                df = hist[sym] if hasattr(hist.columns, "levels") and sym in hist.columns.get_level_values(0) else hist
-                closes = df["Close"].dropna()
-                if len(closes) >= 2:
-                    cur = round(float(closes.iloc[-1]), 2)
-                    prev = round(float(closes.iloc[-2]), 2)
-                    chg = round(cur - prev, 2)
-                    indices[label] = {"price": cur, "change": chg}
-                elif len(closes) == 1:
-                    indices[label] = {"price": round(float(closes.iloc[-1]), 2), "change": 0.0}
-            except Exception:
-                continue
-    except Exception as e:
-        print(f"Indian indices fetch warning: {e}")
-    return indices
-    '''
-
 # fetches both Indian and US indices in a single 5-day batch request
 def fetch_market_indices():
-    """Fetches latest level and daily change for Indian (SENSEX, NIFTY) and US (SP500, NASDAQ, US10Y) indices."""
+    """Fetches latest level and daily change for Indian (SENSEX, NIFTY, IN10Y) and US (SP500, NASDAQ, US10Y, GOLD_USD_10G)."""
     out = {"INDIA": {}, "US": {}}
     targets = {
         ("INDIA", "SENSEX"): "^BSESN",
@@ -364,26 +336,40 @@ def fetch_market_indices():
         ("US", "SP500"): "^GSPC",
         ("US", "NASDAQ"): "^IXIC",
         ("US", "US10Y"): "^TNX",
+        ("US", "GOLD_OZ"): "GC=F",
     }
     try:
         hist = yf.download(list(targets.values()), period="5d", interval="1d", group_by="ticker", progress=False, threads=False)
-        if hist is None or hist.empty:
-            return out
-        for (mkt, label), sym in targets.items():
-            try:
-                df = hist[sym] if hasattr(hist.columns, "levels") and sym in hist.columns.get_level_values(0) else hist
-                closes = df["Close"].dropna()
-                if len(closes) >= 2:
-                    cur = round(float(closes.iloc[-1]), 2)
-                    prev = round(float(closes.iloc[-2]), 2)
-                    chg = round(cur - prev, 2)
-                    out[mkt][label] = {"price": cur, "change": chg}
-                elif len(closes) == 1:
-                    out[mkt][label] = {"price": round(float(closes.iloc[-1]), 2), "change": 0.0}
-            except Exception:
-                continue
+        if hist is not None and not hist.empty:
+            for (mkt, label), sym in targets.items():
+                try:
+                    df = hist[sym] if hasattr(hist.columns, "levels") and sym in hist.columns.get_level_values(0) else hist
+                    closes = df["Close"].dropna()
+                    if len(closes) >= 2:
+                        cur = float(closes.iloc[-1])
+                        prev = float(closes.iloc[-2])
+                        if label == "GOLD_OZ":
+                            oz_to_10g = 10.0 / 31.1034768
+                            cur_10g = round(cur * oz_to_10g, 2)
+                            prev_10g = round(prev * oz_to_10g, 2)
+                            out["US"]["GOLD10G"] = {"price": cur_10g, "change": round(cur_10g - prev_10g, 2)}
+                        else:
+                            out[mkt][label] = {"price": round(cur, 2), "change": round(cur - prev, 2)}
+                    elif len(closes) == 1:
+                        cur = float(closes.iloc[-1])
+                        if label == "GOLD_OZ":
+                            cur_10g = round(cur * (10.0 / 31.1034768), 2)
+                            out["US"]["GOLD10G"] = {"price": cur_10g, "change": 0.0}
+                        else:
+                            out[mkt][label] = {"price": round(cur, 2), "change": 0.0}
+                except Exception:
+                    continue
     except Exception as e:
         print(f"Market indices fetch warning: {e}")
+
+    in10y = fetch_india_10y_yield()
+    if in10y:
+        out["INDIA"]["IN10Y"] = in10y
     return out
 
 def main():
