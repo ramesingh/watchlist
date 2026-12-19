@@ -114,7 +114,7 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
     <button class="tab-btn" onclick="switchTab('GOLD', this)">🪙 Gold (IBJA)</button>
   </div>
 
-   <!-- Right: Unified Market Tracker Box (US on US tab, India on India tab, hidden on Gold tab) -->
+  <!-- Right: Unified 4-Slot Market Tracker Box (US on US tab, India on India tab, hidden on Gold tab) -->
   <div id="mktTrackerBox" style="display:inline-flex;flex-direction:column;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 12px;font-size:0.78rem;margin-left:auto">
     <div id="mktTrackerTitle" style="font-size:0.68rem;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:3px">
       US Market Tracker
@@ -123,6 +123,7 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
       <a id="mktSlot1" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;line-height:1.25;cursor:pointer"></a>
       <a id="mktSlot2" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;line-height:1.25;border-left:1px solid var(--border);padding-left:12px;cursor:pointer"></a>
       <a id="mktSlot3" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;line-height:1.25;border-left:1px solid var(--border);padding-left:12px;cursor:pointer"></a>
+      <a id="mktSlot4" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;line-height:1.25;border-left:1px solid var(--border);padding-left:12px;cursor:pointer"></a>
     </div>
   </div>
 </div>
@@ -1553,6 +1554,7 @@ function renderMarketTracker() {
   const s1 = document.getElementById("mktSlot1");
   const s2 = document.getElementById("mktSlot2");
   const s3 = document.getElementById("mktSlot3");
+  const s4 = document.getElementById("mktSlot4");
 
   if (activeTab === "US") {
     document.getElementById("mktTrackerTitle").textContent = "US Market Tracker";
@@ -1569,6 +1571,10 @@ function renderMarketTracker() {
     s3.href = "https://yahoo.com";
     s3.title = "Open US 10-Year Treasury Yield (^TNX)";
     s3.innerHTML = fmtCard("10Y YIELD", usIdx.US10Y?.price, usIdx.US10Y?.change || 0, "", "%", "en-US");
+
+    s4.href = "https://yahoo.com";
+    s4.title = "Open International 24K Gold Price ($ per 10g)";
+    s4.innerHTML = fmtCard("GOLD (10g)", usIdx.GOLD10G?.price, usIdx.GOLD10G?.change || 0, "$ ", "", "en-US");
   } else {
     document.getElementById("mktTrackerTitle").textContent = "India Market Tracker";
     const inIdx = allIdx.INDIA || d.india_indices || {};
@@ -1581,6 +1587,10 @@ function renderMarketTracker() {
     s2.title = "Open NSE NIFTY 50 live page";
     s2.innerHTML = fmtCard("NIFTY 50", inIdx.NIFTY?.price, inIdx.NIFTY?.change || 0, "₹ ", "", "en-IN");
 
+    s3.href = "https://tradingeconomics.com";
+    s3.title = "Open India 10-Year Government Bond Yield";
+    s3.innerHTML = fmtCard("10Y YIELD", inIdx.IN10Y?.price, inIdx.IN10Y?.change || 0, "", "%", "en-IN");
+
     let goldPrice = 0, goldChg = 0;
     if (Array.isArray(state.GOLD) && state.GOLD.length > 0) {
       const parseG = (r) => Number(String(r.rate24k || r.price || r.pm || r.am || 0).replace(/[^0-9.-]/g, "")) || 0;
@@ -1590,9 +1600,9 @@ function renderMarketTracker() {
         if (goldPrice > 0 && prevGold > 0) goldChg = goldPrice - prevGold;
       }
     }
-    s3.href = "https://ibjarates.com";
-    s3.title = "Open IBJA Official Gold Rates";
-    s3.innerHTML = fmtCard("GOLD", goldPrice, goldChg, "₹ ", "", "en-IN");
+    s4.href = "https://ibjarates.com";
+    s4.title = "Open IBJA Official 24K Gold Rates (₹ per 10g)";
+    s4.innerHTML = fmtCard("GOLD (10g)", goldPrice, goldChg, "₹ ", "", "en-IN");
   }
 }
 
