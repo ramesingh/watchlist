@@ -90,6 +90,91 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
   .analysis-table td { padding: 10px; border-bottom: 1px solid rgba(51,65,85,0.55); vertical-align: top; line-height: 1.45; }
   .analysis-table tr:last-child td { border-bottom: none; }
   .analysis-verdict { margin-top: 12px; padding: 11px 13px; border-radius: 8px; background: rgba(15,23,42,0.75); border: 1px solid var(--border); font-size: 0.85rem; line-height: 1.45; }
+  .tab-tracker-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  min-height: 70px;
+  margin-bottom: 14px;
+}
+
+.mkt-tracker-box {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  margin-left: auto;
+}
+
+.mkt-slots {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mkt-slot {
+  text-decoration: none;
+  color: inherit;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.mkt-slot + .mkt-slot {
+  border-left: 1px solid var(--border);
+  padding-left: 12px;
+}
+
+@media (max-width: 768px) {
+  .tab-tracker-row {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: auto;
+    gap: 10px;
+  }
+
+  .tab-tracker-row .tabs {
+    display: flex;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .tab-tracker-row .tab-btn {
+    flex: 1;
+    text-align: center;
+    padding: 8px 6px;
+    font-size: 0.80rem;
+    white-space: nowrap;
+  }
+
+  .mkt-tracker-box {
+    display: flex;
+    width: 100%;
+    margin-left: 0;
+    box-sizing: border-box;
+    padding: 8px 10px;
+  }
+
+  .mkt-slots {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 10px;
+  }
+
+  .mkt-slot + .mkt-slot {
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .mkt-slot:nth-child(even) {
+    border-left: 1px solid var(--border);
+    padding-left: 10px;
+  }
+}
 </style>
 </head>
 <body>
@@ -106,26 +191,28 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
     </div>
   </header>
 
-  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;min-height:70px;margin-bottom:14px">
-  <!-- Left: Existing Market Tab Buttons (bottom-aligned) -->
+  <div class="tab-tracker-row">
+  <!-- Left: Market Tab Buttons -->
   <div class="tabs" style="margin-bottom:0">
     <button class="tab-btn active" onclick="switchTab('US', this)">🇺🇸 US Stocks ($)</button>
     <button class="tab-btn" onclick="switchTab('INDIA', this)">🇮🇳 India Stocks (₹)</button>
     <button class="tab-btn" onclick="switchTab('GOLD', this)">🪙 Gold (IBJA)</button>
   </div>
 
-  <!-- Right: Unified 4-Slot Market Tracker Box (bottom-aligned) -->
-  <div id="mktTrackerBox" style="display:inline-flex;flex-direction:column;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 12px;font-size:0.78rem;margin-left:auto">
+  <!-- Right: Unified 4-Slot Market Tracker Box -->
+  <div id="mktTrackerBox" class="mkt-tracker-box">
     <div id="mktTrackerTitle" style="font-size:0.68rem;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:3px">
       US Market Tracker
     </div>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      <a id="mktSlot1" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;line-height:1.25;cursor:pointer"></a>
-      <a id="mktSlot2" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;line-height:1.25;border-left:1px solid var(--border);padding-left:12px;cursor:pointer"></a>
-      <a id="mktSlot3" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;line-height:1.25;border-left:1px solid var(--border);padding-left:12px;cursor:pointer"></a>
-      <a id="mktSlot4" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;line-height:1.25;border-left:1px solid var(--border);padding-left:12px;cursor:pointer"></a>
+    <div class="mkt-slots">
+      <a id="mktSlot1" class="mkt-slot" href="#" target="_blank" rel="noopener noreferrer"></a>
+      <a id="mktSlot2" class="mkt-slot" href="#" target="_blank" rel="noopener noreferrer"></a>
+      <a id="mktSlot3" class="mkt-slot" href="#" target="_blank" rel="noopener noreferrer"></a>
+      <a id="mktSlot4" class="mkt-slot" href="#" target="_blank" rel="noopener noreferrer"></a>
     </div>
   </div>
+</div>
+
 </div>
 
   <div id="stockSection">
@@ -1526,10 +1613,16 @@ function renderMarketTracker() {
   const box = document.getElementById("mktTrackerBox");
   if (!box) return;
 
-  if (activeTab === "GOLD") {
-    box.style.visibility = "hidden";
+    if (activeTab === "GOLD") {
+    if (window.innerWidth <= 768) {
+      box.style.display = "none";
+    } else {
+      box.style.display = "";
+      box.style.visibility = "hidden";
+    }
     return;
   }
+  box.style.display = "";
   box.style.visibility = "visible";
 
   const d = window.LIVE_WATCHLIST_DATA || {};
