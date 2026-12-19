@@ -106,11 +106,26 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
     </div>
   </header>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('US', this)">US Stocks ($)</button>
-    <button class="tab-btn" onclick="switchTab('INDIA', this)">India Stocks(₹)</button>
-    <button class="tab-btn" onclick="switchTab('GOLD', this)">Gold (IBJA 24K)</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:70px;margin-bottom:14px">
+  <!-- Left: Existing Market Tab Buttons -->
+  <div class="tabs" style="margin-bottom:0">
+    <button class="tab-btn active" onclick="switchTab('US', this)">🇺🇸 US Stocks ($)</button>
+    <button class="tab-btn" onclick="switchTab('INDIA', this)">🇮🇳 India Stocks (₹)</button>
+    <button class="tab-btn" onclick="switchTab('GOLD', this)">🪙 Gold (IBJA)</button>
   </div>
+
+  <!-- Right: Market Tracker Box (Reserves space so layout never shifts) -->
+  <div id="indiaTickerStrip" style="display:inline-flex;visibility:hidden;flex-direction:column;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 12px;font-size:0.78rem;margin-left:auto">
+    <div style="font-size:0.68rem;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:3px">
+      Market Tracker
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <a id="idxSensex" href="https://bseindia.com" target="_blank" rel="noopener noreferrer" title="Open BSE SENSEX live page" style="text-decoration:none;color:inherit;line-height:1.25;cursor:pointer"></a>
+      <a id="idxNifty" href="https://nseindia.com" target="_blank" rel="noopener noreferrer" title="Open NSE NIFTY 50 live page" style="text-decoration:none;color:inherit;line-height:1.25;border-left:1px solid var(--border);padding-left:12px;cursor:pointer"></a>
+      <a id="idxGold" href="https://ibjarates.com" target="_blank" rel="noopener noreferrer" title="Open IBJA Official Gold Rates" style="text-decoration:none;color:inherit;line-height:1.25;border-left:1px solid var(--border);padding-left:12px;cursor:pointer"></a>
+    </div>
+  </div>
+</div>
 
   <div id="stockSection">
     <div class="toolbar">
@@ -828,6 +843,7 @@ function applyLiveData() {
 
   if (d.gold_sessions && d.gold_sessions.length) state.GOLD = d.gold_sessions;
   saveState();
+  renderIndiaTickerStrip();
 }
 
 async function fetchLatestLiveDataJs() {
@@ -860,66 +876,6 @@ async function fetchLatestLiveDataJs() {
   });
 }
 
-/*async function refreshLivePrices() {
-  if (document.activeElement) document.activeElement.blur();
-  const btn = document.getElementById("refreshBtn");
-  const pill = document.getElementById("syncStatus");
-  const cfg = getGistCfg();
-
-  btn.disabled = true;
-  btn.textContent = "↻ Refreshing...";
-
-  if (cfg && cfg.token) {
-    try {
-      pill.textContent = "Starting cloud update...";
-      const baseApi = window.location.protocol + "//api." + "github.com/repos/ramesingh/watchlist/actions";
-      const headers = {
-        "Accept": "application/vnd.github+json",
-        "Authorization": "token " + cfg.token
-      };
-
-      const startTime = Date.now() - 5000;
-      const res = await fetch(baseApi + "/workflows/update.yml/dispatches", {
-        method: "POST",
-        headers: headers,
-        body: JSON.stringify({ ref: "main" })
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-
-      // Poll workflow status every 2.5s and finish the instant it completes
-      let elapsed = 0;
-      let done = false;
-      while (elapsed < 60000 && !done) {
-        await new Promise(r => setTimeout(r, 2500));
-        elapsed += 2500;
-        pill.textContent = "Updating in cloud (" + (elapsed / 1000).toFixed(1) + "s)...";
-
-        const runsRes = await fetch(baseApi + "/workflows/update.yml/runs?per_page=1&t=" + Date.now(), { headers: headers });
-        if (runsRes.ok) {
-          const runsData = await runsRes.json();
-          const latest = runsData && runsData.workflow_runs && runsData.workflow_runs.at(0);
-          if (latest && new Date(latest.created_at).getTime() >= startTime && latest.status === "completed") {
-            done = true;
-          }
-        }
-      }
-
-      await fetchLatestLiveDataJs();
-      await pullFromGist(false);
-      renderTable();
-      showToast("Live prices updated in " + (elapsed / 1000).toFixed(1) + "s!");
-    } catch (err) {
-      await fetchLatestLiveDataJs();
-      showToast("Cloud trigger failed (" + err.message + ") • Reloaded latest data");
-    }
-  } else {
-    const ok = await fetchLatestLiveDataJs();
-    showToast(ok ? "Loaded latest live prices!" : "No live_data.js found yet");
-  }
-
-  btn.disabled = false;
-  btn.textContent = "↻ Refresh Live Prices";
-}*/
 async function refreshLivePrices(targetTicker = "") {
   const btn = document.getElementById("refreshBtn");
   const pill = document.getElementById("syncStatus");
@@ -1159,151 +1115,6 @@ function applyMagicModal() {
   renderTable();
 }
 
-/*function openAnalysisModal(idx) {
-  const s = state[activeTab][idx];
-  const { mos, signal, roicBreach, reason } = calcMetrics(s);
-  const magicMap = computeMagicFormulaMap(state[activeTab]);
-  const mf = magicMap[s.ticker];
-  const dp = s.dcfParams || {};
-  const isBank = s.magicParams && s.magicParams.isBank;
-  const roic = s.roic != null ? Number(s.roic) : null;
-  const revG = s.revGrowth != null ? Number(s.revGrowth) : null;
-  const profG = s.profGrowth != null ? Number(s.profGrowth) : null;
-  const wacc = dp.wacc != null ? Number(dp.wacc) : (activeTab === "US" ? 9.5 : 10.5);
-  const buyThreshold = activeTab === "US" ? 25 : 20;
-  const isCompounder = !isBank && roic != null && roic >= 20 && (profG || 0) > 0;
-  const sellThreshold = isCompounder ? -50 : -20;
-
-  document.getElementById("analysisTitle").textContent = s.name + " (" + s.ticker + ") — Watchlist Frameworks";
-  document.getElementById("analysisSubtitle").textContent =
-    s.ex + " • Price: " + fmtCur(s.price, activeTab) + " • DCF: " + fmtCur(s.dcf, activeTab) +
-    " • MOS: " + (mos >= 0 ? "+" : "") + mos.toFixed(1) + "%";
-
-  // 1. Buffett Moat & Capital Efficiency
-  let moatMetrics = isBank
-    ? "ROE/ROA: " + (roic != null ? roic.toFixed(1) + "%" : "N/A") + " • Bank / NBFC"
-    : "ROIC: " + (roic != null ? roic.toFixed(1) + "%" : "N/A") + " vs WACC " + wacc + "%";
-  if (dp.netCash != null) {
-    const unit = activeTab === "US" ? "$" : "₹";
-    const suf = activeTab === "US" ? "B" : " Cr";
-    moatMetrics += " • Net Cash: " + (dp.netCash >= 0 ? "+" : "") + unit + dp.netCash + suf;
-  }
-
-  let moatNote = "";
-  if (isBank) {
-    moatNote = (roic != null && roic >= 15)
-      ? "Strong lending profitability (≥15% ROE), indicating disciplined underwriting and low-cost deposit/funding franchise."
-      : "Moderate banking return on equity; monitor credit costs, net interest margins, and capital adequacy.";
-  } else if (roic != null && roic >= 25) {
-    moatNote = "Wide-moat capital efficiency (ROIC ≥ 25%), signaling strong brand/network pricing power and low incremental capital needs.";
-  } else if (roic != null && roic >= wacc) {
-    moatNote = "Earns above its " + wacc + "% cost of capital, creating economic value, though with a narrower competitive moat than 25%+ franchises.";
-  } else {
-    moatNote = "ROIC is below its " + wacc + "% WACC, indicating capital intensity or weak pricing power that destroys economic value if sustained.";
-  }
-
-  // 2. Reinvestment & Cash Generation
-  const capMetrics = "FCF: " + (s.fcf || "N/A") + " • Tangible: " + (s.tangible || "N/A") + " • NCAV: " + (s.ncav || "N/A");
-  let capNote = "";
-  if (roic != null && roic >= 40 && (revG != null && revG < 8)) {
-    capNote = "Asset-light model generates high optical ROIC, but low single-digit sales growth shows limited reinvestment runway (typical of high-payout dividend cows).";
-  } else if (isCompounder) {
-    capNote = "High ROIC paired with positive profit growth gives the business a strong runway to reinvest retained earnings at high rates.";
-  } else {
-    capNote = "Compare Free Cash Flow against capex needs and balance-sheet net cash to verify earnings convert cleanly into owner cash.";
-  }
-
-  // 3. Growth Trajectory
-  const growthMetrics =
-    "Rev Growth: " + (revG != null ? (revG >= 0 ? "+" : "") + revG.toFixed(1) + "%" : "N/A") +
-    " • Profit Growth: " + (profG != null ? (profG >= 0 ? "+" : "") + profG.toFixed(1) + "%" : "N/A");
-  let growthNote = "";
-  if (revG != null && profG != null && revG > 12 && profG > revG) {
-    growthNote = "Operating leverage is kicking in—profits are compounding faster than strong top-line revenue growth.";
-  } else if (revG != null && revG > 10 && (profG == null || profG <= 0)) {
-    growthNote = "Top-line demand is healthy, but margin compression or higher expenses are weighing on bottom-line profit growth.";
-  } else if ((revG != null && revG <= 5) && (profG != null && profG <= 0)) {
-    growthNote = "Stagnant top-line and contracting profits limit long-term compounding and expose the stock to P/E compression.";
-  } else {
-    growthNote = "Steady operational trajectory; watch quarterly margins to ensure earnings growth keeps pace with revenue.";
-  }
-
-  // 4. Valuation vs Intrinsic Value
-  const valMetrics =
-    "Price " + fmtCur(s.price, activeTab) + " vs DCF " + fmtCur(s.dcf, activeTab) +
-    " (" + (mos >= 0 ? "+" : "") + mos.toFixed(1) + "% MOS)";
-  let valNote = "";
-  if (mos >= buyThreshold) {
-    valNote = "Trades at a " + mos.toFixed(1) + "% discount to intrinsic value—clearing your +" + buyThreshold + "% Margin of Safety hurdle for a disciplined entry.";
-  } else if (mos >= 0) {
-    valNote = "Trades at a modest discount to DCF, below your +" + buyThreshold + "% Buy threshold—fairly priced to hold rather than aggressively accumulate.";
-  } else if (mos > sellThreshold) {
-    valNote = isCompounder
-      ? "Trades at a " + Math.abs(mos).toFixed(1) + "% DCF premium, but qualifies for your Quality Compounder runway (up to -50% MOS) without triggering a sell."
-      : "Trades modestly above 5-year DCF value, within your -20% HOLD tolerance band.";
-  } else {
-    valNote = "Exceeds your " + sellThreshold + "% overvaluation ceiling, leaving negative Margin of Safety if growth or multiples normalize.";
-  }
-
-  // 5. Magic Formula & Watchlist Rule
-  const mfMetrics = (mf && mf.valid)
-    ? "Magic Rank #" + mf.rank + " (ROC " + mf.roc.toFixed(0) + "% • EY " + mf.ey.toFixed(1) + "%)"
-    : "Magic Rank: N/A (Financial / Excluded)";
-  const ruleNote =
-    "Classified as " + signal + " (" + reason + "). " +
-    ((mf && mf.valid)
-      ? "Greenblatt rank combines operating return on tangible capital (" + mf.roc.toFixed(0) + "%) with pre-tax earnings yield (" + mf.ey.toFixed(1) + "%)."
-      : "Banks and financial lenders are excluded from Greenblatt's ROC/EV screen.");
-
-  const rows = [
-    ["Buffett Moat & Return on Capital", moatMetrics, moatNote],
-    ["Capital Efficiency & Cash Flow", capMetrics, capNote],
-    ["Growth Trajectory", growthMetrics, growthNote],
-    ["Valuation vs. Intrinsic Value", valMetrics, valNote],
-    ["Magic Formula & Watchlist Rule", mfMetrics, ruleNote]
-  ];
-
-  const tbody = document.getElementById("analysisBody");
-  tbody.innerHTML = rows.map(r =>
-    "<tr><td><strong>" + r.at(0) + "</strong></td><td>" + r.at(2) + "</td></tr>"
-  ).join("");
-
-    // Determine Portfolio Role based on ROIC, growth, and Margin of Safety
-  let portfolioRole = "Watchlist Hold (MONITOR)";
-  if (roicBreach || (!isCompounder && mos <= sellThreshold && (profG || 0) <= 0)) {
-    portfolioRole = (roic != null && roic >= 30 && (revG == null || revG <= 5) && (profG == null || profG <= 0))
-      ? "Stagnant Dividend Payout (EXIT/REPLACE)"
-      : "Value Trap / Overvalued (EXIT/AVOID)";
-  } else if (isBank) {
-    portfolioRole = mos >= buyThreshold
-      ? "Undervalued Financial Franchise (ACCUMULATE)"
-      : ((roic != null && roic >= 15) ? "Core Financial Compounder (CORE/HOLD)" : "Cyclical Lender (MONITOR)");
-  } else if (roic != null && roic >= 35 && (revG == null || revG <= 6) && (profG != null && profG > 0 && profG <= 12)) {
-    portfolioRole = "Steady Defensive Cash Cow (HOLD)";
-  } else if (roic != null && roic >= 40 && (revG == null || revG <= 5) && (profG == null || profG <= 0)) {
-    portfolioRole = "Stagnant Dividend Payout (EXIT/REPLACE)";
-  } else if (isCompounder && (revG || 0) >= 10 && (profG || 0) >= 10) {
-    portfolioRole = mos >= buyThreshold
-      ? "Discounted Reinvesting Compounder (CORE BUY)"
-      : (mos > sellThreshold ? "True Reinvesting Compounder (CORE)" : "Expensive Compounder (TRIM/HOLD)");
-  } else if (mos >= buyThreshold) {
-    portfolioRole = "Discounted Value Opportunity (ACCUMULATE)";
-  } else if (mos <= sellThreshold) {
-    portfolioRole = "Overextended Valuation (TRIM/EXIT)";
-  }
-
-  const verdictColor = signal === "BUY" ? "var(--buy)" : (signal === "SELL" ? "var(--sell)" : "var(--hold)");
-  document.getElementById("analysisVerdict").innerHTML =
-    "<div style='margin-bottom:4px'><strong style='color:var(--accent)'>Portfolio Role:</strong> <strong>" + portfolioRole + "</strong></div>" +
-    "<strong style='color:" + verdictColor + "'>Bottom-Line Signal: " + signal + "</strong> — " + reason + ".";
-
-  document.getElementById("btnOpenDcfFromAnalysis").onclick = function () {
-    document.getElementById("analysisModal").style.display = "none";
-    openDcfModal(idx);
-  };
-
-  document.getElementById("analysisModal").style.display = "flex";
-}*/
 function openAnalysisModal(idx) {
   const s = state[activeTab][idx];
   const { mos, signal, roicBreach, reason } = calcMetrics(s);
@@ -1618,24 +1429,6 @@ function openCompareModal() {
   document.getElementById("compareModal").style.display = "flex";
 }
 
-/*function computeBogleFwd10Y(s) {
-  const dp = s.dcfParams || {};
-  const divY = s.divYield != null ? Number(s.divYield) : 0;
-  const earnG = dp.growth != null
-    ? Number(dp.growth)
-    : (s.profGrowth != null ? Math.max(0, Math.min(20, Number(s.profGrowth))) : 10);
-  const invReturn = divY + earnG;
-  const specReturn = (s.price > 0 && s.dcf > 0)
-    ? (Math.pow(Number(s.dcf) / Number(s.price), 0.1) - 1) * 100
-    : 0;
-  return {
-    total: invReturn + specReturn,
-    divY,
-    earnG,
-    invReturn,
-    specReturn
-  };
-}*/
 function computeBogleFwd10Y(s) {
   const dp = s.dcfParams || {};
   const bp = s.bogleParams || {};
@@ -1728,7 +1521,56 @@ function resetBogleAuto() {
   if (typeof showToast === "function") showToast("Reset " + s.ticker + " to automatic Bogle CAGR inputs");
 }
 
+function renderIndiaTickerStrip() {
+  const strip = document.getElementById("indiaTickerStrip");
+  if (!strip) return;
+
+  if (activeTab !== "INDIA") {
+    strip.style.visibility = "hidden";
+    return;
+  }
+  strip.style.visibility = "visible";
+  strip.style.display = "inline-flex";
+
+  const d = window.LIVE_WATCHLIST_DATA || {};
+  const idx = d.india_indices || {};
+
+  const fmtIdxCard = (label, price, chg) => {
+    if (!price || price <= 0) {
+      return `<div style="font-weight:700;color:var(--muted)">${label} ↗</div><div>—</div>`;
+    }
+    const up = chg >= 0;
+    const arrow = up ? "↗" : "↘";
+    const color = up ? "var(--buy)" : "var(--sell)";
+    const priceStr = Number(price).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chgStr = (up ? "+" : "") + Number(chg).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `
+      <div style="font-weight:700;color:var(--text)">${label} <span style="color:${color}">${arrow}</span></div>
+      <div style="font-weight:600">₹ ${priceStr}</div>
+      <div style="color:${color};font-size:0.73rem;font-weight:600">${chgStr}</div>
+    `;
+  };
+
+  const sData = idx.SENSEX || {};
+  document.getElementById("idxSensex").innerHTML = fmtIdxCard("SENSEX", sData.price, sData.change || 0);
+
+  const nData = idx.NIFTY || {};
+  document.getElementById("idxNifty").innerHTML = fmtIdxCard("NIFTY 50", nData.price, nData.change || 0);
+
+  let goldPrice = 0, goldChg = 0;
+  if (Array.isArray(state.GOLD) && state.GOLD.length > 0) {
+    const parseG = (r) => Number(String(r.rate24k || r.price || r.pm || r.am || 0).replace(/[^0-9.-]/g, "")) || 0;
+    goldPrice = parseG(state.GOLD[0]);
+    if (state.GOLD.length >= 2) {
+      const prevGold = parseG(state.GOLD[1]);
+      if (goldPrice > 0 && prevGold > 0) goldChg = goldPrice - prevGold;
+    }
+  }
+  document.getElementById("idxGold").innerHTML = fmtIdxCard("GOLD", goldPrice, goldChg);
+}
+
 function renderTable() {
+  renderIndiaTickerStrip();
   if (activeTab === "GOLD") return renderGold();
   const tbody = document.getElementById("tableBody");
   tbody.innerHTML = "";
@@ -2173,53 +2015,6 @@ function addFromCatalog(market, ticker) {
   renderTable();
 }
 
-/*function quickAddTicker(ticker) {
-  const cleanSym = ticker.trim().toUpperCase();
-  const targetTab = activeTab === "GOLD" ? "US" : activeTab;
-  if (!cleanSym || state[targetTab].some(s => s.ticker.toUpperCase() === cleanSym)) {
-    dropdown.style.display = "none";
-    return;
-  }
-  const exLabel = targetTab === "INDIA" ? "NSE" : "NASDAQ";
-  state[targetTab].unshift({
-    ticker: cleanSym,
-    name: cleanSym + " (" + exLabel + ")",
-    aliases: [cleanSym.toLowerCase()],
-    ex: exLabel,
-    price: 0,
-    revGrowth: null,
-    profGrowth: null,
-    roic: null,
-    tangible: "N/A",
-    ncav: "N/A",
-    fcf: "N/A",
-    dcf: 0,
-    dcfParams: {
-      baseFcf: 0,
-      growth: 12.0,
-      years: 5,
-      wacc: targetTab === "US" ? 9.5 : 10.5,
-      terminal: targetTab === "US" ? 3.0 : 5.0,
-      netCash: 0,
-      shares: 1.0
-    },
-    magicParams: { ebit: 0, nwc: 0, nfa: 0 }
-  });
-  saveState();
-  dropdown.style.display = "none";
-  if (typeof searchInput !== "undefined") searchInput.value = "";
-  renderTable();
-
-  const cfg = typeof getGistCfg === "function" ? getGistCfg() : null;
-  if (typeof refreshLivePrices === "function" && cfg && cfg.token) {
-    if (typeof showToast === "function") {
-      showToast("Added " + cleanSym + " — fetching live price & fundamentals now...");
-    }
-    setTimeout(() => refreshLivePrices(), 1200);
-  } else if (typeof showToast === "function") {
-    showToast("Added " + cleanSym + " — click ↻ Refresh Live Prices to populate live data!");
-  }
-}*/
 //function quickAddTicker(ticker) {
 function quickAddTicker(ticker, companyName = "") {
   const cleanSym = ticker.trim().toUpperCase();
