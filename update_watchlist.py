@@ -534,7 +534,7 @@ def main():
         final_indices = fetch_market_indices()
         final_us, final_in, final_dcf = us_prices, india_prices, dcf_fundamentals
 
-    usd_inr = round(get_usd_inr_rate(), 2)
+    usd_inr = get_usd_inr_rate()
     payload = {
         "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
         "us_prices": final_us,
