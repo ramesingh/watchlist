@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "23 Dec 2026, 12:39 AM IST",
+  "updated_at": "23 Dec 2026, 12:02 PM IST",
   "us_prices": {
     "BRK.B": 584.17,
     "AXP": 300.29,
@@ -24,7 +24,8 @@ window.LIVE_WATCHLIST_DATA = {
     "MUTHOOTFIN": 2463.7,
     "ICICIBANK": 1624.4,
     "BAJFINANCE": 1085.0,
-    "NSE": 2625.0
+    "NSE": 2625.0,
+    "POLYCAB": 7145.0
   },
   "gold_sessions": [
     {
@@ -82,7 +83,7 @@ window.LIVE_WATCHLIST_DATA = {
       }
     }
   },
-  "usd_inr": 92.6505,
+  "usd_inr": 92.9061,
   "dcfFundamentals": {
     "US": {
       "GOOGL": {
@@ -422,6 +423,23 @@ window.LIVE_WATCHLIST_DATA = {
         "tangible": null,
         "ncav": null,
         "magicParams": null
+      },
+      "POLYCAB": {
+        "baseFcf": 1908.24,
+        "netCash": 4369.6,
+        "shares": 15.07,
+        "divYield": 0.65,
+        "growth": 21.8,
+        "revGrowth": 40.86,
+        "profGrowth": 48.67,
+        "roic": 37.1,
+        "tangible": "\u20b912,123 Cr",
+        "ncav": "\u20b96,311 Cr",
+        "magicParams": {
+          "ebit": 3808.39,
+          "nwc": 6695.26,
+          "nfa": 5103.73
+        }
       }
     }
   }
