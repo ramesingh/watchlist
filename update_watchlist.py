@@ -654,6 +654,9 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
                 if live_dcf_in.get("divYield") is not None and live_dcf_in["divYield"] != stock.get("divYield"):
                     stock["divYield"] = live_dcf_in["divYield"]
                     state_changed = True
+                if live_dcf_in.get("trailingPE") is not None and live_dcf_in["trailingPE"] != stock.get("trailingPE"):
+                    stock["trailingPE"] = live_dcf_in["trailingPE"]
+                    state_changed = True
 
                 if not is_bank and live_dcf_in.get("magicParams") and not (stock.get("magicParams") or {}).get("manualLock"):
                     if live_dcf_in["magicParams"] != stock.get("magicParams"):
@@ -683,6 +686,22 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
                 if above_on and above_x > 0 and new_price > above_x:
                     alerts.append(
                         f"🔔 [CUSTOM ALERT] {ticker} ({market}): Price {cur_sym}{new_price:,.2f} went ABOVE {cur_sym}{above_x:,.2f}"
+                    )
+                        cur_pe = float((live_dcf_in or {}).get("trailingPE") or stock.get("trailingPE") or 0)
+            
+            if cur_pe > 0 and isinstance(ca, dict):
+                pe_below_on = bool(ca.get("peBelowEnabled"))
+                pe_below_x = float(ca.get("peBelowVal") or 0)
+                if pe_below_on and pe_below_x > 0 and cur_pe < pe_below_x:
+                    alerts.append(
+                        f"🔔 [CUSTOM P/E ALERT] {ticker} ({market}): P/E {cur_pe:.1f}× fell BELOW {pe_below_x:.1f}×"
+                    )
+
+                pe_above_on = bool(ca.get("peAboveEnabled"))
+                pe_above_x = float(ca.get("peAboveVal") or 0)
+                if pe_above_on and pe_above_x > 0 and cur_pe > pe_above_x:
+                    alerts.append(
+                        f"🔔 [CUSTOM P/E ALERT] {ticker} ({market}): P/E {cur_pe:.1f}× went ABOVE {pe_above_x:.1f}×"
                     )
             
             wacc = float((stock.get("dcfParams") or {}).get("wacc") or default_wacc)
@@ -1119,6 +1138,10 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             elif 0.25 <= dy_f <= 25.0:
                 div_yield = round(dy_f, 2)
 
+        # Trailing P/E
+        raw_pe = info.get("trailingPE")
+        trailing_pe = round(float(raw_pe), 2) if raw_pe is not None and 0 < float(raw_pe) <= 500 else None
+
         # 2. Trailing Free Cash Flow (TTM) with Growth-CapEx Normalization
         ocf = info.get("operatingCashflow")
         raw_fcf = info.get("freeCashflow")
@@ -1416,6 +1439,7 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             "netCash": net_cash,
             "shares": shares,
             "divYield": div_yield,
+            "trailingPE": trailing_pe,
             "growth": haircut_growth,
             "revGrowth": rev_growth,
             "profGrowth": prof_growth,
