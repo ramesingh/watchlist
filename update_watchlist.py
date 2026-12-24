@@ -687,8 +687,8 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
                     alerts.append(
                         f"🔔 [CUSTOM ALERT] {ticker} ({market}): Price {cur_sym}{new_price:,.2f} went ABOVE {cur_sym}{above_x:,.2f}"
                     )
-                        cur_pe = float((live_dcf_in or {}).get("trailingPE") or stock.get("trailingPE") or 0)
-            
+                        
+            cur_pe = float((live_dcf_in or {}).get("trailingPE") or stock.get("trailingPE") or 0)
             if cur_pe > 0 and isinstance(ca, dict):
                 pe_below_on = bool(ca.get("peBelowEnabled"))
                 pe_below_x = float(ca.get("peBelowVal") or 0)
