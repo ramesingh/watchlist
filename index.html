@@ -252,6 +252,7 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
             <th onclick="sortBy('dcf')">DCF Value ✎</th>
             <th onclick="sortBy('mos')">Margin of Safety</th>
             <th onclick="sortBy('signal')">Advice</th>
+            <th onclick="sortBy('alerts')" style="cursor:pointer" title="Sort by stocks with active custom alerts">Alerts</th>
           </tr>
         </thead>
         <tbody id="tableBody"></tbody>
@@ -423,6 +424,46 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
       <div style="display:flex;gap:8px">
         <button onclick="document.getElementById('bogleModal').style.display='none'" style="background:transparent;border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:6px;cursor:pointer">Cancel</button>
         <button onclick="saveBogleInputs()" style="background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:6px;font-weight:600;cursor:pointer">Save & Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="customAlertModal">
+  <div class="modal" style="max-width:430px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 id="caTitle" style="margin:0">Custom Price Alerts</h3>
+      <button onclick="document.getElementById('customAlertModal').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer">✕</button>
+    </div>
+    <p id="caSubtitle" style="font-size:.82rem;color:var(--muted);margin:0 0 14px">
+      Triggered via ntfy push notification during cloud & scheduled refreshes
+    </p>
+
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
+      <!-- Condition 1: Price falls below X -->
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:.85rem;margin-bottom:8px">
+          <input type="checkbox" id="caBelowEnabled" style="width:16px;height:16px;accent-color:var(--buy)">
+          <span>Price falls below <span id="caCurSym1">$</span></span>
+        </label>
+        <input type="number" id="caBelowPrice" step="0.01" placeholder="Enter target buy/drop price X" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);box-sizing:border-box">
+      </div>
+
+      <!-- Condition 2: Price goes above X -->
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:.85rem;margin-bottom:8px">
+          <input type="checkbox" id="caAboveEnabled" style="width:16px;height:16px;accent-color:var(--accent)">
+          <span>Price goes above <span id="caCurSym2">$</span></span>
+        </label>
+        <input type="number" id="caAbovePrice" step="0.01" placeholder="Enter target breakout/trim price X" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);box-sizing:border-box">
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <button onclick="clearCustomAlerts()" style="background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 12px;border-radius:6px;cursor:pointer">Clear Alerts</button>
+      <div style="display:flex;gap:8px">
+        <button onclick="document.getElementById('customAlertModal').style.display='none'" style="background:transparent;border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:6px;cursor:pointer">Cancel</button>
+        <button onclick="saveCustomAlerts()" style="background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:6px;font-weight:600;cursor:pointer">Save Alerts</button>
       </div>
     </div>
   </div>
@@ -965,9 +1006,10 @@ async function fetchLatestLiveDataJs() {
 }
 
 async function refreshLivePrices(targetTicker = "") {
+  if (document.activeElement) document.activeElement.blur();
   const btn = document.getElementById("refreshBtn");
   const pill = document.getElementById("syncStatus");
-  const cfg = getGistCfg();
+  const cfg = typeof getGistCfg === "function" ? getGistCfg() : null;
 
   btn.disabled = true;
   btn.textContent = targetTicker ? `↻ Fetching ${targetTicker}...` : "↻ Refreshing...";
@@ -1000,7 +1042,10 @@ async function refreshLivePrices(targetTicker = "") {
         elapsed += 2000;
         pill.textContent = (targetTicker ? `Fetching ${targetTicker}` : "Updating in cloud") + " (" + (elapsed / 1000).toFixed(1) + "s)...";
 
-        const runsRes = await fetch(baseApi + "/workflows/update.yml/runs?per_page=1&t=" + Date.now(), { headers: headers });
+        const runsRes = await fetch(baseApi + "/workflows/update.yml/runs?per_page=1&t=" + Date.now(), {
+          headers: headers,
+          cache: "no-store"
+        });
         if (runsRes.ok) {
           const runsData = await runsRes.json();
           const latest = runsData && runsData.workflow_runs && runsData.workflow_runs.at(0);
@@ -1010,17 +1055,21 @@ async function refreshLivePrices(targetTicker = "") {
         }
       }
 
-      if (!targetTicker) await fetchLatestLiveDataJs();
-      await pullFromGist(false);
+      if (!targetTicker && typeof fetchLatestLiveDataJs === "function") await fetchLatestLiveDataJs();
+      if (typeof pullFromGist === "function") await pullFromGist(false);
       renderTable();
+      if (typeof renderMarketTracker === "function") renderMarketTracker();
       showToast((targetTicker || "Live prices") + " updated in " + (elapsed / 1000).toFixed(1) + "s!");
     } catch (err) {
-      if (!targetTicker) await fetchLatestLiveDataJs();
+      if (!targetTicker && typeof fetchLatestLiveDataJs === "function") await fetchLatestLiveDataJs();
+      renderTable();
       showToast("Cloud trigger failed (" + err.message + ")");
     }
   } else {
-    const ok = await fetchLatestLiveDataJs();
-    showToast(ok ? "Loaded latest live prices!" : "No live_data.js found yet");
+    const ok = typeof fetchLatestLiveDataJs === "function" ? await fetchLatestLiveDataJs() : false;
+    renderTable();
+    if (typeof renderMarketTracker === "function") renderMarketTracker();
+    showToast(ok ? "Loaded latest snapshot (set ☁ Sync token for live trigger)" : "Set ☁ Sync token to trigger live refresh");
   }
 
   btn.disabled = false;
@@ -1609,6 +1658,66 @@ function resetBogleAuto() {
   if (typeof showToast === "function") showToast("Reset " + s.ticker + " to automatic Bogle CAGR inputs");
 }
 
+let activeCustomAlertIdx = null;
+
+function openCustomAlertModal(idx) {
+  activeCustomAlertIdx = idx;
+  const s = state[activeTab][idx];
+  const ca = s.customAlerts || {};
+  const curSym = activeTab === "US" ? "$" : "₹";
+
+  document.getElementById("caTitle").textContent = s.ticker + " — Custom Alerts";
+  document.getElementById("caSubtitle").textContent =
+    s.name + " • Current Price: " + fmtCur(s.price, activeTab);
+  document.getElementById("caCurSym1").textContent = curSym;
+  document.getElementById("caCurSym2").textContent = curSym;
+
+  document.getElementById("caBelowEnabled").checked = Boolean(ca.belowEnabled);
+  document.getElementById("caBelowPrice").value = ca.belowPrice > 0 ? ca.belowPrice : "";
+  document.getElementById("caAboveEnabled").checked = Boolean(ca.aboveEnabled);
+  document.getElementById("caAbovePrice").value = ca.abovePrice > 0 ? ca.abovePrice : "";
+
+  document.getElementById("customAlertModal").style.display = "flex";
+}
+
+function saveCustomAlerts() {
+  if (activeCustomAlertIdx == null) return;
+  const s = state[activeTab][activeCustomAlertIdx];
+  const belowEnabled = document.getElementById("caBelowEnabled").checked;
+  const belowPrice = parseFloat(document.getElementById("caBelowPrice").value) || 0;
+  const aboveEnabled = document.getElementById("caAboveEnabled").checked;
+  const abovePrice = parseFloat(document.getElementById("caAbovePrice").value) || 0;
+
+  if ((belowEnabled && belowPrice <= 0) || (aboveEnabled && abovePrice <= 0)) {
+    if (typeof showToast === "function") showToast("Please enter a valid target price > 0 for checked alerts");
+    return;
+  }
+
+  s.customAlerts = {
+    belowEnabled,
+    belowPrice: belowEnabled ? belowPrice : 0,
+    aboveEnabled,
+    abovePrice: aboveEnabled ? abovePrice : 0
+  };
+
+  saveState();
+  if (typeof pushToGist === "function") pushToGist(false);
+  document.getElementById("customAlertModal").style.display = "none";
+  renderTable();
+  if (typeof showToast === "function") showToast("Saved custom price alerts for " + s.ticker);
+}
+
+function clearCustomAlerts() {
+  if (activeCustomAlertIdx == null) return;
+  const s = state[activeTab][activeCustomAlertIdx];
+  delete s.customAlerts;
+  saveState();
+  if (typeof pushToGist === "function") pushToGist(false);
+  document.getElementById("customAlertModal").style.display = "none";
+  renderTable();
+  if (typeof showToast === "function") showToast("Cleared custom alerts for " + s.ticker);
+}
+
 function renderMarketTracker() {
   const box = document.getElementById("mktTrackerBox");
   if (!box) return;
@@ -1750,6 +1859,16 @@ function renderTable() {
       saveState(); renderTable();
     });
 
+    const ca = s.customAlerts || {};
+    const hasAlert = (ca.belowEnabled && ca.belowPrice > 0) || (ca.aboveEnabled && ca.abovePrice > 0);
+    const curPrefix = activeTab === "US" ? "$" : "₹";
+    const alertTitleParts = [];
+    if (ca.belowEnabled && ca.belowPrice > 0) alertTitleParts.push(`Below ${curPrefix}${ca.belowPrice}`);
+    if (ca.aboveEnabled && ca.abovePrice > 0) alertTitleParts.push(`Above ${curPrefix}${ca.abovePrice}`);
+    const alertBtnTitle = hasAlert
+      ? `Active Alert: ${alertTitleParts.join(" • ")} (Click to edit)`
+      : "Set custom price alerts";
+
     tr.innerHTML = `
       <td>
         <div class="drag-cell" title="Drag to reorder">
@@ -1792,6 +1911,9 @@ function renderTable() {
       <td><span class="dcf-link" title="Click to adjust WACC, growth & DCF parameters" onclick="openDcfModal(${idx})">${fmtCur(s.dcf, activeTab)} ✎</span></td>
       <td class="${mos >= 0 ? 'pos' : 'neg'}">${(mos >= 0 ? '+' : '') + mos.toFixed(1)}%</td>
       <td><span class="sig sig-${signal}" onclick="openAnalysisModal(${idx})" title="${reason} • Click for full framework analysis">${signal}</span></td>
+      <td style="text-align:center">
+        <button onclick="openCustomAlertModal(${idx})" title="${alertBtnTitle}" style="background:${hasAlert ? 'rgba(99,102,241,0.18)' : 'transparent'};border:1px solid ${hasAlert ? 'var(--accent)' : 'var(--border)'};color:${hasAlert ? 'var(--accent)' : 'var(--muted)'};border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.82rem">🔔${hasAlert ? ' ✓' : ''}</button>
+      </td>
     `;
     tbody.appendChild(tr);
   });
@@ -2295,6 +2417,17 @@ function sortBy(k) {
       if (vb == null) return -1;
       return (va - vb) * (sortAsc ? 1 : -1);
     });
+    saveState();
+    renderTable();
+    return;
+  }
+
+  if (k === "alerts") {
+    const hasCustomAlert = (item) => {
+      const ca = item.customAlerts || {};
+      return ((ca.belowEnabled && ca.belowPrice > 0) || (ca.aboveEnabled && ca.abovePrice > 0)) ? 1 : 0;
+    };
+    state[activeTab].sort((a, b) => (hasCustomAlert(b) - hasCustomAlert(a)) * (sortAsc ? 1 : -1));
     saveState();
     renderTable();
     return;
