@@ -430,40 +430,64 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
 </div>
 
 <div class="modal-bg" id="customAlertModal">
-  <div class="modal" style="max-width:430px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <h3 id="caTitle" style="margin:0">Custom Price Alerts</h3>
+  <div class="modal" style="max-width:360px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h3 id="caTitle" style="margin:0">Custom Alerts</h3>
       <button onclick="document.getElementById('customAlertModal').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer">✕</button>
     </div>
-    <p id="caSubtitle" style="font-size:.82rem;color:var(--muted);margin:0 0 14px">
+    <p id="caSubtitle" style="font-size:.80rem;color:var(--muted);margin:0 0 12px">
       Triggered via ntfy push notification during cloud & scheduled refreshes
     </p>
 
-    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
-      <!-- Condition 1: Price falls below X -->
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:.85rem;margin-bottom:8px">
-          <input type="checkbox" id="caBelowEnabled" style="width:16px;height:16px;accent-color:var(--buy)">
-          <span>Price falls below <span id="caCurSym1">$</span></span>
-        </label>
-        <input type="number" id="caBelowPrice" step="0.01" placeholder="Enter target buy/drop price X" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);box-sizing:border-box">
-      </div>
+    <!-- Group 1: Price (Tight Inline Rows) -->
+    <fieldset style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 12px;background:var(--bg)">
+      <legend style="padding:0 6px;font-size:.72rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--accent)">Price</legend>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:.83rem;white-space:nowrap;min-width:142px">
+            <input type="checkbox" id="caBelowEnabled" style="width:15px;height:15px;accent-color:var(--buy)">
+            <span>Price falls below <span id="caCurSym1">$</span></span>
+          </label>
+          <input type="number" id="caBelowPrice" step="0.01" placeholder="Target X" style="width:110px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);text-align:right;font-size:.84rem">
+        </div>
 
-      <!-- Condition 2: Price goes above X -->
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:.85rem;margin-bottom:8px">
-          <input type="checkbox" id="caAboveEnabled" style="width:16px;height:16px;accent-color:var(--accent)">
-          <span>Price goes above <span id="caCurSym2">$</span></span>
-        </label>
-        <input type="number" id="caAbovePrice" step="0.01" placeholder="Enter target breakout/trim price X" style="width:100%;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);box-sizing:border-box">
+        <div style="display:flex;align-items:center;gap:8px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:.83rem;white-space:nowrap;min-width:142px">
+            <input type="checkbox" id="caAboveEnabled" style="width:15px;height:15px;accent-color:var(--accent)">
+            <span>Price goes above <span id="caCurSym2">$</span></span>
+          </label>
+          <input type="number" id="caAbovePrice" step="0.01" placeholder="Target X" style="width:110px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);text-align:right;font-size:.84rem">
+        </div>
       </div>
-    </div>
+    </fieldset>
+
+    <!-- Group 2: Price to Earnings (Tight Inline Rows) -->
+    <fieldset style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 14px;background:var(--bg)">
+      <legend style="padding:0 6px;font-size:.72rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--accent)">Price to Earnings (P/E)</legend>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:.83rem;white-space:nowrap;min-width:142px">
+            <input type="checkbox" id="caPeBelowEnabled" style="width:15px;height:15px;accent-color:var(--buy)">
+            <span>P/E falls below</span>
+          </label>
+          <input type="number" id="caPeBelowVal" step="0.1" placeholder="e.g. 22" style="width:110px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);text-align:right;font-size:.84rem">
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:.83rem;white-space:nowrap;min-width:142px">
+            <input type="checkbox" id="caPeAboveEnabled" style="width:15px;height:15px;accent-color:var(--accent)">
+            <span>P/E goes above</span>
+          </label>
+          <input type="number" id="caPeAboveVal" step="0.1" placeholder="e.g. 45" style="width:110px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);text-align:right;font-size:.84rem">
+        </div>
+      </div>
+    </fieldset>
 
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <button onclick="clearCustomAlerts()" style="background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 12px;border-radius:6px;cursor:pointer">Clear Alerts</button>
+      <button onclick="clearCustomAlerts()" style="background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px 11px;border-radius:6px;cursor:pointer;font-size:.83rem">Clear Alerts</button>
       <div style="display:flex;gap:8px">
-        <button onclick="document.getElementById('customAlertModal').style.display='none'" style="background:transparent;border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:6px;cursor:pointer">Cancel</button>
-        <button onclick="saveCustomAlerts()" style="background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:6px;font-weight:600;cursor:pointer">Save Alerts</button>
+        <button onclick="document.getElementById('customAlertModal').style.display='none'" style="background:transparent;border:1px solid var(--border);color:var(--text);padding:7px 11px;border-radius:6px;cursor:pointer;font-size:.83rem">Cancel</button>
+        <button onclick="saveCustomAlerts()" style="background:var(--accent);border:none;color:#fff;padding:7px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:.83rem">Save Alerts</button>
       </div>
     </div>
   </div>
@@ -926,6 +950,8 @@ function applyLiveData() {
 
     const liveDcf = d.dcfFundamentals && d.dcfFundamentals[m] && d.dcfFundamentals[m][row.ticker];
     if (!liveDcf) return;
+
+    if (liveDcf.trailingPE != null) row.trailingPE = liveDcf.trailingPE;
 
     if (liveDcf.divYield != null) row.divYield = liveDcf.divYield;
     const isBank = row.magicParams && row.magicParams.isBank;
@@ -1658,6 +1684,16 @@ function resetBogleAuto() {
   if (typeof showToast === "function") showToast("Reset " + s.ticker + " to automatic Bogle CAGR inputs");
 }
 
+function hasActiveCustomAlert(s) {
+  const ca = (s && s.customAlerts) || {};
+  return Boolean(
+    (ca.belowEnabled && ca.belowPrice > 0) ||
+    (ca.aboveEnabled && ca.abovePrice > 0) ||
+    (ca.peBelowEnabled && ca.peBelowVal > 0) ||
+    (ca.peAboveEnabled && ca.peAboveVal > 0)
+  );
+}
+
 let activeCustomAlertIdx = null;
 
 function openCustomAlertModal(idx) {
@@ -1665,10 +1701,11 @@ function openCustomAlertModal(idx) {
   const s = state[activeTab][idx];
   const ca = s.customAlerts || {};
   const curSym = activeTab === "US" ? "$" : "₹";
+  const peTxt = s.trailingPE > 0 ? ` • Current P/E: ${Number(s.trailingPE).toFixed(1)}×` : "";
 
   document.getElementById("caTitle").textContent = s.ticker + " — Custom Alerts";
   document.getElementById("caSubtitle").textContent =
-    s.name + " • Current Price: " + fmtCur(s.price, activeTab);
+    s.name + " • Price: " + fmtCur(s.price, activeTab) + peTxt;
   document.getElementById("caCurSym1").textContent = curSym;
   document.getElementById("caCurSym2").textContent = curSym;
 
@@ -1677,19 +1714,35 @@ function openCustomAlertModal(idx) {
   document.getElementById("caAboveEnabled").checked = Boolean(ca.aboveEnabled);
   document.getElementById("caAbovePrice").value = ca.abovePrice > 0 ? ca.abovePrice : "";
 
+  document.getElementById("caPeBelowEnabled").checked = Boolean(ca.peBelowEnabled);
+  document.getElementById("caPeBelowVal").value = ca.peBelowVal > 0 ? ca.peBelowVal : "";
+  document.getElementById("caPeAboveEnabled").checked = Boolean(ca.peAboveEnabled);
+  document.getElementById("caPeAboveVal").value = ca.peAboveVal > 0 ? ca.peAboveVal : "";
+
   document.getElementById("customAlertModal").style.display = "flex";
 }
 
 function saveCustomAlerts() {
   if (activeCustomAlertIdx == null) return;
   const s = state[activeTab][activeCustomAlertIdx];
+
   const belowEnabled = document.getElementById("caBelowEnabled").checked;
   const belowPrice = parseFloat(document.getElementById("caBelowPrice").value) || 0;
   const aboveEnabled = document.getElementById("caAboveEnabled").checked;
   const abovePrice = parseFloat(document.getElementById("caAbovePrice").value) || 0;
 
-  if ((belowEnabled && belowPrice <= 0) || (aboveEnabled && abovePrice <= 0)) {
-    if (typeof showToast === "function") showToast("Please enter a valid target price > 0 for checked alerts");
+  const peBelowEnabled = document.getElementById("caPeBelowEnabled").checked;
+  const peBelowVal = parseFloat(document.getElementById("caPeBelowVal").value) || 0;
+  const peAboveEnabled = document.getElementById("caPeAboveEnabled").checked;
+  const peAboveVal = parseFloat(document.getElementById("caPeAboveVal").value) || 0;
+
+  if (
+    (belowEnabled && belowPrice <= 0) ||
+    (aboveEnabled && abovePrice <= 0) ||
+    (peBelowEnabled && peBelowVal <= 0) ||
+    (peAboveEnabled && peAboveVal <= 0)
+  ) {
+    if (typeof showToast === "function") showToast("Please enter a valid target value > 0 for checked alerts");
     return;
   }
 
@@ -1697,14 +1750,18 @@ function saveCustomAlerts() {
     belowEnabled,
     belowPrice: belowEnabled ? belowPrice : 0,
     aboveEnabled,
-    abovePrice: aboveEnabled ? abovePrice : 0
+    abovePrice: aboveEnabled ? abovePrice : 0,
+    peBelowEnabled,
+    peBelowVal: peBelowEnabled ? peBelowVal : 0,
+    peAboveEnabled,
+    peAboveVal: peAboveEnabled ? peAboveVal : 0
   };
 
   saveState();
   if (typeof pushToGist === "function") pushToGist(false);
   document.getElementById("customAlertModal").style.display = "none";
   renderTable();
-  if (typeof showToast === "function") showToast("Saved custom price alerts for " + s.ticker);
+  if (typeof showToast === "function") showToast("Saved custom alerts for " + s.ticker);
 }
 
 function clearCustomAlerts() {
@@ -1859,15 +1916,17 @@ function renderTable() {
       saveState(); renderTable();
     });
 
-    const ca = s.customAlerts || {};
-    const hasAlert = (ca.belowEnabled && ca.belowPrice > 0) || (ca.aboveEnabled && ca.abovePrice > 0);
-    const curPrefix = activeTab === "US" ? "$" : "₹";
-    const alertTitleParts = [];
-    if (ca.belowEnabled && ca.belowPrice > 0) alertTitleParts.push(`Below ${curPrefix}${ca.belowPrice}`);
-    if (ca.aboveEnabled && ca.abovePrice > 0) alertTitleParts.push(`Above ${curPrefix}${ca.abovePrice}`);
-    const alertBtnTitle = hasAlert
-      ? `Active Alert: ${alertTitleParts.join(" • ")} (Click to edit)`
-      : "Set custom price alerts";
+  const ca = s.customAlerts || {};
+  const hasAlert = hasActiveCustomAlert(s);
+  const curPrefix = activeTab === "US" ? "$" : "₹";
+  const alertTitleParts = [];
+  if (ca.belowEnabled && ca.belowPrice > 0) alertTitleParts.push(`Price < ${curPrefix}${ca.belowPrice}`);
+  if (ca.aboveEnabled && ca.abovePrice > 0) alertTitleParts.push(`Price > ${curPrefix}${ca.abovePrice}`);
+  if (ca.peBelowEnabled && ca.peBelowVal > 0) alertTitleParts.push(`P/E < ${ca.peBelowVal}×`);
+  if (ca.peAboveEnabled && ca.peAboveVal > 0) alertTitleParts.push(`P/E > ${ca.peAboveVal}×`);
+  const alertBtnTitle = hasAlert
+    ? `Active Alerts: ${alertTitleParts.join(" • ")} (Click to edit)`
+    : "Set custom price & P/E alerts";
 
     tr.innerHTML = `
       <td>
@@ -2423,11 +2482,11 @@ function sortBy(k) {
   }
 
   if (k === "alerts") {
-    const hasCustomAlert = (item) => {
-      const ca = item.customAlerts || {};
-      return ((ca.belowEnabled && ca.belowPrice > 0) || (ca.aboveEnabled && ca.abovePrice > 0)) ? 1 : 0;
-    };
-    state[activeTab].sort((a, b) => (hasCustomAlert(b) - hasCustomAlert(a)) * (sortAsc ? 1 : -1));
+    state[activeTab].sort((a, b) => {
+      const va = hasActiveCustomAlert(a) ? 1 : 0;
+      const vb = hasActiveCustomAlert(b) ? 1 : 0;
+      return (vb - va) * (sortAsc ? 1 : -1);
+    });
     saveState();
     renderTable();
     return;
