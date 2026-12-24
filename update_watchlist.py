@@ -668,6 +668,23 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
             if new_price <= 0 or dcf <= 0:
                 continue
 
+            # Custom user-defined price alerts (stored in Secret Gist via private mode)
+            ca = stock.get("customAlerts") or {}
+            if new_price > 0 and isinstance(ca, dict):
+                below_on = bool(ca.get("belowEnabled"))
+                below_x = float(ca.get("belowPrice") or 0)
+                if below_on and below_x > 0 and new_price < below_x:
+                    alerts.append(
+                        f"🔔 [CUSTOM ALERT] {ticker} ({market}): Price {cur_sym}{new_price:,.2f} fell BELOW {cur_sym}{below_x:,.2f}"
+                    )
+
+                above_on = bool(ca.get("aboveEnabled"))
+                above_x = float(ca.get("abovePrice") or 0)
+                if above_on and above_x > 0 and new_price > above_x:
+                    alerts.append(
+                        f"🔔 [CUSTOM ALERT] {ticker} ({market}): Price {cur_sym}{new_price:,.2f} went ABOVE {cur_sym}{above_x:,.2f}"
+                    )
+            
             wacc = float((stock.get("dcfParams") or {}).get("wacc") or default_wacc)
             is_bank = bool((stock.get("magicParams") or {}).get("isBank"))
             roic = stock.get("roic")
