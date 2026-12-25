@@ -600,6 +600,8 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
         return
 
     new_triggers, active_buys, active_sells, dma_alerts = [], [], [], []
+    custom_alerts = []
+
     state_changed = False
 
     for market, cur_sym in [("US", "$"), ("INDIA", "₹")]:
@@ -671,37 +673,37 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
             if new_price <= 0 or dcf <= 0:
                 continue
 
-            # Custom user-defined price alerts (stored in Secret Gist via private mode)
+            # Custom user-defined price & P/E alerts (stored in Secret Gist via private mode)
             ca = stock.get("customAlerts") or {}
             if new_price > 0 and isinstance(ca, dict):
                 below_on = bool(ca.get("belowEnabled"))
                 below_x = float(ca.get("belowPrice") or 0)
                 if below_on and below_x > 0 and new_price < below_x:
-                    alerts.append(
-                        f"🔔 [CUSTOM ALERT] {ticker} ({market}): Price {cur_sym}{new_price:,.2f} fell BELOW {cur_sym}{below_x:,.2f}"
+                    custom_alerts.append(
+                        f"• {ticker} ({market}): Price {cur_sym}{new_price:,.2f} fell BELOW {cur_sym}{below_x:,.2f}"
                     )
 
                 above_on = bool(ca.get("aboveEnabled"))
                 above_x = float(ca.get("abovePrice") or 0)
                 if above_on and above_x > 0 and new_price > above_x:
-                    alerts.append(
-                        f"🔔 [CUSTOM ALERT] {ticker} ({market}): Price {cur_sym}{new_price:,.2f} went ABOVE {cur_sym}{above_x:,.2f}"
+                    custom_alerts.append(
+                        f"• {ticker} ({market}): Price {cur_sym}{new_price:,.2f} went ABOVE {cur_sym}{above_x:,.2f}"
                     )
-                        
+
             cur_pe = float((live_dcf_in or {}).get("trailingPE") or stock.get("trailingPE") or 0)
             if cur_pe > 0 and isinstance(ca, dict):
                 pe_below_on = bool(ca.get("peBelowEnabled"))
                 pe_below_x = float(ca.get("peBelowVal") or 0)
                 if pe_below_on and pe_below_x > 0 and cur_pe < pe_below_x:
-                    alerts.append(
-                        f"🔔 [CUSTOM P/E ALERT] {ticker} ({market}): P/E {cur_pe:.1f}× fell BELOW {pe_below_x:.1f}×"
+                    custom_alerts.append(
+                        f"• {ticker} ({market}): P/E {cur_pe:.1f}× fell BELOW {pe_below_x:.1f}×"
                     )
 
                 pe_above_on = bool(ca.get("peAboveEnabled"))
                 pe_above_x = float(ca.get("peAboveVal") or 0)
                 if pe_above_on and pe_above_x > 0 and cur_pe > pe_above_x:
-                    alerts.append(
-                        f"🔔 [CUSTOM P/E ALERT] {ticker} ({market}): P/E {cur_pe:.1f}× went ABOVE {pe_above_x:.1f}×"
+                    custom_alerts.append(
+                        f"• {ticker} ({market}): P/E {cur_pe:.1f}× went ABOVE {pe_above_x:.1f}×"
                     )
             
             wacc = float((stock.get("dcfParams") or {}).get("wacc") or default_wacc)
@@ -725,8 +727,6 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
             old_mos = ((dcf - old_price) / dcf) * 100
             new_mos = ((dcf - new_price) / dcf) * 100
 
-            #old_sig = "SELL" if (roic_breach or old_mos <= sell_threshold) else ("BUY" if old_mos >= buy_threshold else "HOLD")
-            #new_sig = "SELL" if (roic_breach or new_mos <= sell_threshold) else ("BUY" if new_mos >= buy_threshold else "HOLD")
             old_sig = "SELL" if (roic_breach or old_mos <= sell_threshold) else ("BUY" if old_mos >= buy_threshold else "HOLD")
             new_sig = "SELL" if (roic_breach or new_mos <= sell_threshold) else ("BUY" if new_mos >= buy_threshold else "HOLD")
 
@@ -811,6 +811,9 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
         return
 
     lines = []
+    if custom_alerts:
+        lines.append("\n🎯 CUSTOM PRICE & P/E ALERTS:")
+        lines.extend(custom_alerts)
     if new_triggers:
         lines.append("🔔 NEW SIGNAL SHIFTS:")
         lines.extend(new_triggers)
