@@ -4,8 +4,6 @@ on:
  schedule:
     # 3:45 AM IST (Mon-Fri) -> 22:15 UTC (Sun-Thu) [After US market close]
     - cron: '15 22 * * 0-4'
-    # 7:00 AM IST (Mon-Fri) -> 01:30 UTC (Mon-Fri) [Pre-India market open]
-    - cron: '30 1 * * 1-5'
     # 12:00 PM IST (Mon-Fri) -> 06:30 UTC (Mon-Fri) [India midday session]
     - cron: '30 6 * * 1-5'
     # 3:45 PM IST (Mon-Fri) -> 10:15 UTC (Mon-Fri) [After India market close]
