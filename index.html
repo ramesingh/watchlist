@@ -194,8 +194,12 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
   <div class="tab-tracker-row">
   <!-- Left: Market Tab Buttons -->
   <div class="tabs" style="margin-bottom:0">
-    <button class="tab-btn active" onclick="switchTab('US', this)">🇺🇸 US Stocks ($)</button>
-    <button class="tab-btn" onclick="switchTab('INDIA', this)">🇮🇳 India Stocks (₹)</button>
+    <button class="tab-btn active" onclick="switchTab('US', this)">
+      🇺🇸 US Stocks ($) <span id="usCountBadge" style="opacity:.85;font-weight:700">[0]</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('INDIA', this)">
+      🇮🇳 India Stocks (₹) <span id="indiaCountBadge" style="opacity:.85;font-weight:700">[0]</span>
+    </button>
     <button class="tab-btn" onclick="switchTab('GOLD', this)">🪙 Gold (IBJA)</button>
   </div>
 
@@ -1894,6 +1898,10 @@ function renderMarketTracker() {
 
 function renderTable() {
   renderMarketTracker();
+  const usBadge = document.getElementById("usCountBadge");
+  const inBadge = document.getElementById("indiaCountBadge");
+  if (usBadge) usBadge.textContent = `[${(state.US || []).length}]`;
+  if (inBadge) inBadge.textContent = `[${(state.INDIA || []).length}]`;
   if (activeTab === "GOLD") return renderGold();
   const tbody = document.getElementById("tableBody");
   tbody.innerHTML = "";
