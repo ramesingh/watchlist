@@ -1,11 +1,15 @@
 name: Update Watchlist Prices
 
 on:
-  schedule:
-    # Runs Monday–Friday at 6:30 PM IST (13:00 UTC) after NSE/BSE & IBJA close
-    - cron: "0 13 * * 1-5"
-    # Runs Monday–Friday at 2:00 AM IST (20:30 UTC) after US markets close
-    - cron: "30 20 * * 1-5"
+ schedule:
+    # 3:45 AM IST (Mon-Fri) -> 22:15 UTC (Sun-Thu) [After US market close]
+    - cron: '15 22 * * 0-4'
+    # 7:00 AM IST (Mon-Fri) -> 01:30 UTC (Mon-Fri) [Pre-India market open]
+    - cron: '30 1 * * 1-5'
+    # 12:00 PM IST (Mon-Fri) -> 06:30 UTC (Mon-Fri) [India midday session]
+    - cron: '30 6 * * 1-5'
+    # 3:45 PM IST (Mon-Fri) -> 10:15 UTC (Mon-Fri) [After India market close]
+    - cron: '15 10 * * 1-5'
   workflow_dispatch: # Allows manual runs from GitHub's Actions tab
     inputs:
       target_ticker:
