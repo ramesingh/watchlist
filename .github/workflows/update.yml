@@ -1,7 +1,7 @@
 name: Update Watchlist Prices
 
 on:
- schedule:
+  schedule:
     # 3:45 AM IST (Mon-Fri) -> 22:15 UTC (Sun-Thu) [After US market close]
     - cron: '15 22 * * 0-4'
     # 12:00 PM IST (Mon-Fri) -> 06:30 UTC (Mon-Fri) [India midday session]
