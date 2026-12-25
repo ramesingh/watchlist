@@ -1966,16 +1966,28 @@ function renderTable() {
       </td>
       <td class="editable" onclick="openBogleModal(${idx})" title="${(() => {
         const b = computeBogleFwd10Y(s);
-        return `Click to edit • Bogle Fwd ${b.years}Y: ${b.divY.toFixed(1)}% Div + ${b.earnG.toFixed(1)}% Growth ${b.specReturn >= 0 ? '+' : ''}${b.specReturn.toFixed(1)}% Valuation Reversion`;
+        const lockNote = (s.bogleParams && s.bogleParams.manualLock) ? " [🔒 Manual Override Locked]" : "";
+        return `Click to edit${lockNote} • Bogle Fwd ${b.years}Y: ${b.divY.toFixed(1)}% Div + ${b.earnG.toFixed(1)}% Growth ${b.specReturn >= 0 ? '+' : ''}${b.specReturn.toFixed(1)}% Valuation Reversion`;
       })()}">${(() => {
         if (!s.price || s.price <= 0 || !s.dcf || s.dcf <= 0) return `<span style="color:var(--muted)">N/A</span>`;
         const b = computeBogleFwd10Y(s);
+        const isLocked = Boolean(s.bogleParams && s.bogleParams.manualLock);
         const hurdle = activeTab === "US" ? 12 : 14;
         const color = b.total >= hurdle ? "var(--buy)" : (b.total >= 0 ? "var(--text)" : "var(--sell)");
-        return `<strong style="color:${color}">${b.total >= 0 ? "+" : ""}${b.total.toFixed(1)}%</strong>` +
+        const badge = isLocked ? ` <span style="font-size:.72rem;color:#f59e0b" title="Manual override locked">🔒</span>` : "";
+        return `<strong style="color:${color}">${b.total >= 0 ? "+" : ""}${b.total.toFixed(1)}%</strong>${badge}` +
                `<div style="font-size:.70rem;color:var(--muted)">${b.invReturn.toFixed(0)}% fund ${b.specReturn >= 0 ? "+" : ""}${b.specReturn.toFixed(1)}% val</div>`;
       })()}</td>
-      <td><span class="dcf-link" title="Click to adjust WACC, growth & DCF parameters" onclick="openDcfModal(${idx})">${fmtCur(s.dcf, activeTab)} ✎</span></td>
+      <td>${(() => {
+        const isDcfLocked = Boolean(s.dcfParams && s.dcfParams.manualLock);
+        const icon = isDcfLocked
+          ? `<span style="color:#f59e0b;font-size:.78rem">🔒</span>`
+          : `✎`;
+        const tip = isDcfLocked
+          ? "Manual DCF override locked (auto-refresh will not overwrite) • Click to edit"
+          : "Auto-calculated DCF • Click to adjust WACC, growth & DCF parameters";
+        return `<span class="dcf-link" title="${tip}" onclick="openDcfModal(${idx})">${fmtCur(s.dcf, activeTab)} ${icon}</span>`;
+      })()}</td>
       <td class="${mos >= 0 ? 'pos' : 'neg'}">${(mos >= 0 ? '+' : '') + mos.toFixed(1)}%</td>
       <td><span class="sig sig-${signal}" onclick="openAnalysisModal(${idx})" title="${reason} • Click for full framework analysis">${signal}</span></td>
       <td style="text-align:center">
