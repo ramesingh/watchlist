@@ -818,10 +818,10 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
         lines.append("🔔 NEW SIGNAL SHIFTS:")
         lines.extend(new_triggers)
     if active_buys:
-        lines.append("\n✅ BUY ZONE (Compounders: US ≥0% / IN ≥-10% MOS | Others: US ≥35% / IN ≥30%):")
+        lines.append("\n🟢 UNDERVALUED ZONE (Meets MOS Threshold):")
         lines.extend([f"• {b}" for b in active_buys])
     if active_sells:
-        lines.append("\n🚨 EXTREME SELL ZONE (Compounders ≤-100% / Others ≤-50% MOS or Decay):")
+        lines.append("\n🔴 OVERVALUED ZONE (Exceeds Upper Valuation Band / Decay):")
         lines.extend([f"• {s}" for s in active_sells])
     if dma_alerts:
         lines.append("\n📊 TECHNICAL ALERTS (50/200 DMA ±10% & 52W Range):")
