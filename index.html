@@ -2892,12 +2892,15 @@ setInterval(() => {
 (function updateVisitorCounter() {
   const el = document.getElementById("visitorCount");
   if (!el) return;
-  
+
+  const cfg = typeof getGistCfg === "function" ? getGistCfg() : {};
+  const isPrivateMode = Boolean(cfg && cfg.token);
   const countedKey = "wl_session_counted";
   const alreadyCounted = sessionStorage.getItem(countedKey);
+
   const ns = "ramesingh-watchlist-v1";
   const key = "visits";
-  const action = alreadyCounted ? "get" : "hit";
+  const action = (isPrivateMode || alreadyCounted) ? "get" : "hit";
   const endpoint = "https://abacus." + "jasoncameron.dev/" + action + "/" + ns + "/" + key;
 
   fetch(endpoint)
@@ -2905,11 +2908,11 @@ setInterval(() => {
     .then(data => {
       if (data && typeof data.value === "number") {
         el.textContent = data.value.toLocaleString("en-IN");
-        sessionStorage.setItem(countedKey, "1");
+        if (!isPrivateMode) sessionStorage.setItem(countedKey, "1");
       }
     })
-    .catch(() => { 
-      el.textContent = "—"; 
+    .catch(() => {
+      el.textContent = "—";
     });
 })();
 </script>
