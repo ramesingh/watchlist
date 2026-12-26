@@ -457,41 +457,51 @@ def get_usd_inr_rate():
     return 98.52
 
 def fetch_inflation_rates():
-    """Fetches latest YoY CPI Inflation (%) for US and India."""
+    """Fetches latest YoY CPI Inflation (%) for US (Official BLS API + TE fallback) and India (TE)."""
     out = {"US": None, "INDIA": None}
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
         "Accept-Language": "en-US,en;q=0.9"
     }
 
+    # 1. US CPI YoY (%) — Official US Bureau of Labor Statistics (BLS) Public API (No API key needed)
+    try:
+        bls_url = "/".join(["https:/", "api.bls" + ".gov", "publicAPI", "v1", "timeseries", "data", "CUUR0000SA0"])
+        res = requests.get(bls_url, headers=headers, timeout=15)
+        if res.status_code == 200:
+            series = res.json().get("Results", {}).get("series", [])
+            data_pts = series[0].get("data", []) if series else []
+            # Keep monthly rows (M01..M12), sorted newest -> oldest
+            monthly = [d for d in data_pts if d.get("period", "").startswith("M") and d.get("period") != "M13"]
+            if len(monthly) >= 13:
+                cur_val = float(monthly[0]["value"])
+                yr_ago_val = float(monthly[12]["value"])
+                if yr_ago_val > 0:
+                    yoy = ((cur_val / yr_ago_val) - 1.0) * 100.0
+                    period_lbl = f"{monthly[0].get('periodName', '')} {monthly[0].get('year', '')}".strip()
+                    out["US"] = {"rate": round(yoy, 2), "period": period_lbl or "Latest"}
+    except Exception as e:
+        print(f"US CPI BLS fetch warning: {e}")
+
     def _scrape_te_cpi(country_slug):
         try:
             url = "/".join(["https:/", "tradingeconomics" + ".com", country_slug, "inflation-cpi"])
             res = requests.get(url, headers=headers, timeout=15)
             if res.status_code == 200:
-                m = re.search(r"Inflation\s+Rate[^0-9]{0,120}\b([0-9]\.\d{1,2})\b", res.text, re.I | re.S)
+                # Check meta description first (most reliable across all countries)
+                m = re.search(r'name="description"\s+content="[^"]*?Inflation\s+Rate[^"]*?(\d+\.\d{1,2})\s*percent', res.text, re.I)
                 if not m:
-                    m = re.search(r'id="p"[^>]*>([0-9]\.\d{1,2})<', res.text)
+                    m = re.search(r"Inflation\s+Rate[^0-9]{0,160}\b(\d+\.\d{1,2})\b", res.text, re.I | re.S)
+                if not m:
+                    m = re.search(r'id="p"[^>]*>(\d+\.\d{1,2})<', res.text)
                 if m:
                     return {"rate": round(float(m.group(1)), 2), "period": "Latest"}
         except Exception as e:
             print(f"CPI fetch warning ({country_slug}): {e}")
         return None
 
-    # 1. US CPI YoY (%) — Primary: TradingEconomics, Secondary: FRED CPIAUCSL CSV
-    out["US"] = _scrape_te_cpi("united-states")
     if out["US"] is None:
-        try:
-            fred_url = "/".join(["https:/", "fred.stlouisfed" + ".org", "graph", "fredgraph.csv?id=CPIAUCSL"])
-            res = requests.get(fred_url, headers=headers, timeout=12)
-            if res.status_code == 200 and "CPIAUCSL" in res.text:
-                rows = [line.split(",") for line in res.text.strip().splitlines()[1:] if "," in line]
-                valid = [(r[0], float(r[1])) for r in rows if len(r) >= 2 and r[1] not in ("", ".")]
-                if len(valid) >= 13 and valid[-13][1] > 0:
-                    yoy = ((valid[-1][1] / valid[-13][1]) - 1.0) * 100.0
-                    out["US"] = {"rate": round(yoy, 2), "period": valid[-1][0][:7]}
-        except Exception as e:
-            print(f"US CPI FRED fallback warning: {e}")
+        out["US"] = _scrape_te_cpi("united-states")
 
     # 2. India CPI YoY (%)
     out["INDIA"] = _scrape_te_cpi("india")
