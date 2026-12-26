@@ -1,10 +1,10 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "25 Dec 2026, 05:14 PM IST",
+  "updated_at": "26 Dec 2026, 03:58 AM IST",
   "us_prices": {
     "GOOGL": 292.91,
-    "BRK.B": 587.84,
     "SNPS": 425.73,
-    "ANT": 157.05
+    "ANT": 157.05,
+    "BRK.B": 587.84
   },
   "india_prices": {
     "ABBOTINDIA": 26900.0,
@@ -13,6 +13,7 @@ window.LIVE_WATCHLIST_DATA = {
     "HDFCAMC": 2620.0,
     "NESTLEIND": 1281.5,
     "POLYCAB": 7085.0,
+    "DMART": 3430.0,
     "BAJFINANCE": 1075.0
   },
   "gold_sessions": [
@@ -48,7 +49,7 @@ window.LIVE_WATCHLIST_DATA = {
         "change": -245.6
       },
       "IN10Y": {
-        "price": 7.27,
+        "price": 7.25,
         "change": 0.0
       }
     },
@@ -74,23 +75,8 @@ window.LIVE_WATCHLIST_DATA = {
   "usd_inr": 92.8311,
   "dcfFundamentals": {
     "US": {
-      "SNPS": {
-        "baseFcf": 3.47,
-        "netCash": -7.22,
-        "shares": 0.19,
-        "divYield": 0.0,
-        "trailingPE": 103.58,
-        "growth": 15.1,
-        "revGrowth": 27.2,
-        "profGrowth": 41.96,
-        "roic": 4.4,
-        "tangible": "$-11.3B",
-        "ncav": "$-13.9B",
-        "magicParams": {
-          "ebit": 1.84,
-          "nwc": 2.29,
-          "nfa": 1.4
-        }
+      "BRK.B": {
+        "price": 587.84
       },
       "GOOGL": {
         "baseFcf": 112.34,
@@ -110,19 +96,23 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 261.82
         }
       },
-      "BRK.B": {
-        "baseFcf": 52.47,
-        "netCash": 903.66,
-        "shares": 2.125,
+      "SNPS": {
+        "baseFcf": 3.47,
+        "netCash": -7.22,
+        "shares": 0.19,
         "divYield": 0.0,
-        "trailingPE": 16.45,
-        "growth": 5.0,
-        "revGrowth": 5.62,
-        "profGrowth": 27.0,
-        "roic": 15.2,
-        "tangible": "$602.8B",
-        "ncav": null,
-        "magicParams": null
+        "trailingPE": 103.58,
+        "growth": 15.1,
+        "revGrowth": 27.2,
+        "profGrowth": 41.96,
+        "roic": 4.4,
+        "tangible": "$-11.3B",
+        "ncav": "$-13.9B",
+        "magicParams": {
+          "ebit": 1.84,
+          "nwc": 2.29,
+          "nfa": 1.4
+        }
       },
       "ANT": {
         "baseFcf": 4.47,
@@ -144,24 +134,6 @@ window.LIVE_WATCHLIST_DATA = {
       }
     },
     "INDIA": {
-      "HDFCAMC": {
-        "baseFcf": 2537.53,
-        "netCash": 6966.27,
-        "shares": 42.926,
-        "divYield": 2.06,
-        "trailingPE": 37.86,
-        "growth": 17.1,
-        "revGrowth": 15.86,
-        "profGrowth": 8.17,
-        "roic": 31.2,
-        "tangible": "\u20b99,215 Cr",
-        "ncav": "\u20b91,971 Cr",
-        "magicParams": {
-          "ebit": 3722.47,
-          "nwc": 2419.71,
-          "nfa": 260.88
-        }
-      },
       "ABBOTINDIA": {
         "baseFcf": 1319.22,
         "netCash": 3730.55,
@@ -178,6 +150,24 @@ window.LIVE_WATCHLIST_DATA = {
           "ebit": 2104.26,
           "nwc": 2294.12,
           "nfa": 333.36
+        }
+      },
+      "HDFCAMC": {
+        "baseFcf": 2537.53,
+        "netCash": 6966.27,
+        "shares": 42.926,
+        "divYield": 2.06,
+        "trailingPE": 37.86,
+        "growth": 17.1,
+        "revGrowth": 15.86,
+        "profGrowth": 8.17,
+        "roic": 31.2,
+        "tangible": "\u20b99,215 Cr",
+        "ncav": "\u20b91,971 Cr",
+        "magicParams": {
+          "ebit": 3722.47,
+          "nwc": 2419.71,
+          "nfa": 260.88
         }
       },
       "ITC": {
@@ -250,6 +240,24 @@ window.LIVE_WATCHLIST_DATA = {
           "ebit": 66714.0,
           "nwc": 74791.0,
           "nfa": 25100.0
+        }
+      },
+      "DMART": {
+        "baseFcf": null,
+        "netCash": -4064.74,
+        "shares": 65.233,
+        "divYield": 0.0,
+        "trailingPE": 71.73,
+        "growth": 11.4,
+        "revGrowth": 16.87,
+        "profGrowth": 2.94,
+        "roic": 10.8,
+        "tangible": "\u20b924,348 Cr",
+        "ncav": "\u20b92,416 Cr",
+        "magicParams": {
+          "ebit": 4223.39,
+          "nwc": 3695.52,
+          "nfa": 21268.32
         }
       },
       "BAJFINANCE": {
