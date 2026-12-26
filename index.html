@@ -1066,7 +1066,7 @@ async function pushToGist(notify = false) {
   }
 }
 
-async function pullFromGist(notify = false) {
+/*async function pullFromGist(notify = false) {
   const c = getGistCfg();
   if (!c.token || !c.gistId) return;
 
@@ -1110,12 +1110,71 @@ async function pullFromGist(notify = false) {
   } catch (e) {
     if (notify) showToast("Gist pull error: " + e.message);
   }
+}*/
+async function pullFromGist(notify = false) {
+  const c = getGistCfg();
+  if (!c.token || !c.gistId) return;
+
+  // Pause background auto-pull while typing in search or editing inside a modal
+  const activeTag = document.activeElement && document.activeElement.tagName;
+  const modalOpen = [...document.querySelectorAll(".modal-bg")].some(m => m.style.display === "flex");
+  if (!notify && (activeTag === "INPUT" || modalOpen)) return;
+
+  try {
+    const res = await fetch(`${GIST_API}/${c.gistId}?t=${Date.now()}`, {
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": "token " + c.token
+      },
+      cache: "no-store"
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    const raw = data.files && data.files["watchlist_state.json"] && data.files["watchlist_state.json"].content;
+    if (!raw) return;
+
+    const parsed = JSON.parse(raw);
+
+    // Skip full re-render if cloud Gist matches local state, but still refresh the timestamp pill
+    if (raw === lastSyncedHash || raw === JSON.stringify(state, null, 2)) {
+      lastSyncedHash = raw;
+      const pill = document.getElementById("syncStatus");
+      const ts = (parsed && parsed.updated_at) || (window.LIVE_WATCHLIST_DATA && window.LIVE_WATCHLIST_DATA.updated_at);
+      if (pill && ts) pill.textContent = "Live Sync: " + ts;
+      if (notify) showToast("Already up to date!");
+      return;
+    }
+
+    if ((!parsed.US || parsed.US.length === 0) && (!parsed.INDIA || parsed.INDIA.length === 0)) {
+      await pushToGist(notify);
+      return;
+    }
+
+    state = parsed;
+    lastSyncedHash = raw;
+    if (typeof backfillCatalogFields === "function") backfillCatalogFields();
+    saveState(true);
+    applyLiveData();
+
+    const pill = document.getElementById("syncStatus");
+    const ts = (parsed && parsed.updated_at) || (window.LIVE_WATCHLIST_DATA && window.LIVE_WATCHLIST_DATA.updated_at);
+    if (pill && ts) pill.textContent = "Live Sync: " + ts;
+
+    renderTable();
+    showToast(notify ? "Pulled latest watchlist from Secret Gist!" : "Synced latest changes from other device!");
+  } catch (e) {
+    if (notify) showToast("Gist pull error: " + e.message);
+  }
 }
 
 function applyLiveData() {
   if (!window.LIVE_WATCHLIST_DATA) return;
   const d = window.LIVE_WATCHLIST_DATA;
-  document.getElementById("syncStatus").textContent = "Live Sync: " + d.updated_at;
+  //document.getElementById("syncStatus").textContent = "Live Sync: " + d.updated_at;
+  const pill = document.getElementById("syncStatus");
+  if (pill && d.updated_at) {
+    pill.textContent = "Live Sync: " + d.updated_at;
+  }
 
   const syncRow = (row, m, map) => {
     if (map && map[row.ticker]) row.price = map[row.ticker];
@@ -1173,6 +1232,7 @@ function applyLiveData() {
   renderMarketTracker();
 }
 
+/*
 async function fetchLatestLiveDataJs() {
   // Fetch directly from ://githubusercontent.com to bypass GitHub Pages 60s CDN cache
   const rawUrl = window.location.protocol + "//raw.githubusercontent" + ".com/ramesingh/watchlist/main/live_data.js?t=" + Date.now();
@@ -1198,6 +1258,52 @@ async function fetchLatestLiveDataJs() {
     s.id = "liveDataScript";
     s.src = "live_data.js?t=" + Date.now();
     s.onload = () => { applyLiveData(); renderTable(); resolve(true); };
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+}*/
+async function fetchLatestLiveDataJs() {
+  // Fetch directly from https://githubusercontent.com with no-store to bypass GitHub Pages 60s CDN cache
+  const rawUrl = window.location.protocol + "//raw.githubusercontent" + ".com/ramesingh/watchlist/main/live_data.js?t=" + Date.now();
+
+  try {
+    const res = await fetch(rawUrl, { cache: "no-store" });
+    if (res.ok) {
+      const code = await res.text();
+      const oldDyn = document.getElementById("dynamicLiveDataScript");
+      if (oldDyn) oldDyn.remove();
+      const s = document.createElement("script");
+      s.id = "dynamicLiveDataScript";
+      s.textContent = code;
+      document.head.appendChild(s);
+
+      applyLiveData();
+      const pill = document.getElementById("syncStatus");
+      const ts = window.LIVE_WATCHLIST_DATA && window.LIVE_WATCHLIST_DATA.updated_at;
+      if (pill && ts) pill.textContent = "Live Sync: " + ts;
+
+      renderTable();
+      if (typeof renderMarketTracker === "function") renderMarketTracker();
+      return true;
+    }
+  } catch (e) {}
+
+  // Fallback to local/Pages live_data.js
+  return new Promise(resolve => {
+    const oldScript = document.getElementById("liveDataScript");
+    if (oldScript) oldScript.remove();
+    const s = document.createElement("script");
+    s.id = "liveDataScript";
+    s.src = "live_data.js?t=" + Date.now();
+    s.onload = () => {
+      applyLiveData();
+      const pill = document.getElementById("syncStatus");
+      const ts = window.LIVE_WATCHLIST_DATA && window.LIVE_WATCHLIST_DATA.updated_at;
+      if (pill && ts) pill.textContent = "Live Sync: " + ts;
+      renderTable();
+      if (typeof renderMarketTracker === "function") renderMarketTracker();
+      resolve(true);
+    };
     s.onerror = () => resolve(false);
     document.head.appendChild(s);
   });
