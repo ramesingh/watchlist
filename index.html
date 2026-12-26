@@ -208,8 +208,15 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
 
   <!-- Right: Unified 4-Slot Market Tracker Box -->
   <div id="mktTrackerBox" class="mkt-tracker-box">
-    <div id="mktTrackerTitle" style="font-size:0.68rem;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:3px">
-      US Market Tracker
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--border);padding-bottom:3px">
+      <span id="mktTrackerTitle" style="font-size:0.68rem;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--accent)">
+        India Market Tracker
+      </span>
+      <a id="mktFxBadge" href="https://rbi.org.in" target="_blank" rel="noopener noreferrer"
+         title="Official FBIL / RBI Reference Rate (Click to open RBI Reference Rate Archive)"
+         style="font-size:0.69rem;font-weight:600;color:var(--muted);text-decoration:none">
+        USD/INR: —
+      </a>
     </div>
     <div class="mkt-slots">
       <a id="mktSlot1" class="mkt-slot" href="#" target="_blank" rel="noopener noreferrer"></a>
@@ -1898,6 +1905,17 @@ function renderMarketTracker() {
   const s2 = document.getElementById("mktSlot2");
   const s3 = document.getElementById("mktSlot3");
   const s4 = document.getElementById("mktSlot4");
+
+  const fxEl = document.getElementById("mktFxBadge");
+  if (fxEl) {
+    const liveFx = Number(d.usd_inr) || 0;
+    fxEl.innerHTML = liveFx > 0
+      ? `USD/INR: <strong style="color:var(--text)">₹${liveFx.toFixed(2)}</strong>`
+      : `USD/INR: <strong style="color:var(--text)">₹92.37</strong>`;
+    fxEl.title = liveFx > 0
+      ? `Official FBIL / RBI Reference Rate: ₹${liveFx.toFixed(4)} per USD (Click to open RBI Archive)`
+      : "Estimated USD/INR Reference Rate (Click to open RBI Archive)";
+  }
 
   if (activeTab === "US") {
     document.getElementById("mktTrackerTitle").textContent = "US Market Tracker";
