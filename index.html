@@ -193,13 +193,13 @@ body.private-mode .pro-only {
       <div class="subtitle">Click any <strong>Price</strong> to edit inline • Click any <strong>DCF Value</strong> to open the interactive DCF model • Drag ⋮⋮ rows to reorder</div>
     </div>
     <div class="header-right">
-    <div class="status-pill" id="syncStatus">Saved Locally • Snapshot: 21 Nov 2026</div>
-     <button class="btn-refresh" id="refreshBtn" onclick="refreshLivePrices()">↻ Refresh Live Prices</button>
-     <button class="btn" id="syncBtn" style="display:none" title="Cross-Device Gist Sync" onclick="openGistModal()">☁ Sync</button>
-     <a id="proWaitlistBtn" href="https://tally.so" target="_blank" rel="noopener noreferrer"
-      style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;text-decoration:none;padding:7px 13px;border-radius:8px;font-weight:600;font-size:.82rem;white-space:nowrap">
-      🚀 Join Pro Waitlist
-     </a>
+      <div class="status-pill" id="syncStatus">Saved Locally • Snapshot: 21 Nov 2026</div>
+      <button class="btn-refresh" id="refreshBtn" style="display:none" onclick="refreshLivePrices()">↻ Refresh Live Prices</button>
+      <button class="btn" id="syncBtn" style="display:none" title="Cross-Device Gist Sync" onclick="openGistModal()">☁ Sync</button>
+      <a id="proWaitlistBtn" href="https://tally.so" target="_blank" rel="noopener noreferrer"
+         style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;text-decoration:none;padding:7px 13px;border-radius:8px;font-weight:600;font-size:.82rem;white-space:nowrap">
+        🚀 Join Pro Waitlist
+      </a>
     </div>
   </header>
 
@@ -986,9 +986,11 @@ function getGistCfg() {
 
   const proBtn = document.getElementById("proWaitlistBtn");
   const syncBtn = document.getElementById("syncBtn");
+  const refreshBtn = document.getElementById("refreshBtn");
+  // if (proBtn) proBtn.style.display = isPrivateMode ? "none" : "inline-block";
   if (proBtn) proBtn.style.display = "inline-block"; // Temporarily visible in private mode for testing
   if (syncBtn) syncBtn.style.display = isPrivateMode ? "inline-block" : "none";
-
+  if (refreshBtn) refreshBtn.style.display = isPrivateMode ? "inline-block" : "none";
   return c;
 }
 
