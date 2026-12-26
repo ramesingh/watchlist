@@ -569,35 +569,6 @@ def main():
         except Exception as e:
             print(f"Existing live_data.js merge read warning: {e}")
 
-    '''
-    if target_ticker and existing_payload:
-        final_us = existing_payload.get("us_prices", {})
-        final_us.update(us_prices)
-        final_in = existing_payload.get("india_prices", {})
-        final_in.update(india_prices)
-        final_dcf = existing_payload.get("dcfFundamentals", {"US": {}, "INDIA": {}})
-        for m_key in ("US", "INDIA"):
-            final_dcf.setdefault(m_key, {}).update(dcf_fundamentals.get(m_key, {}))
-        gold_sessions = existing_payload.get("gold_sessions", [])
-        final_indices = existing_payload.get("market_indices", {"INDIA": {}, "US": {}})
-    else:
-        update_nse_symbol_catalog()
-        print("Fetching IBJA 24K Gold rates & SENSEX/NIFTY 50 indices...")
-        gold_sessions = fetch_ibja_gold()
-        final_indices = fetch_market_indices()
-        final_us, final_in, final_dcf = us_prices, india_prices, dcf_fundamentals
-
-    usd_inr = get_usd_inr_rate()
-    payload = {
-        "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
-        "us_prices": final_us,
-        "india_prices": final_in,
-        "gold_sessions": gold_sessions,
-        "market_indices": final_indices,
-        "usd_inr": usd_inr,
-        "dcfFundamentals": final_dcf
-    }
-    '''
     if target_ticker and existing_payload:
         final_us = existing_payload.get("us_prices", {})
         final_us.update(us_prices)
@@ -618,9 +589,11 @@ def main():
         final_us, final_in, final_dcf = us_prices, india_prices, dcf_fundamentals
 
     usd_inr = get_usd_inr_rate()
+    
+    ist_now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)
 
     payload = {
-        "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
+        "updated_at": ist_now.strftime("%d %b %Y, %I:%M %p IST"),
         "us_prices": final_us,
         "india_prices": final_in,
         "gold_sessions": gold_sessions,
