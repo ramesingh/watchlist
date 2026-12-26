@@ -208,15 +208,23 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
 
   <!-- Right: Unified 4-Slot Market Tracker Box -->
   <div id="mktTrackerBox" class="mkt-tracker-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--border);padding-bottom:3px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--border);padding-bottom:3px;flex-wrap:wrap">
       <span id="mktTrackerTitle" style="font-size:0.68rem;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--accent)">
         India Market Tracker
       </span>
-      <a id="mktFxBadge" href="https://rbi.org.in" target="_blank" rel="noopener noreferrer"
-         title="Official FBIL / RBI Reference Rate (Click to open RBI Reference Rate Archive)"
-         style="font-size:0.69rem;font-weight:600;color:var(--muted);text-decoration:none">
-        USD/INR: —
-      </a>
+      <div style="display:flex;align-items:center;gap:8px">
+        <a id="mktCpiBadge" href="https://tradingeconomics.com" target="_blank" rel="noopener noreferrer"
+           title="Latest YoY CPI Inflation Rate"
+           style="font-size:0.69rem;font-weight:600;color:var(--muted);text-decoration:none">
+          CPI: —
+        </a>
+        <span style="color:var(--border)">|</span>
+        <a id="mktFxBadge" href="https://rbi.org.in" target="_blank" rel="noopener noreferrer"
+           title="Official FBIL / RBI Reference Rate"
+           style="font-size:0.69rem;font-weight:600;color:var(--muted);text-decoration:none">
+          USD/INR: —
+        </a>
+      </div>
     </div>
     <div class="mkt-slots">
       <a id="mktSlot1" class="mkt-slot" href="#" target="_blank" rel="noopener noreferrer"></a>
@@ -2084,6 +2092,26 @@ function renderMarketTracker() {
     fxEl.title = liveFx > 0
       ? `Official FBIL / RBI Reference Rate: ₹${liveFx.toFixed(4)} per USD (Click to open RBI Archive)`
       : "Estimated USD/INR Reference Rate (Click to open RBI Archive)";
+  }
+    
+  const cpiEl = document.getElementById("mktCpiBadge");
+  if (cpiEl) {
+    const infAll = d.inflation || {};
+    const infData = activeTab === "US" ? infAll.US : infAll.INDIA;
+    const rate = infData && infData.rate != null ? Number(infData.rate) : null;
+    if (activeTab === "US") {
+      cpiEl.href = "https://stlouisfed.org";
+      cpiEl.innerHTML = rate != null
+        ? `US CPI: <strong style="color:var(--text)">${rate.toFixed(2)}%</strong>`
+        : `US CPI: <strong style="color:var(--text)">—</strong>`;
+      cpiEl.title = `US YoY CPI Inflation (${infData?.period || "Latest"}) • Click for FRED CPI data`;
+    } else {
+      cpiEl.href = "https://tradingeconomics.com";
+      cpiEl.innerHTML = rate != null
+        ? `India CPI: <strong style="color:var(--text)">${rate.toFixed(2)}%</strong>`
+        : `India CPI: <strong style="color:var(--text)">—</strong>`;
+      cpiEl.title = `India YoY CPI Inflation (${infData?.period || "Latest"}) • Click for MOSPI/CPI details`;
+    }
   }
 
   if (activeTab === "US") {
