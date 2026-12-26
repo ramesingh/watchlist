@@ -175,6 +175,14 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
     padding-left: 10px;
   }
 }
+/* Hide Pro / Private-only columns by default for public visitors */
+.pro-only {
+  display: none;
+}
+
+body.private-mode .pro-only {
+  display: table-cell;
+}
 </style>
 </head>
 <body>
@@ -269,12 +277,14 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
             <th onclick="sortBy('tangible')">Tangible Assets</th>
             <th onclick="sortBy('ncav')">Net Current Asset Val</th>
             <th onclick="sortBy('fcf')">Free Cash Flow</th>
-            <th onclick="sortBy('magic')" title="Sort by Joel Greenblatt Magic Formula (ROC Rank + Earnings Yield Rank)">Magic Formula ✎</th>
-            <th onclick="sortBy('ses')" style="cursor:pointer" title="Sort by Nick Sleep Scale Economies Shared Score (0-100)">Scale Econ (SES) ✎</th>
-            <th onclick="sortBy('fwd10y')" style="cursor:pointer" title="Sort by Bogle Forward 10Y Expected CAGR">Fwd 10Y CAGR ✎</th>
+            <!-- Core Public + Private Columns -->
             <th onclick="sortBy('dcf')">DCF Value ✎</th>
             <th onclick="sortBy('mos')">Margin of Safety</th>
             <th onclick="sortBy('signal')">Advice</th>
+            <!-- Grouped Pro / Private-Only Columns (Single Switch via .pro-only) -->
+            <th onclick="sortBy('magic')" title="Sort by Joel Greenblatt Magic Formula (ROC Rank + Earnings Yield Rank)">Magic Formula ✎</th>
+            <th onclick="sortBy('ses')" style="cursor:pointer" title="Sort by Nick Sleep Scale Economies Shared Score (0-100)">Scale Econ (SES) ✎</th>
+            <th onclick="sortBy('fwd10y')" style="cursor:pointer" title="Sort by Bogle Forward 10Y Expected CAGR">Fwd 10Y CAGR ✎</th>
             <th onclick="sortBy('alerts')" style="cursor:pointer" title="Sort by stocks with active custom alerts">Alerts</th>
           </tr>
         </thead>
@@ -964,19 +974,6 @@ function saveState(skipCloud = false) {
   if (!skipCloud) scheduleGistPush();
 }
 
-/*function getGistCfg() {
-  const c = JSON.parse(localStorage.getItem("wl_gist_cfg") || "{}");
-  if (c.token) c.token = c.token.replace(/[^\x21-\x7E]/g, "");
-  if (c.gistId) c.gistId = c.gistId.replace(/[^a-zA-Z0-9]/g, "");
-
-  const isPrivateMode = Boolean(c.token);
-  const proBtn = document.getElementById("proWaitlistBtn");
-  const syncBtn = document.getElementById("syncBtn");
-  if (proBtn) proBtn.style.display = isPrivateMode ? "none" : "inline-block";
-  if (syncBtn) syncBtn.style.display = isPrivateMode ? "inline-block" : "none";
-
-  return c;
-}*/
 /* Once you finish testing your Google Form link, simply change "inline-block" back to isPrivateMode ? "none" : "inline-block" to hide it from your private workspace again.*/
 function getGistCfg() {
   const c = JSON.parse(localStorage.getItem("wl_gist_cfg") || "{}");
@@ -984,6 +981,8 @@ function getGistCfg() {
   if (c.gistId) c.gistId = c.gistId.replace(/[^a-zA-Z0-9]/g, "");
 
   const isPrivateMode = Boolean(c.token);
+  document.body.classList.toggle("private-mode", isPrivateMode);
+
   const proBtn = document.getElementById("proWaitlistBtn");
   const syncBtn = document.getElementById("syncBtn");
   if (proBtn) proBtn.style.display = "inline-block"; // Temporarily visible in private mode for testing
@@ -2255,6 +2254,21 @@ function renderTable() {
       <td>${s.tangible}</td>
       <td>${s.ncav}</td>
       <td>${s.fcf}</td>
+      
+      <!-- Core Valuation Columns -->
+      <td>${(() => {
+        const isDcfLocked = Boolean(s.dcfParams && s.dcfParams.manualLock);
+        const icon = isDcfLocked
+          ? `<span style="color:#f59e0b;font-size:.78rem">🔒</span>`
+          : `✎`;
+        const tip = isDcfLocked
+          ? "Manual DCF override locked (auto-refresh will not overwrite) • Click to edit"
+          : "Auto-calculated DCF • Click to adjust WACC, growth & DCF parameters";
+        return `<span class="dcf-link" title="${tip}" onclick="openDcfModal(${idx})">${fmtCur(s.dcf, activeTab)} ${icon}</span>`;
+      })()}</td>
+      <td class="${mos >= 0 ? 'pos' : 'neg'}">${(mos >= 0 ? '+' : '') + mos.toFixed(1)}%</td>
+      <td><span class="sig sig-${signal}" onclick="openAnalysisModal(${idx})" title="${reason} • Click for mathematical framework breakdown">${formatZoneLabel(signal)}</span></td>
+      <!-- Grouped Pro / Private-Only Columns -->
       <td class="editable" onclick="openMagicModal(${idx})" title="Click to view/edit EBIT, Net Working Capital & Net Fixed Assets">
   ${mf && mf.valid
     ? `<strong>#${mf.rank}</strong> <span style="font-size:.76rem;color:var(--muted)">(ROC ${mf.roc.toFixed(0)}% • EY ${mf.ey.toFixed(1)}%)</span>`
@@ -2285,18 +2299,6 @@ function renderTable() {
         return `<strong style="color:${color}">${b.total >= 0 ? "+" : ""}${b.total.toFixed(1)}%</strong>${realTag}${badge}` +
                `<div style="font-size:.70rem;color:var(--muted)">${b.invReturn.toFixed(0)}% fund ${b.specReturn >= 0 ? "+" : ""}${b.specReturn.toFixed(1)}% val</div>`;
       })()}</td>
-      <td>${(() => {
-        const isDcfLocked = Boolean(s.dcfParams && s.dcfParams.manualLock);
-        const icon = isDcfLocked
-          ? `<span style="color:#f59e0b;font-size:.78rem">🔒</span>`
-          : `✎`;
-        const tip = isDcfLocked
-          ? "Manual DCF override locked (auto-refresh will not overwrite) • Click to edit"
-          : "Auto-calculated DCF • Click to adjust WACC, growth & DCF parameters";
-        return `<span class="dcf-link" title="${tip}" onclick="openDcfModal(${idx})">${fmtCur(s.dcf, activeTab)} ${icon}</span>`;
-      })()}</td>
-      <td class="${mos >= 0 ? 'pos' : 'neg'}">${(mos >= 0 ? '+' : '') + mos.toFixed(1)}%</td>
-      <td><span class="sig sig-${signal}" onclick="openAnalysisModal(${idx})" title="${reason} • Click for mathematical framework breakdown">${formatZoneLabel(signal)}</span></td>
       <td style="text-align:center">
         <button onclick="openCustomAlertModal(${idx})" title="${alertBtnTitle}" style="background:${hasAlert ? 'rgba(99,102,241,0.18)' : 'transparent'};border:1px solid ${hasAlert ? 'var(--accent)' : 'var(--border)'};color:${hasAlert ? 'var(--accent)' : 'var(--muted)'};border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.82rem">🔔${hasAlert ? ' ✓' : ''}</button>
       </td>
