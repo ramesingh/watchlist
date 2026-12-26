@@ -2896,9 +2896,8 @@ setInterval(() => {
   const alreadyCounted = sessionStorage.getItem(countedKey);
   const ns = "ramesingh-watchlist-v1";
   const key = "visits";
-  const endpoint = alreadyCounted
-    ? `https://jasoncameron.dev{ns}/${key}`
-    : `https://jasoncameron.dev{ns}/${key}`;
+  const action = alreadyCounted ? "get" : "hit";
+  const endpoint = `https://jasoncameron.dev{action}/${ns}/${key}`;
 
   fetch(endpoint)
     .then(r => r.ok ? r.json() : null)
