@@ -2281,9 +2281,9 @@ function renderTable() {
         const hurdle = activeTab === "US" ? 12 : 14;
         const color = b.total >= hurdle ? "var(--buy)" : (b.total >= 0 ? "var(--text)" : "var(--sell)");
         const badge = isLocked ? ` <span style="font-size:.72rem;color:#f59e0b" title="Manual override locked">🔒</span>` : "";
-        const realTag = cpiRate > 0 ? ` • <span style="color:${realRet >= 4 ? 'var(--buy)' : (realRet < 0 ? 'var(--sell)' : 'var(--muted)')}">${realRet >= 0 ? '+' : ''}${realRet.toFixed(1)}% real</span>` : "";
-        return `<strong style="color:${color}">${b.total >= 0 ? "+" : ""}${b.total.toFixed(1)}%</strong>${badge}` +
-               `<div style="font-size:.70rem;color:var(--muted)">${b.invReturn.toFixed(0)}% fund ${b.specReturn >= 0 ? "+" : ""}${b.specReturn.toFixed(1)}% val${realTag}</div>`;
+        const realTag = cpiRate > 0 ? ` <span style="font-size:.78rem;font-weight:600;color:${realRet >= 4 ? 'var(--buy)' : (realRet < 0 ? 'var(--sell)' : 'var(--muted)')}">(${realRet >= 0 ? '+' : ''}${realRet.toFixed(1)}% real)</span>` : "";
+        return `<strong style="color:${color}">${b.total >= 0 ? "+" : ""}${b.total.toFixed(1)}%</strong>${realTag}${badge}` +
+               `<div style="font-size:.70rem;color:var(--muted)">${b.invReturn.toFixed(0)}% fund ${b.specReturn >= 0 ? "+" : ""}${b.specReturn.toFixed(1)}% val</div>`;
       })()}</td>
       <td>${(() => {
         const isDcfLocked = Boolean(s.dcfParams && s.dcfParams.manualLock);
