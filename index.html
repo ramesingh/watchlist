@@ -291,15 +291,58 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
       </table>
     </div>
   </div>
-  <!-- SEBI-Safe Educational Disclaimer Footer -->
-  <footer style="margin-top:24px;padding:14px 10px;border-top:1px solid var(--border);font-size:.76rem;color:var(--muted);text-align:center;line-height:1.6">
-  <div style="margin-bottom:6px">
-    👁️ Total Visitors: <strong id="visitorCount" style="color:var(--text)">—</strong>
+  <!-- AdSense-Ready Educational Methodology Guide -->
+   <section id="methodologySection" style="margin-top:32px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:12px;line-height:1.65;font-size:.86rem;color:var(--text)">
+   <h2 style="margin:0 0 10px;font-size:1.1rem;color:var(--accent)">How This Multi-Framework Valuation Matrix Works</h2>
+   <p style="color:var(--muted);margin:0 0 16px">
+    This interactive equity research workbench combines four time-tested fundamental investing frameworks into a single customizable dashboard for both US (NYSE/NASDAQ) and Indian (NSE/BSE) markets.
+   </p>
+
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+    <div style="background:var(--bg);padding:14px;border-radius:8px;border:1px solid var(--border)">
+      <h3 style="margin:0 0 6px;font-size:.94rem;color:var(--buy)">1. Two-Stage Discounted Cash Flow (DCF)</h3>
+      <p style="margin:0;color:var(--muted);font-size:.82rem">
+        Intrinsic value is calculated by projecting 5 years of Free Cash Flow (FCF) using a conservative, revenue-anchored growth rate (capped with a 20% haircut and TTM slowdown guardrails), discounted at your chosen Weighted Average Cost of Capital (WACC), plus a perpetual terminal value and balance-sheet Net Cash.
+      </p>
+    </div>
+
+    <div style="background:var(--bg);padding:14px;border-radius:8px;border:1px solid var(--border)">
+      <h3 style="margin:0 0 6px;font-size:.94rem;color:var(--accent)">2. Buffett Moat &amp; ROIC Quality Tiers</h3>
+      <p style="margin:0;color:var(--muted);font-size:.82rem">
+        Businesses generating Return on Invested Capital (ROIC) ≥ 20% alongside positive earnings or top-line expansion are classified as Quality Compounders. Because durable moats compound intrinsic value over time, they receive a wider Margin of Safety tolerance band than capital-intensive cyclicals.
+      </p>
+    </div>
+
+    <div style="background:var(--bg);padding:14px;border-radius:8px;border:1px solid var(--border)">
+      <h3 style="margin:0 0 6px;font-size:.94rem;color:#f59e0b">3. Greenblatt’s Magic Formula Rank</h3>
+      <p style="margin:0;color:var(--muted);font-size:.82rem">
+        Non-financial companies are ranked within each market by combining two metrics: <strong>Return on Capital</strong> (EBIT divided by Net Working Capital + Net Fixed Assets) and <strong>Earnings Yield</strong> (EBIT divided by Enterprise Value), surfacing efficient businesses trading at reasonable operating multiples.
+      </p>
+    </div>
+
+    <div style="background:var(--bg);padding:14px;border-radius:8px;border:1px solid var(--border)">
+      <h3 style="margin:0 0 6px;font-size:.94rem;color:var(--text)">4. John Bogle’s Forward 10Y Expected Return</h3>
+      <p style="margin:0;color:var(--muted);font-size:.82rem">
+        Estimates annualized 10-year expected return by summing <strong>Fundamental Investment Return</strong> (Dividend Yield + Sustainable Earnings Growth) and <strong>Speculative Return</strong> (annualized 10-year valuation mean-reversion toward intrinsic DCF value).
+      </p>
+    </div>
+   </div>
+ </section>
+
+ <!-- Footer with Visitor Counter, Privacy Link & SEBI-Safe Disclaimer -->
+ <footer style="margin-top:20px;padding:16px 10px;border-top:1px solid var(--border);font-size:.76rem;color:var(--muted);text-align:center;line-height:1.6">
+  <div style="margin-bottom:6px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap">
+    <span>👁️ Total Visitors: <strong id="visitorCount" style="color:var(--text)">—</strong></span>
+    <span>•</span>
+    <a href="#methodologySection" style="color:var(--muted);text-decoration:none">Methodology</a>
+    <span>•</span>
+    <a href="#privacyModal" onclick="document.getElementById('privacyModal').style.display='flex';return false;" style="color:var(--accent);text-decoration:none;font-weight:600">Privacy Policy &amp; Terms</a>
   </div>
   <div>
     <strong>Disclaimer:</strong> This tool is an educational financial modeling &amp; screening calculator. All valuation zones (<em>Undervalued</em>, <em>Fair Value</em>, <em>Overvalued</em>) are mathematical outputs of user-adjustable DCF and ROIC formulas and do not constitute SEBI-registered investment advice or buy/sell recommendations.
   </div>
-  </footer>
+ </footer>
+
 </div>
 
 <div id="magicModal" class="modal-bg">
@@ -506,6 +549,41 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
         <button onclick="document.getElementById('customAlertModal').style.display='none'" style="background:transparent;border:1px solid var(--border);color:var(--text);padding:7px 11px;border-radius:6px;cursor:pointer;font-size:.83rem">Cancel</button>
         <button onclick="saveCustomAlerts()" style="background:var(--accent);border:none;color:#fff;padding:7px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:.83rem">Save Alerts</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="privacyModal">
+  <div class="modal" style="max-width:540px;max-height:85vh;overflow-y:auto;line-height:1.6;font-size:.84rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:8px">
+      <h3 style="margin:0">Privacy Policy &amp; Terms of Use</h3>
+      <button onclick="document.getElementById('privacyModal').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer">✕</button>
+    </div>
+
+    <p style="color:var(--muted);margin-top:0"><strong>Last Updated:</strong> December 2026</p>
+
+    <h4 style="margin:12px 0 4px;color:var(--accent)">1. Local Browser Storage</h4>
+    <p style="margin:0 0 10px;color:var(--muted)">
+      Custom watchlist edits, DCF assumptions, and alert thresholds are stored locally in your browser using <code>localStorage</code>. We do not collect or store your personal portfolio holdings on our servers unless you explicitly configure your own private sync token.
+    </p>
+
+    <h4 style="margin:12px 0 4px;color:var(--accent)">2. Cookies &amp; Third-Party Advertising (Google AdSense)</h4>
+    <p style="margin:0 0 10px;color:var(--muted)">
+      This website may use third-party vendors, including Google, which use cookies (such as the DoubleClick cookie) to serve ads based on a user's prior visits to this website or other websites. Users may opt out of personalized advertising by visiting <a href="https://google.com" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Google Ad Settings</a>.
+    </p>
+
+    <h4 style="margin:12px 0 4px;color:var(--accent)">3. Analytics &amp; Waitlist</h4>
+    <p style="margin:0 0 10px;color:var(--muted)">
+      Anonymous aggregate page view counts are recorded via privacy-friendly session counters without tracking personally identifiable information (PII). Email addresses submitted via the optional Pro Waitlist form are used solely to notify you of product updates.
+    </p>
+
+    <h4 style="margin:12px 0 4px;color:var(--accent)">4. Educational Purpose Only (No Investment Advice)</h4>
+    <p style="margin:0 0 14px;color:var(--muted)">
+      All financial metrics, DCF calculations, and valuation zones are provided strictly for educational and informational purposes. Nothing on this site constitutes financial, tax, or investment advice under SEBI or SEC regulations.
+    </p>
+
+    <div style="text-align:right">
+      <button onclick="document.getElementById('privacyModal').style.display='none'" style="background:var(--accent);border:none;color:#fff;padding:7px 16px;border-radius:6px;font-weight:600;cursor:pointer">Close</button>
     </div>
   </div>
 </div>
