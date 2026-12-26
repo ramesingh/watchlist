@@ -278,14 +278,15 @@ body.private-mode .pro-only {
             <th onclick="sortBy('ncav')">Net Current Asset Val</th>
             <th onclick="sortBy('fcf')">Free Cash Flow</th>
             <!-- Core Public + Private Columns -->
-            <th onclick="sortBy('dcf')">DCF Value ✎</th>
-            <th onclick="sortBy('mos')">Margin of Safety</th>
-            <th onclick="sortBy('signal')">Advice</th>
+            <th onclick="sortBy('dcf')" style="cursor:pointer">DCF Value ✎</th>
+            <th onclick="sortBy('mos')" style="cursor:pointer">Margin of Safety</th>
+            <th onclick="sortBy('signal')" style="cursor:pointer">Valuation Zone</th>
+
             <!-- Grouped Pro / Private-Only Columns (Single Switch via .pro-only) -->
-            <th onclick="sortBy('magic')" title="Sort by Joel Greenblatt Magic Formula (ROC Rank + Earnings Yield Rank)">Magic Formula ✎</th>
-            <th onclick="sortBy('ses')" style="cursor:pointer" title="Sort by Nick Sleep Scale Economies Shared Score (0-100)">Scale Econ (SES) ✎</th>
-            <th onclick="sortBy('fwd10y')" style="cursor:pointer" title="Sort by Bogle Forward 10Y Expected CAGR">Fwd 10Y CAGR ✎</th>
-            <th onclick="sortBy('alerts')" style="cursor:pointer" title="Sort by stocks with active custom alerts">Alerts</th>
+            <th class="pro-only" onclick="sortBy('magic')" style="cursor:pointer">Magic Formula ✎</th>
+            <th class="pro-only" onclick="sortBy('ses')" style="cursor:pointer" title="Sort by Nick Sleep Scale Economies Shared Score (0-100)">Scale Econ (SES) ✎</th>
+            <th class="pro-only" onclick="sortBy('fwd10y')" style="cursor:pointer" title="Sort by Bogle Forward 10Y Expected CAGR">Fwd 10Y CAGR ✎</th>
+            <th class="pro-only" onclick="sortBy('alerts')" style="cursor:pointer" title="Sort by stocks with active custom alerts">Alerts</th>
           </tr>
         </thead>
         <tbody id="tableBody"></tbody>
@@ -2268,18 +2269,19 @@ function renderTable() {
       })()}</td>
       <td class="${mos >= 0 ? 'pos' : 'neg'}">${(mos >= 0 ? '+' : '') + mos.toFixed(1)}%</td>
       <td><span class="sig sig-${signal}" onclick="openAnalysisModal(${idx})" title="${reason} • Click for mathematical framework breakdown">${formatZoneLabel(signal)}</span></td>
+
       <!-- Grouped Pro / Private-Only Columns -->
-      <td class="editable" onclick="openMagicModal(${idx})" title="Click to view/edit EBIT, Net Working Capital & Net Fixed Assets">
-  ${mf && mf.valid
-    ? `<strong>#${mf.rank}</strong> <span style="font-size:.76rem;color:var(--muted)">(ROC ${mf.roc.toFixed(0)}% • EY ${mf.ey.toFixed(1)}%)</span>`
-    : `<span style="color:var(--muted)">${(s.magicParams && s.magicParams.isBank) ? "N/A (Bank)" : "N/A"}</span>`}
+      <td class="editable pro-only" onclick="openMagicModal(${idx})" title="Click to view/edit EBIT, Net Working Capital & Net Fixed Assets">
+        ${mf && mf.valid
+          ? `<strong>#${mf.rank}</strong> <span style="font-size:.76rem;color:var(--muted)">(ROC ${mf.roc.toFixed(0)}% • EY ${mf.ey.toFixed(1)}%)</span>`
+          : `<span style="color:var(--muted)">${(s.magicParams && s.magicParams.isBank) ? "N/A (Bank)" : "N/A"}</span>`}
       </td>
-      <td class="editable" onclick="openSesModal(${idx})" title="${ses.valid ? `Click to adjust Customer Value Sharing • Scale: ${ses.scalePts}/30, Reinvest: ${ses.reinvPts}/30, Leverage: ${ses.levPts}/20, Moat: ${ses.moatPts}/20` : 'Excluded for banks/lenders'}">
+      <td class="editable pro-only" onclick="openSesModal(${idx})" title="${ses.valid ? `Click to adjust Customer Value Sharing • Scale: ${ses.scalePts}/30, Reinvest: ${ses.reinvPts}/30, Leverage: ${ses.levPts}/20, Moat: ${ses.moatPts}/20` : 'Excluded for banks/lenders'}">
         ${ses.valid
           ? `<strong style="color:${ses.score >= 75 ? 'var(--buy)' : (ses.score >= 50 ? 'var(--text)' : 'var(--muted)')}">${ses.score}/100</strong>${ses.isLocked ? ' <span style="color:#f59e0b;font-size:.72rem">🔒</span>' : ''}<div style="font-size:.70rem;color:var(--muted)">${ses.tier}</div>`
           : `<span style="color:var(--muted)">${ses.reason}</span>`}
       </td>
-      <td class="editable" onclick="openBogleModal(${idx})" title="${(() => {
+      <td class="editable pro-only" onclick="openBogleModal(${idx})" title="${(() => {
         const b = computeBogleFwd10Y(s);
         const cpiRate = Number((window.LIVE_WATCHLIST_DATA?.inflation?.[activeTab]?.rate) || 0);
         const realRet = b.total - cpiRate;
@@ -2299,7 +2301,7 @@ function renderTable() {
         return `<strong style="color:${color}">${b.total >= 0 ? "+" : ""}${b.total.toFixed(1)}%</strong>${realTag}${badge}` +
                `<div style="font-size:.70rem;color:var(--muted)">${b.invReturn.toFixed(0)}% fund ${b.specReturn >= 0 ? "+" : ""}${b.specReturn.toFixed(1)}% val</div>`;
       })()}</td>
-      <td style="text-align:center">
+      <td class="pro-only" style="text-align:center">
         <button onclick="openCustomAlertModal(${idx})" title="${alertBtnTitle}" style="background:${hasAlert ? 'rgba(99,102,241,0.18)' : 'transparent'};border:1px solid ${hasAlert ? 'var(--accent)' : 'var(--border)'};color:${hasAlert ? 'var(--accent)' : 'var(--muted)'};border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.82rem">🔔${hasAlert ? ' ✓' : ''}</button>
       </td>
     `;
