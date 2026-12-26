@@ -1032,11 +1032,18 @@ document.addEventListener("keydown", e => {
   }
 });
 
-function openGistModal() {
+function openGistModal(promptMsg = "") {
   const c = getGistCfg();
-  document.getElementById("gistToken").value = c.token || "";
-  document.getElementById("gistId").value = c.gistId || "";
+  const tokenEl = document.getElementById("gistToken");
+  const gistIdEl = document.getElementById("gistId");
+  if (tokenEl) tokenEl.value = c.token || "";
+  if (gistIdEl) {
+    gistIdEl.value = promptMsg ? "" : (c.gistId || "");
+    gistIdEl.placeholder = promptMsg || "Paste 32-character Secret Gist ID";
+    gistIdEl.style.borderColor = promptMsg ? "var(--sell)" : "var(--border)";
+  }
   document.getElementById("gistModal").style.display = "flex";
+  if (promptMsg && gistIdEl) setTimeout(() => gistIdEl.focus(), 50);
 }
 
 async function saveGistSettings() {
