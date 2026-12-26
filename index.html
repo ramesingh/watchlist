@@ -2894,14 +2894,17 @@ setInterval(() => {
   if (!el) return;
   const countedKey = "wl_session_counted";
   const alreadyCounted = sessionStorage.getItem(countedKey);
-  const base = ["https:/", "api.counterapi" + ".dev", "v1", "ramesingh-watchlist", "visits"].join("/");
-  const endpoint = alreadyCounted ? base : (base + "/up");
+  const ns = "ramesingh-watchlist-v1";
+  const key = "visits";
+  const endpoint = alreadyCounted
+    ? `https://jasoncameron.dev{ns}/${key}`
+    : `https://jasoncameron.dev{ns}/${key}`;
 
   fetch(endpoint)
     .then(r => r.ok ? r.json() : null)
     .then(data => {
-      if (data && typeof data.count === "number") {
-        el.textContent = data.count.toLocaleString("en-IN");
+      if (data && typeof data.value === "number") {
+        el.textContent = data.value.toLocaleString("en-IN");
         sessionStorage.setItem(countedKey, "1");
       }
     })
