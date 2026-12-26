@@ -858,6 +858,22 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
                 stock["price"] = new_price
                 state_changed = True
 
+    from zoneinfo import ZoneInfo
+    utc_now = datetime.datetime.now(datetime.timezone.utc)
+    ist_str = utc_now.astimezone(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y, %I:%M %p IST")
+    us_str = utc_now.astimezone(ZoneInfo("America/New_York")).strftime("%I:%M %p %Z")
+    state["updated_at"] = f"{ist_str} / {us_str}"
+
+    try:
+        requests.patch(
+            gist_url,
+            headers=headers,
+            json={"files": {"watchlist_state.json": {"content": json.dumps(state, indent=2)}}},
+            timeout=15
+        )
+    except Exception as e:
+        print(f"Gist sync patch warning: {e}")
+'''
     if state_changed:
         try:
             requests.patch(
@@ -868,6 +884,7 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
             )
         except Exception as e:
             print(f"Gist price patch warning: {e}")
+'''
 
     if os.environ.get("TARGET_TICKER", "").strip():
         print("Single-stock Gist patch complete (skipping full ntfy alert).")
