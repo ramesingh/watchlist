@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "26 Dec 2026, 06:33 PM IST / 08:03 AM EST",
+  "updated_at": "26 Dec 2026, 09:21 PM IST / 10:51 AM EST",
   "us_prices": {
     "GOOGL": 292.91,
     "BRK.B": 587.84,
@@ -14,7 +14,8 @@ window.LIVE_WATCHLIST_DATA = {
     "NESTLEIND": 1281.5,
     "POLYCAB": 7085.0,
     "DMART": 3430.0,
-    "BAJFINANCE": 1075.0
+    "BAJFINANCE": 1075.0,
+    "TITAN": 4776.0
   },
   "gold_sessions": [
     {
@@ -294,6 +295,24 @@ window.LIVE_WATCHLIST_DATA = {
         "tangible": "\u20b9115,832 Cr",
         "ncav": null,
         "magicParams": null
+      },
+      "TITAN": {
+        "baseFcf": null,
+        "netCash": -36163.0,
+        "shares": 88.731,
+        "divYield": 0.31,
+        "trailingPE": 60.28,
+        "growth": 20.2,
+        "revGrowth": 34.21,
+        "profGrowth": 85.68,
+        "roic": 11.2,
+        "tangible": "\u20b913,812 Cr",
+        "ncav": "\u20b95,923 Cr",
+        "magicParams": {
+          "ebit": 7981.0,
+          "nwc": 10988.0,
+          "nfa": 5015.0
+        }
       }
     }
   }
