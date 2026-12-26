@@ -190,7 +190,7 @@ def get_active_watchlist_map():
     india_map = {}  # {ticker: yf_symbol}
 
     token = os.environ.get("GIST_TOKEN", "").strip()
-    gist_id = "9b931bfd9705abf7ea906151a921e3dd"
+    gist_id = os.environ.get("GIST_ID", "").strip()
     gist_url = "/".join(["https:/", "api." + "github.com", "gists", gist_id])
 
     if token:
@@ -644,7 +644,7 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
         print("Skipping ntfy alert check (NTFY_TOPIC or GIST_TOKEN not set).")
         return
 
-    gist_id = "9b931bfd9705abf7ea906151a921e3dd"
+    gist_id = os.environ.get("GIST_ID", "").strip()
     gist_url = "/".join(["https:/", "api." + "github.com", "gists", gist_id])
     ntfy_url = "/".join(["https:/", "ntfy" + ".sh", topic])
     click_url = "/".join(["https:/", "ramesingh.github" + ".io", "watchlist", ""])
