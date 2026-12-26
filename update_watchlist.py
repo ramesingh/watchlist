@@ -873,18 +873,6 @@ def send_ntfy_alerts(live_prices, dcf_fundamentals=None, dma_data=None):
         )
     except Exception as e:
         print(f"Gist sync patch warning: {e}")
-'''
-    if state_changed:
-        try:
-            requests.patch(
-                gist_url,
-                headers=headers,
-                json={"files": {"watchlist_state.json": {"content": json.dumps(state, indent=2)}}},
-                timeout=15
-            )
-        except Exception as e:
-            print(f"Gist price patch warning: {e}")
-'''
 
     if os.environ.get("TARGET_TICKER", "").strip():
         print("Single-stock Gist patch complete (skipping full ntfy alert).")
