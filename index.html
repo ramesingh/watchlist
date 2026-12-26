@@ -2267,17 +2267,23 @@ function renderTable() {
       </td>
       <td class="editable" onclick="openBogleModal(${idx})" title="${(() => {
         const b = computeBogleFwd10Y(s);
+        const cpiRate = Number((window.LIVE_WATCHLIST_DATA?.inflation?.[activeTab]?.rate) || 0);
+        const realRet = b.total - cpiRate;
         const lockNote = (s.bogleParams && s.bogleParams.manualLock) ? " [🔒 Manual Override Locked]" : "";
-        return `Click to edit${lockNote} • Bogle Fwd ${b.years}Y: ${b.divY.toFixed(1)}% Div + ${b.earnG.toFixed(1)}% Growth ${b.specReturn >= 0 ? '+' : ''}${b.specReturn.toFixed(1)}% Valuation Reversion`;
+        const realNote = cpiRate > 0 ? ` • Real (After ${cpiRate.toFixed(1)}% CPI): ${realRet >= 0 ? '+' : ''}${realRet.toFixed(1)}%/yr` : "";
+        return `Click to edit${lockNote} • Bogle Fwd ${b.years}Y: ${b.divY.toFixed(1)}% Div + ${b.earnG.toFixed(1)}% Growth ${b.specReturn >= 0 ? '+' : ''}${b.specReturn.toFixed(1)}% Valuation Reversion${realNote}`;
       })()}">${(() => {
         if (!s.price || s.price <= 0 || !s.dcf || s.dcf <= 0) return `<span style="color:var(--muted)">N/A</span>`;
         const b = computeBogleFwd10Y(s);
+        const cpiRate = Number((window.LIVE_WATCHLIST_DATA?.inflation?.[activeTab]?.rate) || 0);
+        const realRet = b.total - cpiRate;
         const isLocked = Boolean(s.bogleParams && s.bogleParams.manualLock);
         const hurdle = activeTab === "US" ? 12 : 14;
         const color = b.total >= hurdle ? "var(--buy)" : (b.total >= 0 ? "var(--text)" : "var(--sell)");
         const badge = isLocked ? ` <span style="font-size:.72rem;color:#f59e0b" title="Manual override locked">🔒</span>` : "";
+        const realTag = cpiRate > 0 ? ` • <span style="color:${realRet >= 4 ? 'var(--buy)' : (realRet < 0 ? 'var(--sell)' : 'var(--muted)')}">${realRet >= 0 ? '+' : ''}${realRet.toFixed(1)}% real</span>` : "";
         return `<strong style="color:${color}">${b.total >= 0 ? "+" : ""}${b.total.toFixed(1)}%</strong>${badge}` +
-               `<div style="font-size:.70rem;color:var(--muted)">${b.invReturn.toFixed(0)}% fund ${b.specReturn >= 0 ? "+" : ""}${b.specReturn.toFixed(1)}% val</div>`;
+               `<div style="font-size:.70rem;color:var(--muted)">${b.invReturn.toFixed(0)}% fund ${b.specReturn >= 0 ? "+" : ""}${b.specReturn.toFixed(1)}% val${realTag}</div>`;
       })()}</td>
       <td>${(() => {
         const isDcfLocked = Boolean(s.dcfParams && s.dcfParams.manualLock);
