@@ -138,6 +138,30 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
 }
 
 @media (max-width: 768px) {
+  .header-right {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  #syncStatus {
+    width: 100%;
+    min-width: 0 !important;
+    box-sizing: border-box;
+    text-align: center;
+  }
+
+  #refreshBtn,
+  #syncBtn,
+  #proWaitlistBtn {
+    flex: 1;
+    min-width: 0 !important;
+    text-align: center;
+    padding: 8px 10px;
+  }
+
   .tab-tracker-row {
     flex-direction: column;
     align-items: stretch;
@@ -183,6 +207,7 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
     padding-left: 10px;
   }
 }
+
 /* Hide Pro / Private-only columns by default for public visitors */
 .pro-only {
   display: none;
@@ -201,8 +226,8 @@ body.private-mode .pro-only {
       <div class="subtitle">Click any <strong>Price</strong> to edit inline • Click any <strong>DCF Value</strong> to open the interactive DCF model • Drag ⋮⋮ rows to reorder</div>
     </div>
     <div class="header-right">
-      <div class="status-pill" id="syncStatus">Saved Locally • Snapshot: 21 Nov 2026</div>
-      <button class="btn-refresh" id="refreshBtn" style="display:none" onclick="refreshLivePrices()">↻ Refresh Live Prices</button>
+      <div class="status-pill" id="syncStatus" style="min-width:295px;text-align:center">Saved Locally • Snapshot: 21 Nov 2026</div>
+      <button class="btn-refresh" id="refreshBtn" style="display:none;min-width:172px;text-align:center" onclick="refreshLivePrices()">↻ Refresh Live Prices</button>
       <button class="btn" id="syncBtn" style="display:none" title="Cross-Device Gist Sync" onclick="openGistModal()">☁ Sync</button>
       <a id="proWaitlistBtn" href="https://docs.google.com/forms/d/e/1FAIpQLSe879e4VB1V0J3rxAR3Y5E7yhhXYjNh_AQZ5g7WwH9YeGlfiw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer"
          style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;text-decoration:none;padding:7px 13px;border-radius:8px;font-weight:600;font-size:.82rem;white-space:nowrap">
