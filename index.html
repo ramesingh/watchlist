@@ -3,6 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  script-src 'self' 'unsafe-inline';
+  style-src 'self' 'unsafe-inline';
+  img-src 'self' data: https:;
+  connect-src 'self' https://github.com https://githubusercontent.com https://jasoncameron.dev;
+  frame-ancestors 'none';
+">
 <title>Interactive Watchlist • Value Investing Matrix & DCF Calculator</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
 <script id="liveDataScript" src="live_data.js" onerror="window.LIVE_LOAD_FAILED=true"></script>
@@ -919,6 +928,15 @@ let lastDeleted = null;
 let dragSrcIdx = null;
 let dcfEditIdx = null;
 
+function escHtml(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("wl_v6_state") || localStorage.getItem("wl_v4_state");
@@ -1066,51 +1084,6 @@ async function pushToGist(notify = false) {
   }
 }
 
-/*async function pullFromGist(notify = false) {
-  const c = getGistCfg();
-  if (!c.token || !c.gistId) return;
-
-  // Pause background auto-pull while typing in search or editing inside a modal
-  const activeTag = document.activeElement && document.activeElement.tagName;
-  const modalOpen = [...document.querySelectorAll(".modal-bg")].some(m => m.style.display === "flex");
-  if (!notify && (activeTag === "INPUT" || modalOpen)) return;
-
-  try {
-    const res = await fetch(`${GIST_API}/${c.gistId}?t=${Date.now()}`, {
-      headers: {
-        "Accept": "application/vnd.github+json",
-        "Authorization": "token " + c.token
-      }
-    });
-    if (!res.ok) return;
-    const data = await res.json();
-    const raw = data.files && data.files["watchlist_state.json"] && data.files["watchlist_state.json"].content;
-    if (!raw) return;
-
-    // Skip re-render if cloud Gist matches local state
-    if (raw === lastSyncedHash || raw === JSON.stringify(state, null, 2)) {
-      lastSyncedHash = raw;
-      if (notify) showToast("Already up to date!");
-      return;
-    }
-
-    const parsed = JSON.parse(raw);
-    if ((!parsed.US || parsed.US.length === 0) && (!parsed.INDIA || parsed.INDIA.length === 0)) {
-      await pushToGist(notify);
-      return;
-    }
-
-    state = parsed;
-    lastSyncedHash = raw;
-    if (typeof backfillCatalogFields === "function") backfillCatalogFields();
-    saveState(true);
-    applyLiveData();
-    renderTable();
-    showToast(notify ? "Pulled latest watchlist from Secret Gist!" : "Synced latest changes from other device!");
-  } catch (e) {
-    if (notify) showToast("Gist pull error: " + e.message);
-  }
-}*/
 async function pullFromGist(notify = false) {
   const c = getGistCfg();
   if (!c.token || !c.gistId) return;
@@ -1232,36 +1205,6 @@ function applyLiveData() {
   renderMarketTracker();
 }
 
-/*
-async function fetchLatestLiveDataJs() {
-  // Fetch directly from ://githubusercontent.com to bypass GitHub Pages 60s CDN cache
-  const rawUrl = window.location.protocol + "//raw.githubusercontent" + ".com/ramesingh/watchlist/main/live_data.js?t=" + Date.now();
-
-  try {
-    const res = await fetch(rawUrl);
-    if (res.ok) {
-      const code = await res.text();
-      const s = document.createElement("script");
-      s.textContent = code;
-      document.head.appendChild(s);
-      applyLiveData();
-      renderTable();
-      return true;
-    }
-  } catch (e) {}
-
-  // Fallback to local/Pages live_data.js
-  return new Promise(resolve => {
-    const oldScript = document.getElementById("liveDataScript");
-    if (oldScript) oldScript.remove();
-    const s = document.createElement("script");
-    s.id = "liveDataScript";
-    s.src = "live_data.js?t=" + Date.now();
-    s.onload = () => { applyLiveData(); renderTable(); resolve(true); };
-    s.onerror = () => resolve(false);
-    document.head.appendChild(s);
-  });
-}*/
 async function fetchLatestLiveDataJs() {
   // Fetch directly from https://githubusercontent.com with no-store to bypass GitHub Pages 60s CDN cache
   const rawUrl = window.location.protocol + "//raw.githubusercontent" + ".com/ramesingh/watchlist/main/live_data.js?t=" + Date.now();
@@ -1270,12 +1213,12 @@ async function fetchLatestLiveDataJs() {
     const res = await fetch(rawUrl, { cache: "no-store" });
     if (res.ok) {
       const code = await res.text();
-      const oldDyn = document.getElementById("dynamicLiveDataScript");
-      if (oldDyn) oldDyn.remove();
-      const s = document.createElement("script");
-      s.id = "dynamicLiveDataScript";
-      s.textContent = code;
-      document.head.appendChild(s);
+      // Safely extract and parse JSON object instead of executing raw JS text
+      const jsonStart = code.indexOf("{");
+      const jsonEnd = code.lastIndexOf("}");
+      if (jsonStart !== -1 && jsonEnd > jsonStart) {
+        window.LIVE_WATCHLIST_DATA = JSON.parse(code.slice(jsonStart, jsonEnd + 1));
+      }
 
       applyLiveData();
       const pill = document.getElementById("syncStatus");
@@ -2328,17 +2271,17 @@ function renderTable() {
       saveState(); renderTable();
     });
 
-  const ca = s.customAlerts || {};
-  const hasAlert = hasActiveCustomAlert(s);
-  const curPrefix = activeTab === "US" ? "$" : "₹";
-  const alertTitleParts = [];
-  if (ca.belowEnabled && ca.belowPrice > 0) alertTitleParts.push(`Price < ${curPrefix}${ca.belowPrice}`);
-  if (ca.aboveEnabled && ca.abovePrice > 0) alertTitleParts.push(`Price > ${curPrefix}${ca.abovePrice}`);
-  if (ca.peBelowEnabled && ca.peBelowVal > 0) alertTitleParts.push(`P/E < ${ca.peBelowVal}×`);
-  if (ca.peAboveEnabled && ca.peAboveVal > 0) alertTitleParts.push(`P/E > ${ca.peAboveVal}×`);
-  const alertBtnTitle = hasAlert
-    ? `Active Alerts: ${alertTitleParts.join(" • ")} (Click to edit)`
-    : "Set custom price & P/E alerts";
+    const ca = s.customAlerts || {};
+    const hasAlert = hasActiveCustomAlert(s);
+    const curPrefix = activeTab === "US" ? "$" : "₹";
+    const alertTitleParts = [];
+    if (ca.belowEnabled && ca.belowPrice > 0) alertTitleParts.push(`Price < ${curPrefix}${ca.belowPrice}`);
+    if (ca.aboveEnabled && ca.abovePrice > 0) alertTitleParts.push(`Price > ${curPrefix}${ca.abovePrice}`);
+    if (ca.peBelowEnabled && ca.peBelowVal > 0) alertTitleParts.push(`P/E < ${ca.peBelowVal}×`);
+    if (ca.peAboveEnabled && ca.peAboveVal > 0) alertTitleParts.push(`P/E > ${ca.peAboveVal}×`);
+    const alertBtnTitle = hasAlert
+      ? `Active Alerts: ${alertTitleParts.join(" • ")} (Click to edit)`
+      : "Set custom price & P/E alerts";
 
     tr.innerHTML = `
       <td>
@@ -2348,21 +2291,21 @@ function renderTable() {
           <button class="nudge-btn" onclick="nudgeRow(${idx}, 1)" title="Move Down">▼</button>
         </div>
       </td>
-      <td><input type="checkbox" ${selected.has(s.ticker) ? "checked" : ""} onchange="toggleRow('${s.ticker}', this.checked)" /></td>
+      <td><input type="checkbox" ${selected.has(s.ticker) ? "checked" : ""} onchange="toggleRow('${escHtml(s.ticker)}', this.checked)" /></td>
       <td>
-          <a class="ticker-link" href="${getStockUrl(s, activeTab)}" target="_blank" rel="noopener noreferrer" title="Open ${s.ticker} Key Statistics on Yahoo Finance">${s.ticker}</a>
-         ${activeTab === "INDIA"
-           ? `<a class="badge-ex" href="${getScreenerUrl(s)}" target="_blank" rel="noopener noreferrer" title="Open ${s.ticker} on Screener.in" style="text-decoration:none">${s.ex}</a>`
-           : `<span class="badge-ex">${s.ex}</span>`}
-         <div style="font-size:.78rem;color:var(--muted)">${s.name}</div>
+        <a class="ticker-link" href="${getStockUrl(s, activeTab)}" target="_blank" rel="noopener noreferrer" title="Open ${escHtml(s.ticker)} Key Statistics on Yahoo Finance">${escHtml(s.ticker)}</a>
+        ${activeTab === "INDIA"
+          ? `<a class="badge-ex" href="${getScreenerUrl(s)}" target="_blank" rel="noopener noreferrer" title="Open ${escHtml(s.ticker)} on Screener.in" style="text-decoration:none">${escHtml(s.ex)}</a>`
+          : `<span class="badge-ex">${escHtml(s.ex)}</span>`}
+        <div style="font-size:.78rem;color:var(--muted)">${escHtml(s.name)}</div>
       </td>
       <td class="editable" title="Click to edit price" onclick="editPrice(${idx})">${fmtCur(s.price, activeTab)}</td>
       <td class="${s.revGrowth >= 0 ? 'pos' : 'neg'}">${s.revGrowth != null ? (s.revGrowth >= 0 ? '+' : '') + s.revGrowth.toFixed(2) + '%' : 'N/A'}</td>
       <td class="${s.profGrowth>=0?"pos":"neg"}">${s.profGrowth!=null?(s.profGrowth>=0?"+":"")+s.profGrowth.toFixed(2)+"%":"N/A"}</td>
       <td class="${s.roic>=15?"pos":(s.roic<0?"neg":"")}">${s.roic!=null?s.roic.toFixed(1)+"%":"N/A"}</td>
-      <td>${s.tangible}</td>
-      <td>${s.ncav}</td>
-      <td>${s.fcf}</td>
+      <td>${escHtml(s.tangible)}</td>
+      <td>${escHtml(s.ncav)}</td>
+      <td>${escHtml(s.fcf)}</td>
       
       <!-- Core Valuation Columns -->
       <td>${(() => {
@@ -2376,7 +2319,7 @@ function renderTable() {
         return `<span class="dcf-link" title="${tip}" onclick="openDcfModal(${idx})">${fmtCur(s.dcf, activeTab)} ${icon}</span>`;
       })()}</td>
       <td class="${mos >= 0 ? 'pos' : 'neg'}">${(mos >= 0 ? '+' : '') + mos.toFixed(1)}%</td>
-      <td><span class="sig sig-${signal}" onclick="openAnalysisModal(${idx})" title="${reason} • Click for mathematical framework breakdown">${formatZoneLabel(signal)}</span></td>
+      <td><span class="sig sig-${escHtml(signal)}" onclick="openAnalysisModal(${idx})" title="${escHtml(reason)} • Click for mathematical framework breakdown">${formatZoneLabel(signal)}</span></td>
 
       <!-- Grouped Pro / Private-Only Columns -->
       <td class="editable pro-only" onclick="openMagicModal(${idx})" title="Click to view/edit EBIT, Net Working Capital & Net Fixed Assets">
@@ -2386,8 +2329,8 @@ function renderTable() {
       </td>
       <td class="editable pro-only" onclick="openSesModal(${idx})" title="${ses.valid ? `Click to adjust Customer Value Sharing • Scale: ${ses.scalePts}/30, Reinvest: ${ses.reinvPts}/30, Leverage: ${ses.levPts}/20, Moat: ${ses.moatPts}/20` : 'Excluded for banks/lenders'}">
         ${ses.valid
-          ? `<strong style="color:${ses.score >= 75 ? 'var(--buy)' : (ses.score >= 50 ? 'var(--text)' : 'var(--muted)')}">${ses.score}/100</strong>${ses.isLocked ? ' <span style="color:#f59e0b;font-size:.72rem">🔒</span>' : ''}<div style="font-size:.70rem;color:var(--muted)">${ses.tier}</div>`
-          : `<span style="color:var(--muted)">${ses.reason}</span>`}
+          ? `<strong style="color:${ses.score >= 75 ? 'var(--buy)' : (ses.score >= 50 ? 'var(--text)' : 'var(--muted)')}">${ses.score}/100</strong>${ses.isLocked ? ' <span style="color:#f59e0b;font-size:.72rem">🔒</span>' : ''}<div style="font-size:.70rem;color:var(--muted)">${escHtml(ses.tier)}</div>`
+          : `<span style="color:var(--muted)">${escHtml(ses.reason)}</span>`}
       </td>
       <td class="editable pro-only" onclick="openBogleModal(${idx})" title="${(() => {
         const b = computeBogleFwd10Y(s);
@@ -2410,7 +2353,7 @@ function renderTable() {
                `<div style="font-size:.70rem;color:var(--muted)">${b.invReturn.toFixed(0)}% fund ${b.specReturn >= 0 ? "+" : ""}${b.specReturn.toFixed(1)}% val</div>`;
       })()}</td>
       <td class="pro-only" style="text-align:center">
-        <button onclick="openCustomAlertModal(${idx})" title="${alertBtnTitle}" style="background:${hasAlert ? 'rgba(99,102,241,0.18)' : 'transparent'};border:1px solid ${hasAlert ? 'var(--accent)' : 'var(--border)'};color:${hasAlert ? 'var(--accent)' : 'var(--muted)'};border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.82rem">🔔${hasAlert ? ' ✓' : ''}</button>
+        <button onclick="openCustomAlertModal(${idx})" title="${escHtml(alertBtnTitle)}" style="background:${hasAlert ? 'rgba(99,102,241,0.18)' : 'transparent'};border:1px solid ${hasAlert ? 'var(--accent)' : 'var(--border)'};color:${hasAlert ? 'var(--accent)' : 'var(--muted)'};border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.82rem">🔔${hasAlert ? ' ✓' : ''}</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -2610,15 +2553,6 @@ function renderGold() {
   });
 }
 
-/*function switchTab(tab, el) {
-  activeTab = tab;
-  selected.clear();
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  el.classList.add("active");
-  document.getElementById("stockSection").style.display = tab === "GOLD" ? "none" : "block";
-  document.getElementById("goldSection").style.display = tab === "GOLD" ? "block" : "none";
-  renderTable();
-}*/
 function switchTab(tab, el) {
   if (tab === "GOLD") tab = "INDIA";
   activeTab = tab;
