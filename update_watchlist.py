@@ -2,6 +2,7 @@ import json
 import os
 import datetime
 import time
+from zoneinfo import ZoneInfo
 import re
 import glob
 import requests
@@ -590,10 +591,14 @@ def main():
 
     usd_inr = get_usd_inr_rate()
     
-    ist_now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)
+    #ist_now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)
+    utc_now = datetime.datetime.now(datetime.timezone.utc)
+    ist_str = utc_now.astimezone(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y, %I:%M %p IST")
+    us_str = utc_now.astimezone(ZoneInfo("America/New_York")).strftime("%I:%M %p %Z")
+    dual_timestamp = f"{ist_str} / {us_str}"
 
     payload = {
-        "updated_at": ist_now.strftime("%d %b %Y, %I:%M %p IST"),
+        "updated_at": dual_timestamp,
         "us_prices": final_us,
         "india_prices": final_in,
         "gold_sessions": gold_sessions,
