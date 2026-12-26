@@ -198,13 +198,12 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
   <div class="tab-tracker-row">
   <!-- Left: Market Tab Buttons -->
   <div class="tabs" style="margin-bottom:0">
-    <button class="tab-btn active" onclick="switchTab('US', this)">
-      🇺🇸 US Stocks ($) <span id="usCountBadge" style="opacity:.85;font-weight:700">[0]</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('INDIA', this)">
+    <button class="tab-btn active" onclick="switchTab('INDIA', this)">
       🇮🇳 India Stocks (₹) <span id="indiaCountBadge" style="opacity:.85;font-weight:700">[0]</span>
     </button>
-    <button class="tab-btn" onclick="switchTab('GOLD', this)">🪙 Gold (IBJA)</button>
+    <button class="tab-btn" onclick="switchTab('US', this)">
+      🇺🇸 US Stocks ($) <span id="usCountBadge" style="opacity:.85;font-weight:700">[0]</span>
+    </button>
   </div>
 
   <!-- Right: Unified 4-Slot Market Tracker Box -->
@@ -268,29 +267,6 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
     </div>
   </div>
 
-  <div id="goldSection" style="display:none;">
-    <div class="gold-cards" id="goldCards"></div>
-    <div class="toolbar">
-      <div style="font-weight:600;">IBJA 24-Carat (999 Purity) Daily Gold Rates — Per 10 Grams (INR)</div>
-      <div class="actions">
-        <button class="btn" onclick="document.getElementById('goldModal').style.display='flex'">+ Log Daily Rate</button>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>AM Opening (10g)</th>
-            <th>PM Closing (10g)</th>
-            <th>Intraday Change</th>
-            <th>1 Gram (PM)</th>
-          </tr>
-        </thead>
-        <tbody id="goldBody"></tbody>
-      </table>
-    </div>
-  </div>
   <!-- AdSense-Ready Educational Methodology Guide -->
    <section id="methodologySection" style="margin-top:32px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:12px;line-height:1.65;font-size:.86rem;color:var(--text)">
    <h2 style="margin:0 0 10px;font-size:1.1rem;color:var(--accent)">How This Multi-Framework Valuation Matrix Works</h2>
@@ -854,7 +830,7 @@ backfillCatalogFields();
   });
 });
 
-let activeTab = "US";
+let activeTab = "INDIA";
 let selected = new Set();
 let lastDeleted = null;
 let dragSrcIdx = null;
@@ -916,7 +892,7 @@ function saveState(skipCloud = false) {
   if (!skipCloud) scheduleGistPush();
 }
 
-function getGistCfg() {
+/*function getGistCfg() {
   const c = JSON.parse(localStorage.getItem("wl_gist_cfg") || "{}");
   if (c.token) c.token = c.token.replace(/[^\x21-\x7E]/g, "");
   if (c.gistId) c.gistId = c.gistId.replace(/[^a-zA-Z0-9]/g, "");
@@ -925,6 +901,20 @@ function getGistCfg() {
   const proBtn = document.getElementById("proWaitlistBtn");
   const syncBtn = document.getElementById("syncBtn");
   if (proBtn) proBtn.style.display = isPrivateMode ? "none" : "inline-block";
+  if (syncBtn) syncBtn.style.display = isPrivateMode ? "inline-block" : "none";
+
+  return c;
+}*/
+/* Once you finish testing your Google Form link, simply change "inline-block" back to isPrivateMode ? "none" : "inline-block" to hide it from your private workspace again.*/
+function getGistCfg() {
+  const c = JSON.parse(localStorage.getItem("wl_gist_cfg") || "{}");
+  if (c.token) c.token = c.token.replace(/[^\x21-\x7E]/g, "");
+  if (c.gistId) c.gistId = c.gistId.replace(/[^a-zA-Z0-9]/g, "");
+
+  const isPrivateMode = Boolean(c.token);
+  const proBtn = document.getElementById("proWaitlistBtn");
+  const syncBtn = document.getElementById("syncBtn");
+  if (proBtn) proBtn.style.display = "inline-block"; // Temporarily visible in private mode for testing
   if (syncBtn) syncBtn.style.display = isPrivateMode ? "inline-block" : "none";
 
   return c;
@@ -1882,15 +1872,6 @@ function renderMarketTracker() {
   const box = document.getElementById("mktTrackerBox");
   if (!box) return;
 
-    if (activeTab === "GOLD") {
-    if (window.innerWidth <= 768) {
-      box.style.display = "none";
-    } else {
-      box.style.display = "";
-      box.style.visibility = "hidden";
-    }
-    return;
-  }
   box.style.display = "";
   box.style.visibility = "visible";
 
@@ -2001,7 +1982,7 @@ function renderTable() {
   const inBadge = document.getElementById("indiaCountBadge");
   if (usBadge) usBadge.textContent = `[${(state.US || []).length}]`;
   if (inBadge) inBadge.textContent = `[${(state.INDIA || []).length}]`;
-  if (activeTab === "GOLD") return renderGold();
+  
   const tbody = document.getElementById("tableBody");
   tbody.innerHTML = "";
   const magicMap = computeMagicFormulaMap(state[activeTab]);
@@ -2258,6 +2239,7 @@ function closeDcfModal() {
   dcfEditIdx = null;
 }
 
+// This function seems to be redundant
 function renderGold() {
   const latest = state.GOLD[0] || { date: "20/11/2026", am: 123584, pm: 123893 };
   document.getElementById("goldCards").innerHTML = `
@@ -2289,13 +2271,22 @@ function renderGold() {
   });
 }
 
-function switchTab(tab, el) {
+/*function switchTab(tab, el) {
   activeTab = tab;
   selected.clear();
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   el.classList.add("active");
   document.getElementById("stockSection").style.display = tab === "GOLD" ? "none" : "block";
   document.getElementById("goldSection").style.display = tab === "GOLD" ? "block" : "none";
+  renderTable();
+}*/
+function switchTab(tab, el) {
+  if (tab === "GOLD") tab = "INDIA";
+  activeTab = tab;
+  selected.clear();
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  if (el) el.classList.add("active");
+  document.getElementById("stockSection").style.display = "block";
   renderTable();
 }
 
