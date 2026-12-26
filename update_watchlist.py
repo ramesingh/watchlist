@@ -456,6 +456,44 @@ def get_usd_inr_rate():
 
     return 98.52
 
+def fetch_inflation_rates():
+    """Fetches latest YoY CPI Inflation (%) for US (FRED CPIAUCSL) and India (TradingEconomics/MOSPI)."""
+    out = {"US": None, "INDIA": None}
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    }
+
+    # 1. US CPI YoY (%) from official St. Louis Fed (FRED) CPIAUCSL CSV
+    try:
+        fred_url = "/".join(["https:/", "fred.stlouisfed" + ".org", "graph", "fredgraph.csv?id=CPIAUCSL"])
+        res = requests.get(fred_url, headers=headers, timeout=12)
+        if res.status_code == 200:
+            rows = [line.split(",") for line in res.text.strip().splitlines()[1:] if "," in line]
+            valid = [(r[0], float(r[1])) for r in rows if r[1] not in ("", ".")]
+            if len(valid) >= 13:
+                cur_val = valid[-1][1]
+                yr_ago_val = valid[-13][1]
+                if yr_ago_val > 0:
+                    yoy = ((cur_val / yr_ago_val) - 1.0) * 100.0
+                    out["US"] = {"rate": round(yoy, 2), "period": valid[-1][0][:7]}
+    except Exception as e:
+        print(f"US CPI fetch warning: {e}")
+
+    # 2. India CPI YoY (%) from TradingEconomics India Inflation Rate
+    try:
+        te_in_url = "/".join(["https:/", "tradingeconomics" + ".com", "india", "inflation-cpi"])
+        res = requests.get(te_in_url, headers=headers, timeout=12)
+        if res.status_code == 200:
+            m = re.search(r"Inflation\s+Rate[^0-9]{0,120}\b([1-9]\.\d{1,2})\b", res.text, re.I | re.S)
+            if not m:
+                m = re.search(r'id="p"[^>]*>([1-9]\.\d{1,2})<', res.text)
+            if m:
+                out["INDIA"] = {"rate": round(float(m.group(1)), 2), "period": "Latest"}
+    except Exception as e:
+        print(f"India CPI fetch warning: {e}")
+
+    return out
+
 def main():
     # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
     active_us, active_india_map = get_active_watchlist_map()
@@ -517,6 +555,7 @@ def main():
         except Exception as e:
             print(f"Existing live_data.js merge read warning: {e}")
 
+    '''
     if target_ticker and existing_payload:
         final_us = existing_payload.get("us_prices", {})
         final_us.update(us_prices)
@@ -542,6 +581,38 @@ def main():
         "gold_sessions": gold_sessions,
         "market_indices": final_indices,
         "usd_inr": usd_inr,
+        "dcfFundamentals": final_dcf
+    }
+    '''
+    if target_ticker and existing_payload:
+        final_us = existing_payload.get("us_prices", {})
+        final_us.update(us_prices)
+        final_in = existing_payload.get("india_prices", {})
+        final_in.update(india_prices)
+        final_dcf = existing_payload.get("dcfFundamentals", {"US": {}, "INDIA": {}})
+        for m_key in ("US", "INDIA"):
+            final_dcf.setdefault(m_key, {}).update(dcf_fundamentals.get(m_key, {}))
+        gold_sessions = existing_payload.get("gold_sessions", [])
+        final_indices = existing_payload.get("market_indices", {"INDIA": {}, "US": {}})
+        final_inflation = existing_payload.get("inflation", {"US": None, "INDIA": None})
+    else:
+        update_nse_symbol_catalog()
+        print("Fetching IBJA 24K Gold rates & US/India market indices...")
+        gold_sessions = fetch_ibja_gold()
+        final_indices = fetch_market_indices()
+        final_inflation = fetch_inflation_rates()
+        final_us, final_in, final_dcf = us_prices, india_prices, dcf_fundamentals
+
+    usd_inr = get_usd_inr_rate()
+
+    payload = {
+        "updated_at": datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST"),
+        "us_prices": final_us,
+        "india_prices": final_in,
+        "gold_sessions": gold_sessions,
+        "market_indices": final_indices,
+        "usd_inr": usd_inr,
+        "inflation": final_inflation,
         "dcfFundamentals": final_dcf
     }
 
