@@ -2892,22 +2892,25 @@ setInterval(() => {
 (function updateVisitorCounter() {
   const el = document.getElementById("visitorCount");
   if (!el) return;
+  
   const countedKey = "wl_session_counted";
   const alreadyCounted = sessionStorage.getItem(countedKey);
   const ns = "ramesingh-watchlist-v1";
   const key = "visits";
   const action = alreadyCounted ? "get" : "hit";
-  const endpoint = `https://jasoncameron.dev{action}/${ns}/${key}`;
+  const endpoint = "https://abacus." + "jasoncameron.dev/" + action + "/" + ns + "/" + key;
 
   fetch(endpoint)
-    .then(r => r.ok ? r.json() : null)
+    .then(res => res.ok ? res.json() : null)
     .then(data => {
       if (data && typeof data.value === "number") {
         el.textContent = data.value.toLocaleString("en-IN");
         sessionStorage.setItem(countedKey, "1");
       }
     })
-    .catch(() => { el.textContent = "—"; });
+    .catch(() => { 
+      el.textContent = "—"; 
+    });
 })();
 </script>
 </body>
