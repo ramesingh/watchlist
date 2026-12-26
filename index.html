@@ -262,6 +262,7 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
             <th onclick="sortBy('ncav')">Net Current Asset Val</th>
             <th onclick="sortBy('fcf')">Free Cash Flow</th>
             <th onclick="sortBy('magic')" title="Sort by Joel Greenblatt Magic Formula (ROC Rank + Earnings Yield Rank)">Magic Formula ✎</th>
+            <th onclick="sortBy('ses')" style="cursor:pointer" title="Sort by Nick Sleep Scale Economies Shared Score (0-100)">Scale Econ (SES) ✎</th>
             <th onclick="sortBy('fwd10y')" style="cursor:pointer" title="Sort by Bogle Forward 10Y Expected CAGR">Fwd 10Y CAGR ✎</th>
             <th onclick="sortBy('dcf')">DCF Value ✎</th>
             <th onclick="sortBy('mos')">Margin of Safety</th>
@@ -309,6 +310,14 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
         Estimates annualized 10-year expected return by summing <strong>Fundamental Investment Return</strong> (Dividend Yield + Sustainable Earnings Growth) and <strong>Speculative Return</strong> (annualized 10-year valuation mean-reversion toward intrinsic DCF value).
       </p>
     </div>
+
+    <div style="background:var(--bg);padding:14px;border-radius:8px;border:1px solid var(--border)">
+      <h3 style="margin:0 0 6px;font-size:.94rem;color:var(--buy)">5. Nick Sleep’s Scale Economies Shared (SES)</h3>
+      <p style="margin:0;color:var(--muted);font-size:.82rem">
+        Scores businesses (0–100) on the Nomad Investment Partnership flywheel: companies that pass scale-driven unit cost savings back to customers via lower prices or superior value—fueling higher volume, high-ROIC reinvestment, and widening moats (e.g., Costco, Amazon, DMart).
+      </p>
+    </div>
+
    </div>
  </section>
 
@@ -467,6 +476,54 @@ th:nth-child(3) { background: var(--card2); z-index: 3; }
       <div style="display:flex;gap:8px">
         <button onclick="document.getElementById('bogleModal').style.display='none'" style="background:transparent;border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:6px;cursor:pointer">Cancel</button>
         <button onclick="saveBogleInputs()" style="background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:6px;font-weight:600;cursor:pointer">Save & Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="sesModal">
+  <div class="modal" style="max-width:450px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 id="sesTitle" style="margin:0">Nick Sleep — Scale Economies Shared</h3>
+      <button onclick="document.getElementById('sesModal').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer">✕</button>
+    </div>
+    <p id="sesSubtitle" style="font-size:.81rem;color:var(--muted);margin:0 0 12px">
+      Evaluates self-reinforcing flywheel: Scale → Lower Unit Costs → Customer Value Sharing → Higher Volume
+    </p>
+
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:.82rem">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="color:var(--muted)">1. Top-Line Scale Velocity (max 30):</span>
+        <strong id="sesPtsScale">—</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="color:var(--muted)">2. High-ROIC Reinvestment Runway (max 30):</span>
+        <strong id="sesPtsReinv">—</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="color:var(--muted)">3. Unit-Cost Operating Leverage (max 20):</span>
+        <strong id="sesPtsLev">—</strong>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:8px">
+        <label style="display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:4px">
+          <span>4. Customer Price/Value Sharing Moat (0–20):</span>
+          <span id="sesMoatVal" style="color:var(--accent)">14 / 20</span>
+        </label>
+        <input type="range" id="sesMoatSlider" min="0" max="20" step="1" oninput="previewSesCalc()" style="width:100%;accent-color:var(--accent)">
+        <div style="font-size:.73rem;color:var(--muted)">20 = Costco/DMart/Amazon-style relentless price sharing • 10 = Average • 0 = Margin-maximizing price gouger</div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:14px">
+      <span style="font-weight:700">Total Nick Sleep SES Score:</span>
+      <strong id="sesPreviewTotal" style="font-size:1.05rem;color:var(--buy)">— / 100</strong>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <button onclick="resetSesAuto()" style="background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px 11px;border-radius:6px;cursor:pointer;font-size:.82rem">↻ Auto Estimate</button>
+      <div style="display:flex;gap:8px">
+        <button onclick="document.getElementById('sesModal').style.display='none'" style="background:transparent;border:1px solid var(--border);color:var(--text);padding:7px 11px;border-radius:6px;cursor:pointer;font-size:.82rem">Cancel</button>
+        <button onclick="saveSesInputs()" style="background:var(--accent);border:none;color:#fff;padding:7px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:.82rem">Save Score</button>
       </div>
     </div>
   </div>
@@ -1784,6 +1841,118 @@ function resetBogleAuto() {
   if (typeof showToast === "function") showToast("Reset " + s.ticker + " to automatic Bogle CAGR inputs");
 }
 
+function computeNickSleepSES(s) {
+  const isBank = s.magicParams && s.magicParams.isBank;
+  if (isBank) return { valid: false, reason: "N/A (Bank)" };
+
+  const roic = s.roic != null ? Number(s.roic) : null;
+  const revG = s.revGrowth != null ? Number(s.revGrowth) : (s.dcfParams?.growth != null ? Number(s.dcfParams.growth) : null);
+  const profG = s.profGrowth != null ? Number(s.profGrowth) : null;
+  const divY = s.divYield != null ? Number(s.divYield) : 0;
+
+  if (roic == null && revG == null) return { valid: false, reason: "N/A" };
+
+  // 1. Scale & Top-Line Velocity (0 - 30 pts)
+  const rVal = revG != null ? revG : 8;
+  const scalePts = Math.round(Math.max(0, Math.min(30, (rVal / 18) * 30)));
+
+  // 2. High-ROIC Reinvestment Runway (0 - 30 pts; penalizes high dividend payout > 2.5% that drains reinvestment)
+  const roicVal = roic != null ? roic : 12;
+  const baseReinv = Math.max(0, Math.min(30, (roicVal / 25) * 30));
+  const payoutPenalty = divY > 2.5 ? Math.min(10, (divY - 2.5) * 3) : 0;
+  const reinvPts = Math.round(Math.max(0, baseReinv - payoutPenalty));
+
+  // 3. Unit-Cost Operating Leverage (0 - 20 pts)
+  let levPts = 10;
+  if (profG != null && revG != null) {
+    if (profG >= revG && profG > 0) levPts = 20;
+    else if (profG > 0) levPts = 14;
+    else levPts = 4;
+  } else if (s.fcf === "Positive") {
+    levPts = 15;
+  }
+
+  // 4. Customer Value / Price-Sharing Moat (0 - 20 pts; user-editable in modal)
+  const sp = s.sesParams || {};
+  const autoMoat = (roicVal >= 25 && rVal >= 12) ? 16 : (roicVal >= 15 && rVal >= 8 ? 13 : 10);
+  const moatPts = (sp.manualLock && sp.moatPts != null) ? Number(sp.moatPts) : autoMoat;
+
+  const score = Math.min(100, scalePts + reinvPts + levPts + moatPts);
+  const tier = score >= 75 ? "Strong Flywheel" : (score >= 50 ? "Moderate SES" : "Weak / Mature");
+
+  return {
+    valid: true,
+    score,
+    tier,
+    scalePts,
+    reinvPts,
+    levPts,
+    moatPts,
+    isLocked: Boolean(sp.manualLock)
+  };
+}
+
+let activeSesIdx = null;
+
+function openSesModal(idx) {
+  activeSesIdx = idx;
+  const s = state[activeTab][idx];
+  const ses = computeNickSleepSES(s);
+  if (!ses.valid) {
+    if (typeof showToast === "function") showToast("Scale Economies Shared score is not applicable to banks/lenders");
+    return;
+  }
+
+  document.getElementById("sesTitle").textContent = s.ticker + " — Scale Economies Shared";
+  document.getElementById("sesSubtitle").textContent = s.name + " • Nick Sleep Flywheel Evaluation";
+  document.getElementById("sesPtsScale").textContent = `${ses.scalePts} / 30`;
+  document.getElementById("sesPtsReinv").textContent = `${ses.reinvPts} / 30`;
+  document.getElementById("sesPtsLev").textContent = `${ses.levPts} / 20`;
+  document.getElementById("sesMoatSlider").value = ses.moatPts;
+
+  previewSesCalc();
+  document.getElementById("sesModal").style.display = "flex";
+}
+
+function previewSesCalc() {
+  if (activeSesIdx == null) return;
+  const s = state[activeTab][activeSesIdx];
+  const base = computeNickSleepSES(s);
+  const moatPts = parseInt(document.getElementById("sesMoatSlider").value, 10) || 0;
+  const total = Math.min(100, base.scalePts + base.reinvPts + base.levPts + moatPts);
+  const tier = total >= 75 ? "Strong Flywheel" : (total >= 50 ? "Moderate SES" : "Weak / Mature");
+
+  document.getElementById("sesMoatVal").textContent = `${moatPts} / 20`;
+  const totEl = document.getElementById("sesPreviewTotal");
+  totEl.textContent = `${total} / 100 (${tier})`;
+  totEl.style.color = total >= 75 ? "var(--buy)" : (total >= 50 ? "var(--text)" : "var(--muted)");
+}
+
+function saveSesInputs() {
+  if (activeSesIdx == null) return;
+  const s = state[activeTab][activeSesIdx];
+  s.sesParams = {
+    moatPts: parseInt(document.getElementById("sesMoatSlider").value, 10) || 0,
+    manualLock: true
+  };
+  saveState();
+  if (typeof pushToGist === "function") pushToGist(false);
+  document.getElementById("sesModal").style.display = "none";
+  renderTable();
+  if (typeof showToast === "function") showToast("Saved Nick Sleep SES score for " + s.ticker);
+}
+
+function resetSesAuto() {
+  if (activeSesIdx == null) return;
+  const s = state[activeTab][activeSesIdx];
+  delete s.sesParams;
+  saveState();
+  if (typeof pushToGist === "function") pushToGist(false);
+  openSesModal(activeSesIdx);
+  renderTable();
+  if (typeof showToast === "function") showToast("Reset " + s.ticker + " to auto SES score");
+}
+
 function hasActiveCustomAlert(s) {
   const ca = (s && s.customAlerts) || {};
   return Boolean(
@@ -2008,6 +2177,7 @@ function renderTable() {
     const { mos, signal, reason } = calcMetrics(s);
     const tr = document.createElement("tr");
     const mf = magicMap[s.ticker];
+    const ses = computeNickSleepSES(s);
     tr.draggable = true;
     tr.addEventListener("dragstart", () => { dragSrcIdx = idx; tr.style.opacity = "0.5"; });
     tr.addEventListener("dragend", () => { tr.style.opacity = "1"; document.querySelectorAll("tr").forEach(r => r.classList.remove("drag-over")); });
@@ -2061,6 +2231,11 @@ function renderTable() {
   ${mf && mf.valid
     ? `<strong>#${mf.rank}</strong> <span style="font-size:.76rem;color:var(--muted)">(ROC ${mf.roc.toFixed(0)}% • EY ${mf.ey.toFixed(1)}%)</span>`
     : `<span style="color:var(--muted)">${(s.magicParams && s.magicParams.isBank) ? "N/A (Bank)" : "N/A"}</span>`}
+      </td>
+      <td class="editable" onclick="openSesModal(${idx})" title="${ses.valid ? `Click to adjust Customer Value Sharing • Scale: ${ses.scalePts}/30, Reinvest: ${ses.reinvPts}/30, Leverage: ${ses.levPts}/20, Moat: ${ses.moatPts}/20` : 'Excluded for banks/lenders'}">
+        ${ses.valid
+          ? `<strong style="color:${ses.score >= 75 ? 'var(--buy)' : (ses.score >= 50 ? 'var(--text)' : 'var(--muted)')}">${ses.score}/100</strong>${ses.isLocked ? ' <span style="color:#f59e0b;font-size:.72rem">🔒</span>' : ''}<div style="font-size:.70rem;color:var(--muted)">${ses.tier}</div>`
+          : `<span style="color:var(--muted)">${ses.reason}</span>`}
       </td>
       <td class="editable" onclick="openBogleModal(${idx})" title="${(() => {
         const b = computeBogleFwd10Y(s);
@@ -2589,6 +2764,20 @@ function sortBy(k) {
       if (!va) return 1;
       if (!vb) return -1;
       return (ma.rank - mb.rank) * (sortAsc ? 1 : -1);
+    });
+    saveState();
+    renderTable();
+    return;
+  }
+
+  if (k === "ses") {
+    state[activeTab].sort((a, b) => {
+      const sa = computeNickSleepSES(a);
+      const sb = computeNickSleepSES(b);
+      if (!sa.valid && !sb.valid) return 0;
+      if (!sa.valid) return 1;
+      if (!sb.valid) return -1;
+      return (sb.score - sa.score) * (sortAsc ? 1 : -1);
     });
     saveState();
     renderTable();
