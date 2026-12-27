@@ -935,6 +935,24 @@ const DEFAULT_GOLD = [
 ];
 
 const STORAGE_KEY = "wl_public_demo_v1";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.US) && Array.isArray(parsed.INDIA)) {
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return {
+    US: CATALOG.US.filter(s => s.def).map(s => ({ ...s, dcfParams: { ...s.dcfParams } })),
+    INDIA: CATALOG.INDIA.filter(s => s.def).map(s => ({ ...s, dcfParams: { ...s.dcfParams } })),
+    GOLD: [...DEFAULT_GOLD]
+  };
+}
+
 let state = loadState();
 backfillCatalogFields();
 ["US", "INDIA"].forEach(m => {
@@ -959,21 +977,6 @@ function escHtml(val) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("wl_v6_state") || localStorage.getItem("wl_v4_state");
-    if (raw) return JSON.parse(raw);
-    if (window.name && window.name.startsWith("WL_STATE:")) {
-      return JSON.parse(window.name.slice(9));
-    }
-  } catch (e) {}
-  return {
-    US: CATALOG.US.filter(s => s.def).map(s => ({...s})),
-    INDIA: CATALOG.INDIA.filter(s => s.def).map(s => ({...s})),
-    GOLD: [...DEFAULT_GOLD]
-  };
 }
 
 function formatZoneLabel(sig) {
