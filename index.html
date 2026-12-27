@@ -809,9 +809,9 @@ body.private-mode .pro-only {
 const CATALOG={
   US:[
     {ticker:"AAPL",name:"Apple Inc.",aliases:["apple"],ex:"NASDAQ",price:342.56,revGrowth:15.06,profGrowth:20.38,roic:54.2,tangible:"$91.82B",ncav:"-$118.60B",fcf:"$105.66B",dcf:197.51,dcfParams:{baseFcf:105.66,growth:9.5,wacc:9.0,terminal:3.0,netCash:-52,shares:15.1},def:true},
-    {ticker:"MSFT",name:"Microsoft Corp.",aliases:["microsoft"],ex:"NASDAQ",price:484.52,revGrowth:17.91,profGrowth:36.20,roic:31.8,tangible:"$304.13B",ncav:"-$66.72B",fcf:"$66.99B",dcf:415.91,dcfParams:{baseFcf:92,growth:13.5,wacc:8.8,terminal:3.2,netCash:28,shares:7.43},def:true},
+    {ticker:"MSFT",name:"Microsoft Corp.",aliases:["microsoft"],ex:"NASDAQ",price:484.52,revGrowth:17.91,profGrowth:36.20,roic:31.8,tangible:"$304.13B",ncav:"-$66.72B",fcf:"$66.99B",dcf:415.91,dcfParams:{baseFcf:92,growth:13.5,wacc:8.8,terminal:3.2,netCash:28,shares:7.43},def:false},
     {ticker:"NVDA",name:"NVIDIA Corp.",aliases:["nvidia"],ex:"NASDAQ",price:125.53,revGrowth:105.90,profGrowth:128.70,roic:78.5,tangible:"$236.16B",ncav:"$116.47B",fcf:"$127.01B",dcf:142.61,dcfParams:{baseFcf:127.01,growth:18,wacc:10,terminal:3.5,netCash:38,shares:24.5},def:true},
-    {ticker:"GOOGL",name:"Alphabet Inc.",aliases:["google","alphabet"],ex:"NASDAQ",price:265.29,revGrowth:25.00,profGrowth:30.00,roic:28.4,tangible:"$340.00B",ncav:"$45.00B",fcf:"$19.75B",dcf:222.05,dcfParams:{baseFcf:88,growth:12,wacc:9,terminal:3,netCash:84,shares:12.25},def:true},
+    {ticker:"GOOGL",name:"Alphabet Inc.",aliases:["google","alphabet"],ex:"NASDAQ",price:265.29,revGrowth:25.00,profGrowth:30.00,roic:28.4,tangible:"$340.00B",ncav:"$45.00B",fcf:"$19.75B",dcf:222.05,dcfParams:{baseFcf:88,growth:12,wacc:9,terminal:3,netCash:84,shares:12.25},def:false},
     {ticker:"ANT",name:"Anthropic PBC",aliases:["anthropic","claude"],ex:"NASDAQ",price:88.91,revGrowth:1200.00,profGrowth:null,roic:null,tangible:"$94.50B",ncav:"$88.20B",fcf:"-$4.80B",dcf:78.50,dcfParams:{baseFcf:8.5,growth:28,wacc:11.5,terminal:3.5,netCash:91.6,shares:4.1},def:false},
     {ticker:"COST",name:"Costco Wholesale Corp.",aliases:["costco","cotsco"],ex:"NASDAQ",price:1102.15,revGrowth:10.14,profGrowth:13.92,roic:29.5,tangible:"$89.05B",ncav:"-$10.40B",fcf:"$9.38B",dcf:825.00,dcfParams:{baseFcf:9.38,growth:11.5,wacc:8,terminal:3,netCash:4.2,shares:0.443},def:false},
     {ticker:"SNPS",name:"Synopsys Inc.",aliases:["synopsys"],ex:"NASDAQ",price:396.17,revGrowth:42.36,profGrowth:125.07,roic:14.8,tangible:"$9.43B",ncav:"-$9.93B",fcf:"$2.60B",dcf:455.00,dcfParams:{baseFcf:2.6,growth:16,wacc:9,terminal:3,netCash:-8.5,shares:0.185},def:false},
@@ -830,27 +830,27 @@ const CATALOG={
   ],
   INDIA:[
     {ticker:"TCS",name:"Tata Consultancy Services",aliases:["tcs","tata consultancy"],ex:"NSE / BSE",price:2379.50,revGrowth:11.23,profGrowth:7.41,roic:46.5,tangible:"₹1,18,500 Cr",ncav:"₹72,715 Cr",fcf:"₹48,500 Cr",dcf:3313.99,dcfParams:{baseFcf:48500,growth:10.5,wacc:10,terminal:4.5,netCash:48000,shares:361.8},def:true},
-    {ticker:"INFY",name:"Infosys Ltd.",aliases:["infosys","infy"],ex:"NSE / BSE",price:1151.80,revGrowth:10.69,profGrowth:6.23,roic:32.1,tangible:"₹85,200 Cr",ncav:"₹51,000 Cr",fcf:"₹28,450 Cr",dcf:1645.20,dcfParams:{baseFcf:28450,growth:8.5,years:5,wacc:10.0,terminal:4.5,netCash:26800,shares:415.2},magicParams:{ebit:42500,nwc:31000,nfa:24500},def:true},
+    {ticker:"INFY",name:"Infosys Ltd.",aliases:["infosys","infy"],ex:"NSE / BSE",price:1151.80,revGrowth:10.69,profGrowth:6.23,roic:32.1,tangible:"₹85,200 Cr",ncav:"₹51,000 Cr",fcf:"₹28,450 Cr",dcf:1645.20,dcfParams:{baseFcf:28450,growth:8.5,years:5,wacc:10.0,terminal:4.5,netCash:26800,shares:415.2},magicParams:{ebit:42500,nwc:31000,nfa:24500},def:false},
     {ticker:"NSE",name:"National Stock Exchange of India (NSE)",aliases:["nse","national stock exchange","544937"],ex:"BSE: 544937",price:2324.00,revGrowth:null,profGrowth:null,roic:null,tangible:"₹31,800 Cr",ncav:"₹22,400 Cr",fcf:"₹9,800 Cr",dcf:1385.40,dcfParams:{baseFcf:9800,growth:14.0,years:5,wacc:10.5,terminal:5.0,netCash:28000,shares:247.5},magicParams:{ebit:13400,nwc:3800,nfa:2400},def:false},
     {ticker:"BSE",name:"BSE Ltd.",aliases:["bse","bombay stock exchange"],ex:"NSE",price:3755.70,revGrowth:34.10,profGrowth:44.90,roic:24.6,tangible:"₹4,820 Cr",ncav:"₹2,150 Cr",fcf:"₹1,420 Cr",dcf:3250.00,dcfParams:{baseFcf:1420,growth:18,wacc:10.8,terminal:4.5,netCash:2400,shares:13.54},def:false},
-    {ticker:"TRENT",name:"Trent Ltd. (Westside / Zudio)",aliases:["trent","zudio","westside"],ex:"NSE / BSE",price:3256.10,revGrowth:17.16,profGrowth:11.18,roic:26.8,tangible:"₹11,850 Cr",ncav:"-₹2,640 Cr",fcf:"₹1,067 Cr",dcf:2680.00,dcfParams:{baseFcf:1850,growth:22,wacc:10.5,terminal:5,netCash:450,shares:35.55},def:true},
-    {ticker:"DMART",name:"Avenue Supermarts (DMart)",aliases:["dmart","d-mart","avenue supermarts"],ex:"NSE / BSE",price:3490.00,revGrowth:15.88,profGrowth:10.14,roic:16.4,tangible:"₹28,940 Cr",ncav:"₹4,120 Cr",fcf:"₹1,180 Cr",dcf:2890.00,dcfParams:{baseFcf:3450,growth:18.5,wacc:10.2,terminal:4.8,netCash:1200,shares:65.07},def:true},
-    {ticker:"BHARTIARTL",name:"Bharti Airtel Ltd.",aliases:["airtel","bharti"],ex:"NSE / BSE",price:1645.00,revGrowth:16.80,profGrowth:48.20,roic:13.4,tangible:"₹2,45,000 Cr",ncav:"-₹88,400 Cr",fcf:"₹32,400 Cr",dcf:1890.00,dcfParams:{baseFcf:32400,growth:15.5,wacc:10.5,terminal:4.5,netCash:-125000,shares:569.2},def:true},
+    {ticker:"TRENT",name:"Trent Ltd. (Westside / Zudio)",aliases:["trent","zudio","westside"],ex:"NSE / BSE",price:3256.10,revGrowth:17.16,profGrowth:11.18,roic:26.8,tangible:"₹11,850 Cr",ncav:"-₹2,640 Cr",fcf:"₹1,067 Cr",dcf:2680.00,dcfParams:{baseFcf:1850,growth:22,wacc:10.5,terminal:5,netCash:450,shares:35.55},def:false},
+    {ticker:"DMART",name:"Avenue Supermarts (DMart)",aliases:["dmart","d-mart","avenue supermarts"],ex:"NSE / BSE",price:3490.00,revGrowth:15.88,profGrowth:10.14,roic:16.4,tangible:"₹28,940 Cr",ncav:"₹4,120 Cr",fcf:"₹1,180 Cr",dcf:2890.00,dcfParams:{baseFcf:3450,growth:18.5,wacc:10.2,terminal:4.8,netCash:1200,shares:65.07},def:false},
+    {ticker:"BHARTIARTL",name:"Bharti Airtel Ltd.",aliases:["airtel","bharti"],ex:"NSE / BSE",price:1645.00,revGrowth:16.80,profGrowth:48.20,roic:13.4,tangible:"₹2,45,000 Cr",ncav:"-₹88,400 Cr",fcf:"₹32,400 Cr",dcf:1890.00,dcfParams:{baseFcf:32400,growth:15.5,wacc:10.5,terminal:4.5,netCash:-125000,shares:569.2},def:false},
     {ticker:"PIDILITIND",name:"Pidilite Industries Ltd.",aliases:["pidilite","fevicol","dr fixit"],ex:"NSE / BSE",price:1594.00,revGrowth:21.00,profGrowth:6.00,roic:31.0,tangible:"₹11,180 Cr",ncav:"₹2,450 Cr",fcf:"₹2,250 Cr",dcf:604.73,dcfParams:{baseFcf:2250,growth:12.5,years:5,wacc:10.2,terminal:4.8,netCash:1200,shares:101.85},magicParams:{ebit:3480,nwc:2150,nfa:4650},def:false},
     {ticker:"CAMS",name:"Computer Age Management Services (CAMS)",aliases:["cams","computer age"],ex:"NSE / BSE",price:735.45,revGrowth:4.00,profGrowth:10.00,roic:48.0,tangible:"₹1,210 Cr",ncav:"₹580 Cr",fcf:"₹420 Cr",dcf:452.03,dcfParams:{baseFcf:420,growth:13.0,years:5,wacc:10.5,terminal:4.8,netCash:350,shares:24.85},magicParams:{ebit:590,nwc:210,nfa:295},def:false},
     {ticker:"HDFCAMC",name:"HDFC Asset Management Co. Ltd.",aliases:["hdfc amc","hdfcamc"],ex:"NSE / BSE",price:2641.00,revGrowth:14.00,profGrowth:4.40,roic:42.9,tangible:"₹8,620 Cr",ncav:"₹6,950 Cr",fcf:"₹2,250 Cr",dcf:1544.32,dcfParams:{baseFcf:2250,growth:13.5,years:5,wacc:10.5,terminal:4.8,netCash:6800,shares:42.93},magicParams:{ebit:3540,nwc:450,nfa:380},def:false},
     {ticker:"ABBOTINDIA",name:"Abbott India Ltd.",aliases:["abbott","abbott india"],ex:"NSE / BSE",price:27470.00,revGrowth:11.00,profGrowth:9.00,roic:44.8,tangible:"₹4,270 Cr",ncav:"₹2,650 Cr",fcf:"₹1,450 Cr",dcf:18848.22,dcfParams:{baseFcf:1450,growth:12.0,years:5,wacc:10.0,terminal:4.5,netCash:2250,shares:2.125},magicParams:{ebit:1980,nwc:1250,nfa:340},def:false},
     {ticker:"BAJFINANCE",name:"Bajaj Finance Ltd.",aliases:["bajaj finance","bajfinance"],ex:"NSE / BSE",price:1089.00,revGrowth:23.00,profGrowth:29.00,roic:18.1,tangible:"₹96,500 Cr",ncav:"N/A (Bank)",fcf:"₹14,500 Cr",dcf:645.32,dcfParams:{baseFcf:14500,growth:17.5,years:5,wacc:11.2,terminal:5.0,netCash:0,shares:634.2},magicParams:{isBank:true},def:false},
     {ticker:"BRITANNIA",name:"Britannia Industries Ltd.",aliases:["britannia","good day"],ex:"NSE / BSE",price:5006.00,revGrowth:16.00,profGrowth:10.00,roic:56.0,tangible:"₹4,350 Cr",ncav:"₹850 Cr",fcf:"₹2,450 Cr",dcf:2630.63,dcfParams:{baseFcf:2450,growth:11.5,years:5,wacc:10.0,terminal:4.5,netCash:800,shares:24.09},magicParams:{ebit:3420,nwc:920,nfa:2850},def:false},
-    {ticker:"CDSL",name:"Central Depository Services (India) Ltd.",aliases:["cdsl","depository"],ex:"NSE / BSE",price:1460.00,revGrowth:24.00,profGrowth:24.00,roic:32.0,tangible:"₹1,760 Cr",ncav:"₹1,180 Cr",fcf:"₹580 Cr",dcf:879.58,dcfParams:{baseFcf:580,growth:15.5,years:5,wacc:10.5,terminal:5.0,netCash:1250,shares:20.9},magicParams:{ebit:790,nwc:340,nfa:220},def:true},
+    {ticker:"CDSL",name:"Central Depository Services (India) Ltd.",aliases:["cdsl","depository"],ex:"NSE / BSE",price:1460.00,revGrowth:24.00,profGrowth:24.00,roic:32.0,tangible:"₹1,760 Cr",ncav:"₹1,180 Cr",fcf:"₹580 Cr",dcf:879.58,dcfParams:{baseFcf:580,growth:15.5,years:5,wacc:10.5,terminal:5.0,netCash:1250,shares:20.9},magicParams:{ebit:790,nwc:340,nfa:220},def:false},
     {ticker:"NSDL",name:"National Securities Depository Ltd.",aliases:["nsdl","national securities depository"],ex:"BSE: 544467",price:793.00,revGrowth:36.46,profGrowth:10.72,roic:22.0,tangible:"₹2,480 Cr",ncav:"₹1,620 Cr",fcf:"₹550 Cr",dcf:862.83,dcfParams:{baseFcf:550,growth:14.5,years:5,wacc:10.5,terminal:5.0,netCash:1650,shares:20.0},magicParams:{ebit:540,nwc:680,nfa:420},def:false},
     {ticker:"ETERNAL",name:"Eternal Ltd. (Zomato / Blinkit)",aliases:["eternal","zomato","blinkit"],ex:"NSE / BSE",price:374.00,revGrowth:78.00,profGrowth:92.00,roic:2.5,tangible:"₹31,200 Cr",ncav:"₹16,800 Cr",fcf:"₹1,850 Cr",dcf:90.28,dcfParams:{baseFcf:1850,growth:26.0,years:5,wacc:11.5,terminal:5.0,netCash:18500,shares:965.0},magicParams:{ebit:1450,nwc:3200,nfa:4850},def:false},
-    {ticker:"GILLETTE",name:"Gillette India Ltd.",aliases:["gillette","oral-b"],ex:"NSE / BSE",price:7210.00,revGrowth:4.00,profGrowth:11.00,roic:90.7,tangible:"₹1,180 Cr",ncav:"₹620 Cr",fcf:"₹520 Cr",dcf:4137.76,dcfParams:{baseFcf:520,growth:11.0,years:5,wacc:10.0,terminal:4.5,netCash:480,shares:3.26},magicParams:{ebit:760,nwc:240,nfa:460},def:true},
+    {ticker:"GILLETTE",name:"Gillette India Ltd.",aliases:["gillette","oral-b"],ex:"NSE / BSE",price:7210.00,revGrowth:4.00,profGrowth:11.00,roic:90.7,tangible:"₹1,180 Cr",ncav:"₹620 Cr",fcf:"₹520 Cr",dcf:4137.76,dcfParams:{baseFcf:520,growth:11.0,years:5,wacc:10.0,terminal:4.5,netCash:480,shares:3.26},magicParams:{ebit:760,nwc:240,nfa:460},def:false},
     {ticker:"HINDUNILVR",name:"Hindustan Unilever Ltd. (HUL)",aliases:["hul","hindustan unilever","hindunilvr"],ex:"NSE / BSE",price:2159.00,revGrowth:14.00,profGrowth:7.00,roic:28.4,tangible:"₹12,400 Cr",ncav:"₹4,200 Cr",fcf:"₹11,200 Cr",dcf:1220.02,dcfParams:{baseFcf:11200,growth:10.0,years:5,wacc:9.8,terminal:4.5,netCash:7500,shares:234.96},magicParams:{ebit:15800,nwc:2800,nfa:9600},def:false},
     {ticker:"IRCTC",name:"Indian Railway Catering & Tourism Corp.",aliases:["irctc","railway"],ex:"NSE / BSE",price:458.00,revGrowth:16.00,profGrowth:-1.00,roic:46.0,tangible:"₹4,860 Cr",ncav:"₹2,950 Cr",fcf:"₹1,180 Cr",dcf:411.46,dcfParams:{baseFcf:1180,growth:12.5,years:5,wacc:10.2,terminal:4.5,netCash:2650,shares:80.0},magicParams:{ebit:1620,nwc:1450,nfa:520},def:false},
     {ticker:"ITC",name:"ITC Ltd.",aliases:["itc"],ex:"NSE / BSE",price:308.00,revGrowth:3.93,profGrowth:-17.27,roic:38.9,tangible:"₹71,300 Cr",ncav:"₹26,400 Cr",fcf:"₹18,500 Cr",dcf:387.65,dcfParams:{baseFcf:18500,growth:10.0,years:5,wacc:9.8,terminal:4.5,netCash:24000,shares:1251.4},magicParams:{ebit:26200,nwc:14200,nfa:28500},def:false},
     {ticker:"JIOFIN",name:"Jio Financial Services Ltd.",aliases:["jiofin","jio financial","jfsl"],ex:"NSE / BSE",price:224.00,revGrowth:73.00,profGrowth:-51.00,roic:1.9,tangible:"₹1,38,500 Cr",ncav:"N/A (Bank)",fcf:"₹1,850 Cr",dcf:101.24,dcfParams:{baseFcf:1850,growth:22.0,years:5,wacc:11.0,terminal:5.0,netCash:0,shares:635.3},magicParams:{isBank:true},def:false},
-    {ticker:"HDFCBANK",name:"HDFC Bank Ltd.",aliases:["hdfc","hdfc bank","hdfcbank"],ex:"NSE / BSE",price:857.25,revGrowth:9.35,profGrowth:5.55,roic:14.2,tangible:"₹5,86,059 Cr",ncav:"N/A (Bank)",fcf:"₹76,026 Cr",dcf:1177.63,dcfParams:{baseFcf:76026,growth:13.0,years:5,wacc:10.8,terminal:4.5,netCash:0,shares:1524.0},magicParams:{isBank:true},def:true},
+    {ticker:"HDFCBANK",name:"HDFC Bank Ltd.",aliases:["hdfc","hdfc bank","hdfcbank"],ex:"NSE / BSE",price:857.25,revGrowth:9.35,profGrowth:5.55,roic:14.2,tangible:"₹5,86,059 Cr",ncav:"N/A (Bank)",fcf:"₹76,026 Cr",dcf:1177.63,dcfParams:{baseFcf:76026,growth:13.0,years:5,wacc:10.8,terminal:4.5,netCash:0,shares:1524.0},magicParams:{isBank:true},def:false},
     {ticker:"ICICIBANK",name:"ICICI Bank Ltd.",aliases:["icici","icici bank","icicibank"],ex:"NSE / BSE",price:1608.90,revGrowth:16.21,profGrowth:22.28,roic:16.8,tangible:"₹3,12,400 Cr",ncav:"N/A (Bank)",fcf:"₹46,500 Cr",dcf:1589.58,dcfParams:{baseFcf:46500,growth:14.0,years:5,wacc:10.8,terminal:4.5,netCash:0,shares:718.9},magicParams:{isBank:true},def:false},
     {ticker:"KWIL",name:"Kwality Wall's (India) Ltd.",aliases:["kwil","kwality walls","magnum","cornetto"],ex:"NSE / BSE",price:41.00,revGrowth:44.00,profGrowth:-15.00,roic:-4.5,tangible:"₹1,420 Cr",ncav:"₹180 Cr",fcf:"₹65 Cr",dcf:5.40,dcfParams:{baseFcf:65,growth:14.0,years:5,wacc:11.5,terminal:4.5,netCash:-150,shares:237.2},magicParams:{ebit:-15,nwc:220,nfa:980},def:false},
     {ticker:"LENSKART",name:"Lenskart Solutions Ltd.",aliases:["lenskart"],ex:"NSE / BSE",price:724.00,revGrowth:36.00,profGrowth:122.00,roic:8.0,tangible:"₹8,850 Cr",ncav:"₹2,950 Cr",fcf:"₹680 Cr",dcf:153.05,dcfParams:{baseFcf:680,growth:24.0,years:5,wacc:11.5,terminal:5.0,netCash:3200,shares:173.9},magicParams:{ebit:940,nwc:1450,nfa:3250},def:false},
@@ -934,7 +934,7 @@ const DEFAULT_GOLD = [
   { date:"17/11/2026", am:134418, pm:134201 }
 ];
 
-const STORAGE_KEY = "wl_v7_state";
+const STORAGE_KEY = "wl_public_demo_v1";
 let state = loadState();
 backfillCatalogFields();
 ["US", "INDIA"].forEach(m => {
@@ -1237,50 +1237,18 @@ function applyLiveData() {
 }
 
 async function fetchLatestLiveDataJs() {
-  // Fetch directly from https://githubusercontent.com with no-store to bypass GitHub Pages 60s CDN cache
-  const rawUrl = window.location.protocol + "//raw.githubusercontent" + ".com/ramesingh/watchlist/main/live_data.js?t=" + Date.now();
-
-  try {
-    const res = await fetch(rawUrl, { cache: "no-store" });
-    if (res.ok) {
-      const code = await res.text();
-      // Safely extract and parse JSON object instead of executing raw JS text
-      const jsonStart = code.indexOf("{");
-      const jsonEnd = code.lastIndexOf("}");
-      if (jsonStart !== -1 && jsonEnd > jsonStart) {
-        window.LIVE_WATCHLIST_DATA = JSON.parse(code.slice(jsonStart, jsonEnd + 1));
-      }
-
-      applyLiveData();
-      const pill = document.getElementById("syncStatus");
-      const ts = window.LIVE_WATCHLIST_DATA && window.LIVE_WATCHLIST_DATA.updated_at;
-      if (pill && ts) pill.textContent = "Live Sync: " + ts;
-
-      renderTable();
-      if (typeof renderMarketTracker === "function") renderMarketTracker();
-      return true;
+  if (window.LIVE_WATCHLIST_DATA) {
+    applyLiveData();
+    const pill = document.getElementById("syncStatus");
+    const ts = window.LIVE_WATCHLIST_DATA.updated_at;
+    if (pill && ts) {
+      pill.textContent = "Sample Snapshot: " + ts;
     }
-  } catch (e) {}
-
-  // Fallback to local/Pages live_data.js
-  return new Promise(resolve => {
-    const oldScript = document.getElementById("liveDataScript");
-    if (oldScript) oldScript.remove();
-    const s = document.createElement("script");
-    s.id = "liveDataScript";
-    s.src = "live_data.js?t=" + Date.now();
-    s.onload = () => {
-      applyLiveData();
-      const pill = document.getElementById("syncStatus");
-      const ts = window.LIVE_WATCHLIST_DATA && window.LIVE_WATCHLIST_DATA.updated_at;
-      if (pill && ts) pill.textContent = "Live Sync: " + ts;
-      renderTable();
-      if (typeof renderMarketTracker === "function") renderMarketTracker();
-      resolve(true);
-    };
-    s.onerror = () => resolve(false);
-    document.head.appendChild(s);
-  });
+    renderTable();
+    if (typeof renderMarketTracker === "function") renderMarketTracker();
+    return true;
+  }
+  return false;
 }
 
 async function refreshLivePrices(targetTicker = "") {
@@ -2981,7 +2949,9 @@ setInterval(() => {
   const countedKey = "wl_session_counted";
   const alreadyCounted = sessionStorage.getItem(countedKey);
 
-  const ns = "ramesingh-watchlist-v1";
+  // Switch the namespace to ramesingh-watchlist-public in updateVisitorCounter() 
+  // inside public-demo so your public launch counter starts cleanly at 1.
+  const ns = "ramesingh-watchlist-public";
   const key = "visits";
   const action = (isPrivateMode || alreadyCounted) ? "get" : "hit";
   const endpoint = "https://abacus." + "jasoncameron.dev/" + action + "/" + ns + "/" + key;
