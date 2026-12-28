@@ -1,23 +1,23 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "28 Dec 2026, 10:32 PM IST / 12:02 PM EST",
+  "updated_at": "29 Dec 2026, 02:18 AM IST / 03:48 PM EST",
   "us_prices": {
-    "GOOGL": 288.91,
-    "BRK.B": 590.02,
-    "SNPS": 420.0,
-    "ANT": 155.27
+    "GOOGL": 290.22,
+    "BRK.B": 589.74,
+    "SNPS": 418.89,
+    "ANT": 154.01
   },
   "india_prices": {
-    "CDSL": 1337.8,
-    "GILLETTE": 7360.0,
-    "VBL": 422.75,
-    "ABBOTINDIA": 26740.0,
-    "ITC": 297.2,
-    "TCS": 2492.4,
-    "HDFCAMC": 2647.6,
-    "NESTLEIND": 1293.4,
-    "POLYCAB": 7100.0,
-    "DMART": 3432.0,
-    "BAJFINANCE": 1089.7
+    "CDSL": 1368.0,
+    "GILLETTE": 7347.5,
+    "VBL": 418.2,
+    "ABBOTINDIA": 26900.0,
+    "ITC": 296.5,
+    "TCS": 2474.9,
+    "HDFCAMC": 2620.0,
+    "NESTLEIND": 1281.5,
+    "POLYCAB": 7085.0,
+    "DMART": 3430.0,
+    "BAJFINANCE": 1075.0
   },
   "gold_sessions": [
     {
@@ -44,12 +44,12 @@ window.LIVE_WATCHLIST_DATA = {
   "market_indices": {
     "INDIA": {
       "SENSEX": {
-        "price": 82479.22,
-        "change": 300.02
+        "price": 82179.2,
+        "change": -786.13
       },
       "NIFTY": {
-        "price": 25390.65,
-        "change": 110.25
+        "price": 25280.4,
+        "change": -245.6
       },
       "IN10Y": {
         "price": 7.27,
@@ -58,20 +58,20 @@ window.LIVE_WATCHLIST_DATA = {
     },
     "US": {
       "SP500": {
-        "price": 7403.93,
-        "change": -27.0
+        "price": 7414.18,
+        "change": -16.75
       },
       "NASDAQ": {
-        "price": 25009.82,
-        "change": -177.33
+        "price": 25060.61,
+        "change": -126.54
       },
       "US10Y": {
-        "price": 5.03,
-        "change": 0.0
+        "price": 5.04,
+        "change": 0.01
       },
       "GOLD_OZ": {
-        "price": 3604.5,
-        "change": -42.2
+        "price": 3605.7,
+        "change": -41.0
       }
     }
   },
@@ -88,12 +88,30 @@ window.LIVE_WATCHLIST_DATA = {
   },
   "dcfFundamentals": {
     "US": {
+      "SNPS": {
+        "baseFcf": 3.47,
+        "netCash": -7.22,
+        "shares": 0.19,
+        "divYield": 0.0,
+        "trailingPE": 101.92,
+        "growth": 15.1,
+        "revGrowth": 27.2,
+        "profGrowth": 41.96,
+        "roic": 4.4,
+        "tangible": "$-11.3B",
+        "ncav": "$-13.9B",
+        "magicParams": {
+          "ebit": 1.84,
+          "nwc": 2.29,
+          "nfa": 1.4
+        }
+      },
       "GOOGL": {
         "baseFcf": 112.34,
         "netCash": 183.45,
         "shares": 12.294,
         "divYield": 0.3,
-        "trailingPE": 15.09,
+        "trailingPE": 15.17,
         "growth": 11.2,
         "revGrowth": 19.87,
         "profGrowth": 3.84,
@@ -120,24 +138,6 @@ window.LIVE_WATCHLIST_DATA = {
         "ncav": null,
         "magicParams": null
       },
-      "SNPS": {
-        "baseFcf": 3.47,
-        "netCash": -7.22,
-        "shares": 0.19,
-        "divYield": 0.0,
-        "trailingPE": 102.19,
-        "growth": 15.1,
-        "revGrowth": 27.2,
-        "profGrowth": 41.96,
-        "roic": 4.4,
-        "tangible": "$-11.3B",
-        "ncav": "$-13.9B",
-        "magicParams": {
-          "ebit": 1.84,
-          "nwc": 2.29,
-          "nfa": 1.4
-        }
-      },
       "ANT": {
         "baseFcf": 4.47,
         "netCash": -3.14,
@@ -158,6 +158,24 @@ window.LIVE_WATCHLIST_DATA = {
       }
     },
     "INDIA": {
+      "ABBOTINDIA": {
+        "baseFcf": 1319.22,
+        "netCash": 3730.55,
+        "shares": 2.125,
+        "divYield": 1.95,
+        "trailingPE": 33.96,
+        "growth": 8.4,
+        "revGrowth": 9.57,
+        "profGrowth": 9.46,
+        "roic": 46.6,
+        "tangible": "\u20b94,770 Cr",
+        "ncav": "\u20b92,043 Cr",
+        "magicParams": {
+          "ebit": 2104.26,
+          "nwc": 2294.12,
+          "nfa": 333.36
+        }
+      },
       "GILLETTE": {
         "baseFcf": 687.78,
         "netCash": 597.99,
@@ -194,24 +212,6 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 469.2
         }
       },
-      "ABBOTINDIA": {
-        "baseFcf": 1319.22,
-        "netCash": 3730.55,
-        "shares": 2.125,
-        "divYield": 1.95,
-        "trailingPE": 34.38,
-        "growth": 8.4,
-        "revGrowth": 9.57,
-        "profGrowth": 9.46,
-        "roic": 46.6,
-        "tangible": "\u20b94,770 Cr",
-        "ncav": "\u20b92,043 Cr",
-        "magicParams": {
-          "ebit": 2104.26,
-          "nwc": 2294.12,
-          "nfa": 333.36
-        }
-      },
       "VBL": {
         "baseFcf": 770.21,
         "netCash": -904.11,
@@ -235,7 +235,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": 33126.69,
         "shares": 1253.297,
         "divYield": 5.4,
-        "trailingPE": 19.68,
+        "trailingPE": 19.89,
         "growth": 5.0,
         "revGrowth": 27.01,
         "profGrowth": -30.49,
@@ -266,24 +266,6 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 260.88
         }
       },
-      "POLYCAB": {
-        "baseFcf": 1908.24,
-        "netCash": 4369.6,
-        "shares": 15.07,
-        "divYield": 0.66,
-        "trailingPE": 34.27,
-        "growth": 21.8,
-        "revGrowth": 40.86,
-        "profGrowth": 48.67,
-        "roic": 37.1,
-        "tangible": "\u20b912,123 Cr",
-        "ncav": "\u20b96,311 Cr",
-        "magicParams": {
-          "ebit": 3808.39,
-          "nwc": 6695.26,
-          "nfa": 5103.73
-        }
-      },
       "NESTLEIND": {
         "baseFcf": 3655.95,
         "netCash": 1332.27,
@@ -305,7 +287,7 @@ window.LIVE_WATCHLIST_DATA = {
       "TCS": {
         "baseFcf": 39459.75,
         "netCash": 40038.0,
-        "shares": null,
+        "shares": 361.809,
         "divYield": 1.94,
         "trailingPE": 17.47,
         "growth": 5.0,
@@ -320,22 +302,22 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 25100.0
         }
       },
-      "DMART": {
-        "baseFcf": null,
-        "netCash": -4064.74,
-        "shares": 65.233,
-        "divYield": 0.0,
-        "trailingPE": 71.77,
-        "growth": 11.4,
-        "revGrowth": 16.87,
-        "profGrowth": 2.94,
-        "roic": 10.8,
-        "tangible": "\u20b924,348 Cr",
-        "ncav": "\u20b92,416 Cr",
+      "POLYCAB": {
+        "baseFcf": 1908.24,
+        "netCash": 4369.6,
+        "shares": 15.07,
+        "divYield": 0.66,
+        "trailingPE": 33.68,
+        "growth": 21.8,
+        "revGrowth": 40.86,
+        "profGrowth": 48.67,
+        "roic": 37.1,
+        "tangible": "\u20b912,123 Cr",
+        "ncav": "\u20b96,311 Cr",
         "magicParams": {
-          "ebit": 4223.39,
-          "nwc": 3695.52,
-          "nfa": 21268.32
+          "ebit": 3808.39,
+          "nwc": 6695.26,
+          "nfa": 5103.73
         }
       },
       "BAJFINANCE": {
@@ -351,6 +333,24 @@ window.LIVE_WATCHLIST_DATA = {
         "tangible": "\u20b9115,832 Cr",
         "ncav": null,
         "magicParams": null
+      },
+      "DMART": {
+        "baseFcf": null,
+        "netCash": -4064.74,
+        "shares": 65.233,
+        "divYield": 0.0,
+        "trailingPE": 72.16,
+        "growth": 11.4,
+        "revGrowth": 16.87,
+        "profGrowth": 2.94,
+        "roic": 10.8,
+        "tangible": "\u20b924,348 Cr",
+        "ncav": "\u20b92,416 Cr",
+        "magicParams": {
+          "ebit": 4223.39,
+          "nwc": 3695.52,
+          "nfa": 21268.32
+        }
       }
     }
   }
