@@ -1003,10 +1003,18 @@ function openRiskNoteModal(idx) {
   // Display automated quantitative red flags if detected
   const autoBox = document.getElementById("riskAutoBox");
   const autoFlags = Array.isArray(s.riskFlags) ? s.riskFlags : [];
+  const autoBullets = Array.isArray(s.autoRiskSummary) ? s.autoRiskSummary : [];
   if (autoBox) {
-    if (autoFlags.length) {
+    if (autoFlags.length || autoBullets.length) {
+      let htmlParts = [];
+      if (autoFlags.length) {
+        htmlParts.push(`<strong style="color:#f87171">🤖 Financial Red Flags:</strong><ul style="margin:4px 0 8px 16px;padding:0">${autoFlags.map(f => `<li>${escHtml(f)}</li>`).join("")}</ul>`);
+      }
+      if (autoBullets.length) {
+        htmlParts.push(`<strong style="color:#60a5fa">📰 Live Key Risks (Auto-Extracted):</strong><ul style="margin:4px 0 0 16px;padding:0">${autoBullets.map(b => `<li>${escHtml(b)}</li>`).join("")}</ul>`);
+      }
       autoBox.style.display = "block";
-      autoBox.innerHTML = `<strong style="color:#f87171">🤖 Automated Financial Red Flags:</strong><ul style="margin:5px 0 0 16px;padding:0;color:var(--text)">${autoFlags.map(f => `<li>${escHtml(f)}</li>`).join("")}</ul>`;
+      autoBox.innerHTML = htmlParts.join("");
     } else {
       autoBox.style.display = "none";
       autoBox.innerHTML = "";
@@ -1260,7 +1268,6 @@ async function pullFromGist(notify = false) {
 function applyLiveData() {
   if (!window.LIVE_WATCHLIST_DATA) return;
   const d = window.LIVE_WATCHLIST_DATA;
-  //document.getElementById("syncStatus").textContent = "Live Sync: " + d.updated_at;
   const pill = document.getElementById("syncStatus");
   if (pill && d.updated_at) {
     pill.textContent = "Live Sync: " + d.updated_at;
@@ -1273,7 +1280,6 @@ function applyLiveData() {
     if (!liveDcf) return;
 
     if (liveDcf.trailingPE != null) row.trailingPE = liveDcf.trailingPE;
-
     if (liveDcf.divYield != null) row.divYield = liveDcf.divYield;
     const isBank = row.magicParams && row.magicParams.isBank;
 
@@ -1304,6 +1310,7 @@ function applyLiveData() {
     if (liveDcf.tangible) row.tangible = liveDcf.tangible;
     if (liveDcf.ncav) row.ncav = liveDcf.ncav;
     row.riskFlags = Array.isArray(liveDcf.riskFlags) ? liveDcf.riskFlags : [];
+    row.autoRiskSummary = Array.isArray(liveDcf.autoRiskSummary) ? liveDcf.autoRiskSummary : [];
     if (liveDcf.revGrowth != null) row.revGrowth = liveDcf.revGrowth;
     if (liveDcf.profGrowth != null) row.profGrowth = liveDcf.profGrowth;
     if (liveDcf.roic != null && !(row.dcfParams && row.dcfParams.roicLock)) row.roic = liveDcf.roic;
