@@ -1,10 +1,10 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "30 Dec 2026, 09:55 PM IST / 11:25 AM EST",
+  "updated_at": "30 Dec 2026, 10:05 PM IST / 11:35 AM EST",
   "us_prices": {
-    "GOOGL": 281.77,
-    "BRK.B": 591.74,
-    "SNPS": 412.05,
-    "ANT": 149.72
+    "GOOGL": 281.38,
+    "BRK.B": 591.71,
+    "SNPS": 411.44,
+    "ANT": 151.29
   },
   "india_prices": {
     "MUTHOOTFIN": 2420.0,
@@ -59,12 +59,12 @@ window.LIVE_WATCHLIST_DATA = {
     },
     "US": {
       "SP500": {
-        "price": 7351.24,
-        "change": -42.16
+        "price": 7352.29,
+        "change": -41.11
       },
       "NASDAQ": {
-        "price": 24761.96,
-        "change": -174.37
+        "price": 24783.71,
+        "change": -152.62
       },
       "US10Y": {
         "price": 5.06,
@@ -85,6 +85,30 @@ window.LIVE_WATCHLIST_DATA = {
   },
   "dcfFundamentals": {
     "US": {
+      "SNPS": {
+        "baseFcf": 3.47,
+        "netCash": -7.22,
+        "shares": 0.19,
+        "divYield": 0.0,
+        "trailingPE": 100.11,
+        "growth": 15.1,
+        "revGrowth": 27.2,
+        "profGrowth": 41.96,
+        "roic": 4.4,
+        "tangible": "$-11.3B",
+        "ncav": "$-13.9B",
+        "magicParams": {
+          "ebit": 1.84,
+          "nwc": 2.29,
+          "nfa": 1.4
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Integration execution risks regarding the pending Ansys acquisition could pressure near-term cash flows.",
+          "Regulatory scrutiny over semiconductor design software consolidation may delay or block strategic transactions."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
       "BRK.B": {
         "baseFcf": 52.47,
         "netCash": 903.66,
@@ -106,36 +130,12 @@ window.LIVE_WATCHLIST_DATA = {
         ],
         "autoRiskDate": "2026-12-30"
       },
-      "SNPS": {
-        "baseFcf": 3.47,
-        "netCash": -7.22,
-        "shares": 0.19,
-        "divYield": 0.0,
-        "trailingPE": 100.25,
-        "growth": 15.1,
-        "revGrowth": 27.2,
-        "profGrowth": 41.96,
-        "roic": 4.4,
-        "tangible": "$-11.3B",
-        "ncav": "$-13.9B",
-        "magicParams": {
-          "ebit": 1.84,
-          "nwc": 2.29,
-          "nfa": 1.4
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [
-          "Integration execution risks regarding the pending Ansys acquisition could pressure near-term cash flows.",
-          "Regulatory scrutiny over semiconductor design software consolidation may delay or block strategic transactions."
-        ],
-        "autoRiskDate": "2026-12-30"
-      },
       "GOOGL": {
         "baseFcf": 112.34,
         "netCash": 183.45,
         "shares": 12.294,
         "divYield": 0.31,
-        "trailingPE": 14.71,
+        "trailingPE": 14.7,
         "growth": 11.2,
         "revGrowth": 19.87,
         "profGrowth": 3.84,
@@ -173,7 +173,11 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 0.27
         },
         "riskFlags": [],
-        "autoRiskSummary": [],
+        "autoRiskSummary": [
+          "Intense competition in the enterprise artificial intelligence market threatens future margin expansion and revenue growth.",
+          "Regulatory scrutiny over artificial intelligence technology development poses potential compliance challenges and operational hurdles.",
+          "Valuation depends heavily on aggressive growth expectations within the rapidly evolving generative artificial intelligence sector."
+        ],
         "autoRiskDate": "2026-12-30"
       }
     },
@@ -196,6 +200,36 @@ window.LIVE_WATCHLIST_DATA = {
           "Aggressive expansion into consumer payments increases near-term operational expenditure and margin pressure.",
           "Intensifying competition in India's unsecured retail credit segment poses asset quality and NIM risks.",
           "Tightening RBI regulations on unsecured lending could constrain loan growth and capital efficiency."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
+      "WAAREERTL": {
+        "baseFcf": 406.89,
+        "netCash": -1086.96,
+        "shares": 10.438,
+        "divYield": 0.0,
+        "trailingPE": 12.66,
+        "growth": 25.0,
+        "revGrowth": 72.52,
+        "profGrowth": 36.21,
+        "roic": 23.3,
+        "tangible": "\u20b9931 Cr",
+        "ncav": "\u20b9350 Cr",
+        "magicParams": {
+          "ebit": 644.0,
+          "nwc": 460.76,
+          "nfa": 449.49
+        },
+        "riskFlags": [
+          "QoQ OPM Compression: 19% \u2192 15% (-4 pp)",
+          "Borrowings Surge: \u20b9146 Cr \u2192 \u20b91,493 Cr (+923%)",
+          "Weak Cash Conversion: OCF is only 60% of Net Profit (working capital stretch)"
+        ],
+        "autoRiskSummary": [
+          "Operating profit margins compressed significantly from 19 percent to 15 percent due to rising costs.",
+          "Total borrowings surged drastically by 923 percent from 146 crores to 1,493 crores recently.",
+          "Operating cash flow represents only 60 percent of net profit, indicating working capital strain.",
+          "Share price volatility remains high with frequent declines despite intermittent large order wins."
         ],
         "autoRiskDate": "2026-12-30"
       },
@@ -246,56 +280,6 @@ window.LIVE_WATCHLIST_DATA = {
         ],
         "autoRiskDate": "2026-12-30"
       },
-      "WAAREERTL": {
-        "baseFcf": 406.89,
-        "netCash": -1086.96,
-        "shares": 10.438,
-        "divYield": 0.0,
-        "trailingPE": 12.66,
-        "growth": 25.0,
-        "revGrowth": 72.52,
-        "profGrowth": 36.21,
-        "roic": 23.3,
-        "tangible": "\u20b9931 Cr",
-        "ncav": "\u20b9350 Cr",
-        "magicParams": {
-          "ebit": 644.0,
-          "nwc": 460.76,
-          "nfa": 449.49
-        },
-        "riskFlags": [
-          "QoQ OPM Compression: 19% \u2192 15% (-4 pp)",
-          "Borrowings Surge: \u20b9146 Cr \u2192 \u20b91,493 Cr (+923%)",
-          "Weak Cash Conversion: OCF is only 60% of Net Profit (working capital stretch)"
-        ],
-        "autoRiskSummary": [],
-        "autoRiskDate": "2026-12-30"
-      },
-      "HDFCAMC": {
-        "baseFcf": 2537.53,
-        "netCash": 6966.27,
-        "shares": 42.931,
-        "divYield": 2.02,
-        "trailingPE": 38.11,
-        "growth": 17.1,
-        "revGrowth": 15.86,
-        "profGrowth": 8.17,
-        "roic": 31.2,
-        "tangible": "\u20b99,215 Cr",
-        "ncav": "\u20b91,971 Cr",
-        "magicParams": {
-          "ebit": 3722.47,
-          "nwc": 2419.71,
-          "nfa": 260.88
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [
-          "Rising private market stress could impact alternative asset valuations and overall fee income growth.",
-          "Higher bond yields reshape income plays, potentially intensifying competition for retail mutual fund inflows.",
-          "Aggressive industry fee compression threatens long-term operating margins and sustained profitability growth."
-        ],
-        "autoRiskDate": "2026-12-30"
-      },
       "ITC": {
         "baseFcf": 15217.35,
         "netCash": 33126.69,
@@ -343,6 +327,31 @@ window.LIVE_WATCHLIST_DATA = {
           "Regulatory penalties for past cybersecurity incidents create ongoing compliance and operational risks.",
           "High market share leaves earnings vulnerable to cyclical downturns in Indian equity trading volumes.",
           "Intense competition in the depository space could pressure fee structures and operating margins."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
+      "HDFCAMC": {
+        "baseFcf": 2537.53,
+        "netCash": 6966.27,
+        "shares": 42.931,
+        "divYield": 2.02,
+        "trailingPE": 38.11,
+        "growth": 17.1,
+        "revGrowth": 15.86,
+        "profGrowth": 8.17,
+        "roic": 31.2,
+        "tangible": "\u20b99,215 Cr",
+        "ncav": "\u20b91,971 Cr",
+        "magicParams": {
+          "ebit": 3722.47,
+          "nwc": 2419.71,
+          "nfa": 260.88
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Rising private market stress could impact alternative asset valuations and overall fee income growth.",
+          "Higher bond yields reshape income plays, potentially intensifying competition for retail mutual fund inflows.",
+          "Aggressive industry fee compression threatens long-term operating margins and sustained profitability growth."
         ],
         "autoRiskDate": "2026-12-30"
       },
