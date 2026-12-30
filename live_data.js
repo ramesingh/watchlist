@@ -1,10 +1,10 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "30 Dec 2026, 09:45 PM IST / 11:15 AM EST",
+  "updated_at": "30 Dec 2026, 09:55 PM IST / 11:25 AM EST",
   "us_prices": {
-    "GOOGL": 281.88,
-    "BRK.B": 591.21,
-    "SNPS": 412.49,
-    "ANT": 149.3
+    "GOOGL": 281.77,
+    "BRK.B": 591.74,
+    "SNPS": 412.05,
+    "ANT": 149.72
   },
   "india_prices": {
     "MUTHOOTFIN": 2420.0,
@@ -59,20 +59,16 @@ window.LIVE_WATCHLIST_DATA = {
     },
     "US": {
       "SP500": {
-        "price": 7354.09,
-        "change": -39.31
+        "price": 7351.24,
+        "change": -42.16
       },
       "NASDAQ": {
-        "price": 24778.85,
-        "change": -157.48
+        "price": 24761.96,
+        "change": -174.37
       },
       "US10Y": {
-        "price": 5.07,
-        "change": 0.01
-      },
-      "GOLD_OZ": {
-        "price": 3543.7,
-        "change": -20.5
+        "price": 5.06,
+        "change": 0.0
       }
     }
   },
@@ -94,7 +90,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": 903.66,
         "shares": 2.125,
         "divYield": 0.0,
-        "trailingPE": 16.55,
+        "trailingPE": 16.56,
         "growth": 5.0,
         "revGrowth": 5.62,
         "profGrowth": 27.0,
@@ -103,7 +99,11 @@ window.LIVE_WATCHLIST_DATA = {
         "ncav": null,
         "magicParams": null,
         "riskFlags": [],
-        "autoRiskSummary": [],
+        "autoRiskSummary": [
+          "Heavy concentration in a few major equities limits portfolio diversification and heightens sector exposure risks.",
+          "Sustaining historical performance becomes increasingly difficult given Berkshire Hathaway's massive and growing market capitalization scale.",
+          "Key man risk remains prominent as succession planning for Warren Buffett creates long term leadership uncertainty."
+        ],
         "autoRiskDate": "2026-12-30"
       },
       "SNPS": {
@@ -111,7 +111,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": -7.22,
         "shares": 0.19,
         "divYield": 0.0,
-        "trailingPE": 100.36,
+        "trailingPE": 100.25,
         "growth": 15.1,
         "revGrowth": 27.2,
         "profGrowth": 41.96,
@@ -135,7 +135,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": 183.45,
         "shares": 12.294,
         "divYield": 0.31,
-        "trailingPE": 14.72,
+        "trailingPE": 14.71,
         "growth": 11.2,
         "revGrowth": 19.87,
         "profGrowth": 3.84,
@@ -213,7 +213,12 @@ window.LIVE_WATCHLIST_DATA = {
         "ncav": null,
         "magicParams": null,
         "riskFlags": [],
-        "autoRiskSummary": [],
+        "autoRiskSummary": [
+          "Sharp declines in underlying gold prices pose significant valuation risks to collateralized lending portfolios.",
+          "Weak sequential financial results and falling stock prices highlight near-term operational and earnings volatility.",
+          "Intense competition in the gold loan segment could pressure net interest margins and loan growth.",
+          "Adverse regulatory changes regarding gold loan LTV ratios and collateral valuation could impact profitability."
+        ],
         "autoRiskDate": "2026-12-30"
       },
       "POLYCAB": {
@@ -264,6 +269,56 @@ window.LIVE_WATCHLIST_DATA = {
           "Weak Cash Conversion: OCF is only 60% of Net Profit (working capital stretch)"
         ],
         "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
+      },
+      "HDFCAMC": {
+        "baseFcf": 2537.53,
+        "netCash": 6966.27,
+        "shares": 42.931,
+        "divYield": 2.02,
+        "trailingPE": 38.11,
+        "growth": 17.1,
+        "revGrowth": 15.86,
+        "profGrowth": 8.17,
+        "roic": 31.2,
+        "tangible": "\u20b99,215 Cr",
+        "ncav": "\u20b91,971 Cr",
+        "magicParams": {
+          "ebit": 3722.47,
+          "nwc": 2419.71,
+          "nfa": 260.88
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Rising private market stress could impact alternative asset valuations and overall fee income growth.",
+          "Higher bond yields reshape income plays, potentially intensifying competition for retail mutual fund inflows.",
+          "Aggressive industry fee compression threatens long-term operating margins and sustained profitability growth."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
+      "ITC": {
+        "baseFcf": 15217.35,
+        "netCash": 33126.69,
+        "shares": 1253.297,
+        "divYield": 5.37,
+        "trailingPE": 19.41,
+        "growth": 5.0,
+        "revGrowth": 27.01,
+        "profGrowth": -30.49,
+        "roic": 41.0,
+        "tangible": "\u20b968,604 Cr",
+        "ncav": "\u20b929,789 Cr",
+        "magicParams": {
+          "ebit": 28118.56,
+          "nwc": 34021.14,
+          "nfa": 19646.89
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Heavy reliance on tobacco revenue exposes ITC to severe risks from unpredictable tax hikes.",
+          "Shares have dropped 35 percent over two years amid sluggish cigarette earnings recovery.",
+          "Stringent tobacco regulations threaten volume growth and long-term operating margin stability."
+        ],
         "autoRiskDate": "2026-12-30"
       },
       "CDSL": {
@@ -317,77 +372,6 @@ window.LIVE_WATCHLIST_DATA = {
         ],
         "autoRiskDate": "2026-12-30"
       },
-      "HDFCAMC": {
-        "baseFcf": 2537.53,
-        "netCash": 6966.27,
-        "shares": 42.931,
-        "divYield": 2.02,
-        "trailingPE": 38.11,
-        "growth": 17.1,
-        "revGrowth": 15.86,
-        "profGrowth": 8.17,
-        "roic": 31.2,
-        "tangible": "\u20b99,215 Cr",
-        "ncav": "\u20b91,971 Cr",
-        "magicParams": {
-          "ebit": 3722.47,
-          "nwc": 2419.71,
-          "nfa": 260.88
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [
-          "Rising private market stress could impact alternative asset valuations and overall fee income growth.",
-          "Higher bond yields reshape income plays, potentially intensifying competition for retail mutual fund inflows.",
-          "Aggressive industry fee compression threatens long-term operating margins and sustained profitability growth."
-        ],
-        "autoRiskDate": "2026-12-30"
-      },
-      "ITC": {
-        "baseFcf": 15217.35,
-        "netCash": 33126.69,
-        "shares": 1253.297,
-        "divYield": 5.37,
-        "trailingPE": 19.41,
-        "growth": 5.0,
-        "revGrowth": 27.01,
-        "profGrowth": -30.49,
-        "roic": 41.0,
-        "tangible": "\u20b968,604 Cr",
-        "ncav": "\u20b929,789 Cr",
-        "magicParams": {
-          "ebit": 28118.56,
-          "nwc": 34021.14,
-          "nfa": 19646.89
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [
-          "Heavy reliance on tobacco revenue exposes ITC to severe risks from unpredictable tax hikes.",
-          "Shares have dropped 35 percent over two years amid sluggish cigarette earnings recovery.",
-          "Stringent tobacco regulations threaten volume growth and long-term operating margin stability."
-        ],
-        "autoRiskDate": "2026-12-30"
-      },
-      "DMART": {
-        "baseFcf": null,
-        "netCash": -4064.74,
-        "shares": 65.233,
-        "divYield": 0.0,
-        "trailingPE": 73.61,
-        "growth": 11.4,
-        "revGrowth": 16.87,
-        "profGrowth": 2.94,
-        "roic": 10.8,
-        "tangible": "\u20b924,348 Cr",
-        "ncav": "\u20b92,416 Cr",
-        "magicParams": {
-          "ebit": 4223.39,
-          "nwc": 3695.52,
-          "nfa": 21268.32
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [],
-        "autoRiskDate": "2026-12-30"
-      },
       "TCS": {
         "baseFcf": 39459.75,
         "netCash": 40038.0,
@@ -413,28 +397,28 @@ window.LIVE_WATCHLIST_DATA = {
         ],
         "autoRiskDate": "2026-12-30"
       },
-      "ABBOTINDIA": {
-        "baseFcf": 1319.22,
-        "netCash": 3730.55,
-        "shares": 2.125,
-        "divYield": 1.96,
-        "trailingPE": 34.84,
-        "growth": 8.4,
-        "revGrowth": 9.57,
-        "profGrowth": 9.46,
-        "roic": 46.6,
-        "tangible": "\u20b94,770 Cr",
-        "ncav": "\u20b92,043 Cr",
+      "DMART": {
+        "baseFcf": null,
+        "netCash": -4064.74,
+        "shares": 65.233,
+        "divYield": 0.0,
+        "trailingPE": 73.61,
+        "growth": 11.4,
+        "revGrowth": 16.87,
+        "profGrowth": 2.94,
+        "roic": 10.8,
+        "tangible": "\u20b924,348 Cr",
+        "ncav": "\u20b92,416 Cr",
         "magicParams": {
-          "ebit": 2104.26,
-          "nwc": 2294.12,
-          "nfa": 333.36
+          "ebit": 4223.39,
+          "nwc": 3695.52,
+          "nfa": 21268.32
         },
         "riskFlags": [],
         "autoRiskSummary": [
-          "Stringent government price controls on essential pharmaceutical formulations directly impact domestic revenue growth and margins.",
-          "Heavy reliance on imported active pharmaceutical ingredients exposes the company to foreign exchange volatility and supply shocks.",
-          "Intense competition in the Indian branded generics market exerts continuous pressure on pricing power and market share."
+          "Intense competitive pressure from rapidly expanding quick-commerce platforms weighs heavily on near-term stock performance.",
+          "Significant valuation correction reflects mounting investor concerns over sustained margin compression and slowing revenue growth.",
+          "Aggressive store expansion strategies require substantial capital expenditure, creating ongoing pressure on operating cash flows."
         ],
         "autoRiskDate": "2026-12-30"
       },
@@ -460,6 +444,31 @@ window.LIVE_WATCHLIST_DATA = {
           "Technical weakness indicated by a negative breakout closing below its 200-day moving average.",
           "Independent ratings remain unfavorable with a current sell recommendation despite steady profit growth.",
           "Intense competition in the grooming segment creates ongoing pressure on operating margins."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
+      "ABBOTINDIA": {
+        "baseFcf": 1319.22,
+        "netCash": 3730.55,
+        "shares": 2.125,
+        "divYield": 1.96,
+        "trailingPE": 34.84,
+        "growth": 8.4,
+        "revGrowth": 9.57,
+        "profGrowth": 9.46,
+        "roic": 46.6,
+        "tangible": "\u20b94,770 Cr",
+        "ncav": "\u20b92,043 Cr",
+        "magicParams": {
+          "ebit": 2104.26,
+          "nwc": 2294.12,
+          "nfa": 333.36
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Stringent government price controls on essential pharmaceutical formulations directly impact domestic revenue growth and margins.",
+          "Heavy reliance on imported active pharmaceutical ingredients exposes the company to foreign exchange volatility and supply shocks.",
+          "Intense competition in the Indian branded generics market exerts continuous pressure on pricing power and market share."
         ],
         "autoRiskDate": "2026-12-30"
       }
