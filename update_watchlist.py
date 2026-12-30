@@ -14,6 +14,7 @@ import csv
 import io
 import pandas as pd
 import xml.etree.ElementTree as ET
+from urllib.parse import urlunparse
 
 DEFAULT_US_TICKERS = [
     "AAPL", "MSFT", "NVDA", "GOOGL", "ANT", "COST", "ADBE",
@@ -530,15 +531,14 @@ def fetch_live_headlines(ticker, company_name, market="INDIA"):
     try:
         q = requests.utils.quote(f'"{company_name}" stock (risk OR debt OR margin OR competition OR SEBI OR regulatory OR acquisition)')
         gl, ceid = ("IN", "IN:en") if market == "INDIA" else ("US", "US:en")
-        rss_url = f"https://google.com{q}&hl=en-{gl}&gl={gl}&ceid={ceid}"
-        '''
-        rss_url = "/".join([
-            "https://",
+        rss_url = urlunparse((
+            "https",
             "https://google.com",
-            "rss",
-            f"search?q={q}&hl=en-{gl}&gl={gl}&ceid={ceid}"
-        ])
-        '''
+            "/rss/search",
+            "",
+            f"q={q}&hl=en-{gl}&gl={gl}&ceid={ceid}",
+            ""
+        ))
         resp = requests.get(rss_url, timeout=8, headers={"User-Agent": "Mozilla/5.0"})
         if resp.status_code == 200 and resp.text:
             root = ET.fromstring(resp.text)
@@ -580,16 +580,14 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
     )
 
     try:
-        '''
-        url = "/".join([
-            "https://",
+        url = urlunparse((
+            "https",
             "https://googleapis.com",
-            "v1beta",
-            "models",
-            f"gemini-2.5-flash:generateContent?key={api_key}"
-        ])
-        '''
-        url = f"https://googleapis.com{api_key}"
+            "/v1beta/models/gemini-2.5-flash:generateContent",
+            "",
+            f"key={api_key}",
+            ""
+        ))
         payload = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.2}}
         r = requests.post(url, json=payload, timeout=15)
         if r.status_code == 200:
