@@ -1187,6 +1187,12 @@ def fetch_us_ipo_fallback(ticker):
 
     return out
 
+def _is_valid_num(v):
+    try:
+        return v is not None and not math.isnan(float(v))
+    except Exception:
+        return False
+
 def _first_valid_row(df, keys, col_idx=0):
     if df is None or df.empty or df.shape[1] <= col_idx:
         return None
