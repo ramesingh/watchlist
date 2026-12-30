@@ -1187,11 +1187,13 @@ def fetch_us_ipo_fallback(ticker):
 
     return out
 
-def _is_valid_num(v):
-    try:
-        return v is not None and not math.isnan(float(v))
-    except Exception:
-        return False
+def _first_valid_row(df, keys, col_idx=0):
+    if df is None or df.empty or df.shape[1] <= col_idx:
+        return None
+    for k in keys:
+        if k in df.index and _is_valid_num(df.loc[k].iloc[col_idx]):
+            return float(df.loc[k].iloc[col_idx])
+    return None
 
 def compute_auto_risk_flags(ticker_obj, is_bank=False, base_fcf=None):
     """Detects early-warning quantitative red flags from cash flow, balance sheet, and quarterly margins."""
@@ -1200,67 +1202,66 @@ def compute_auto_risk_flags(ticker_obj, is_bank=False, base_fcf=None):
     flags = []
 
     try:
+        info = ticker_obj.info or {}
         cf = ticker_obj.cashflow
         inc = ticker_obj.income_stmt
         bs = ticker_obj.balance_sheet
 
         # 1. Profit-to-Cash Divergence & Negative FCF (Working capital / receivable stretch)
-        ocf = None
-        net_inc = None
-        if cf is not None and not cf.empty:
-            for k in ("Operating Cash Flow", "Total Cash From Operating Activities"):
-                if k in cf.index and _is_valid_num(cf.loc[k].iloc[0]):
-                    ocf = float(cf.loc[k].iloc[0])
-                    break
-        if inc is not None and not inc.empty:
-            for k in ("Net Income", "Net Income Common Stockholders"):
-                if k in inc.index and _is_valid_num(inc.loc[k].iloc[0]):
-                    net_inc = float(inc.loc[k].iloc[0])
-                    break
+        ocf = _first_valid_row(cf, (
+            "Operating Cash Flow",
+            "Cash Flow From Continuing Operating Activities",
+            "Total Cash From Operating Activities"
+        ), 0)
+        if ocf is None and _is_valid_num(info.get("operatingCashflow")):
+            ocf = float(info["operatingCashflow"])
+
+        net_inc = _first_valid_row(inc, (
+            "Net Income",
+            "Net Income Common Stockholders",
+            "Net Income From Continuing Operation Net Minority Interest",
+            "Net Income Continuous Operations"
+        ), 0)
+        if net_inc is None and _is_valid_num(info.get("netIncomeToCommon")):
+            net_inc = float(info["netIncomeToCommon"])
 
         if base_fcf is not None and base_fcf < 0:
             flags.append("Negative Free Cash Flow (FCF < 0)")
         elif ocf is not None and net_inc is not None and net_inc > 0:
             if ocf < 0:
                 flags.append("Negative Operating Cash Flow despite positive accounting profit")
-            elif (ocf / net_inc) < 0.65:
+            elif (ocf / net_inc) < 0.70:
                 flags.append(f"Weak Cash Conversion: OCF is only {(ocf / net_inc) * 100:.0f}% of Net Profit (working capital stretch)")
 
         # 2. High Debt Load or YoY Debt Surge (Debt-funded acquisitions / capex strain)
-        if bs is not None and not bs.empty:
-            tot_debt = None
-            prev_debt = None
-            equity = None
-            for k in ("Total Debt", "Long Term Debt"):
-                if k in bs.index and _is_valid_num(bs.loc[k].iloc[0]):
-                    tot_debt = float(bs.loc[k].iloc[0])
-                    if bs.shape[1] >= 2 and _is_valid_num(bs.loc[k].iloc[1]):
-                        prev_debt = float(bs.loc[k].iloc[1])
-                    break
-            for k in ("Stockholders Equity", "Total Equity Gross Minority Interest"):
-                if k in bs.index and _is_valid_num(bs.loc[k].iloc[0]):
-                    equity = float(bs.loc[k].iloc[0])
-                    break
+        tot_debt = _first_valid_row(bs, ("Total Debt", "Long Term Debt And Capital Lease Obligation", "Long Term Debt"), 0)
+        prev_debt = _first_valid_row(bs, ("Total Debt", "Long Term Debt And Capital Lease Obligation", "Long Term Debt"), 1)
+        equity = _first_valid_row(bs, ("Stockholders Equity", "Total Equity Gross Minority Interest", "Common Stock Equity"), 0)
 
-            if tot_debt is not None and equity is not None and equity > 0 and (tot_debt / equity) > 0.85:
-                flags.append(f"Elevated Leverage: Debt/Equity at {(tot_debt / equity):.2f}x")
-            if tot_debt is not None and prev_debt is not None and prev_debt > 0 and tot_debt > (prev_debt * 1.35):
-                pct_jump = ((tot_debt / prev_debt) - 1.0) * 100.0
-                flags.append(f"Debt Surge: Total Debt jumped +{pct_jump:.0f}% YoY")
+        de_ratio = None
+        if tot_debt is not None and equity is not None and equity > 0:
+            de_ratio = tot_debt / equity
+        elif _is_valid_num(info.get("debtToEquity")):
+            de_ratio = float(info["debtToEquity"]) / 100.0
 
-        # 3. Operating Margin Compression (Latest quarter vs prior quarter)
+        if de_ratio is not None and de_ratio > 0.80:
+            flags.append(f"Elevated Leverage: Debt/Equity at {de_ratio:.2f}x")
+        if tot_debt is not None and prev_debt is not None and prev_debt > 0 and tot_debt > (prev_debt * 1.30):
+            pct_jump = ((tot_debt / prev_debt) - 1.0) * 100.0
+            flags.append(f"Debt Surge: Total Debt jumped +{pct_jump:.0f}% YoY")
+
+        # 3. Operating Margin Compression (Latest quarter vs prior quarter or YoY quarter)
         q_inc = ticker_obj.quarterly_income_stmt
         if q_inc is not None and not q_inc.empty and q_inc.shape[1] >= 2:
-            op_inc_row = next((k for k in ("Operating Income", "EBIT") if k in q_inc.index), None)
-            rev_row = next((k for k in ("Total Revenue", "Operating Revenue") if k in q_inc.index), None)
-            if op_inc_row and rev_row:
-                r0, r1 = q_inc.loc[rev_row].iloc[0], q_inc.loc[rev_row].iloc[1]
-                o0, o1 = q_inc.loc[op_inc_row].iloc[0], q_inc.loc[op_inc_row].iloc[1]
-                if _is_valid_num(r0) and _is_valid_num(r1) and _is_valid_num(o0) and _is_valid_num(o1) and float(r0) > 0 and float(r1) > 0:
-                    m0 = (float(o0) / float(r0)) * 100.0
-                    m1 = (float(o1) / float(r1)) * 100.0
-                    if (m1 - m0) >= 2.5:
-                        flags.append(f"QoQ Operating Margin Compression: {m1:.1f}% → {m0:.1f}% (-{m1 - m0:.1f} pp)")
+            r0 = _first_valid_row(q_inc, ("Total Revenue", "Operating Revenue"), 0)
+            r1 = _first_valid_row(q_inc, ("Total Revenue", "Operating Revenue"), 1)
+            o0 = _first_valid_row(q_inc, ("Operating Income", "EBIT"), 0)
+            o1 = _first_valid_row(q_inc, ("Operating Income", "EBIT"), 1)
+            if r0 and r1 and o0 is not None and o1 is not None and r0 > 0 and r1 > 0:
+                m0 = (o0 / r0) * 100.0
+                m1 = (o1 / r1) * 100.0
+                if (m1 - m0) >= 2.0:
+                    flags.append(f"QoQ Operating Margin Compression: {m1:.1f}% → {m0:.1f}% (-{m1 - m0:.1f} pp)")
     except Exception as e:
         print(f"Auto risk flag warning: {e}")
 
