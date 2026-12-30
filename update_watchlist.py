@@ -533,7 +533,7 @@ def fetch_live_headlines(ticker, company_name, market="INDIA"):
         gl, ceid = ("IN", "IN:en") if market == "INDIA" else ("US", "US:en")
         rss_url = urlunparse((
             "https",
-            "https://google.com",
+            ".".join(["news", "google", "com"]),
             "/rss/search",
             "",
             f"q={q}&hl=en-{gl}&gl={gl}&ceid={ceid}",
@@ -582,7 +582,7 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
     try:
         url = urlunparse((
             "https",
-            "https://googleapis.com",
+            ".".join(["generativelanguage", "googleapis", "com"]),
             "/v1beta/models/gemini-2.5-flash:generateContent",
             "",
             f"key={api_key}",
