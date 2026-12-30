@@ -243,13 +243,16 @@ def _fetch_one_fundamental(market, ticker, yf_sym, us_prices, india_prices):
     else:
         data = fetch_dynamic_dcf_inputs(yf_sym, "INDIA")
         needed = ("baseFcf", "netCash", "shares", "growth", "revGrowth", "profGrowth", "roic", "tangible", "ncav", "magicParams")
-        if ticker not in india_prices or any(data.get(k) is None for k in needed):
+        if ticker not in india_prices or any(data.get(k) is None for k in needed) or not data.get("riskFlags"):
             fb = fetch_screener_india_fallback(ticker, yf_sym)
             if fb.get("price") and ticker not in india_prices:
                 india_prices[ticker] = fb["price"]
             for k in needed:
                 if data.get(k) is None and fb.get(k) is not None:
                     data[k] = fb[k]
+            existing_flags = data.get("riskFlags") or []
+            fb_flags = fb.get("riskFlags") or []
+            data["riskFlags"] = list(dict.fromkeys(existing_flags + fb_flags))
         return market, ticker, data
         
 def fetch_prices_and_technicals(ticker_map, chunk_size=150):
@@ -935,43 +938,41 @@ def get_live_fx_and_cagr(from_cur, to_cur):
         pass
     return (86.0, 0.035) if (from_cur == "USD" and to_cur == "INR") else (1.0, 0.0)
 
-def parse_html_financial_red_flags(soup, is_bank=False):
-    """Extracts Borrowings jump, OCF vs Net Profit divergence, and OPM% drop from parsed financial tables."""
-    if is_bank or soup is None:
+def _extract_section_row_nums(html, section_id, row_prefixes):
+    sec = re.search(rf'<section id="{section_id}".*?</section>', html, re.S)
+    if not sec:
+        return []
+    for tr_html in re.findall(r"<tr[^>]*>(.*?)</tr>", sec.group(0), re.S):
+        tds = re.findall(r"<td[^>]*>(.*?)</td>", tr_html, re.S)
+        if len(tds) < 2:
+            continue
+        label = re.sub(r"<.*?>", "", tds[0]).replace("&nbsp;", " ").replace("+", "").strip().lower()
+        if any(label.startswith(p) for p in row_prefixes):
+            nums = []
+            for cell in tds[1:]:
+                txt = re.sub(r"<.*?>", "", cell).replace(",", "").replace("%", "").strip()
+                try:
+                    nums.append(float(txt))
+                except ValueError:
+                    pass
+            if nums:
+                return nums
+    return []
+
+def parse_html_financial_red_flags(html, is_bank=False):
+    if is_bank or not html:
         return []
     flags = []
-
-    def _extract_row_nums(section_id, row_labels):
-        sec = soup.find("section", id=section_id)
-        if not sec:
-            return []
-        for tr in sec.find_all("tr"):
-            cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
-            if not cells:
-                continue
-            label = cells[0].replace("+", "").strip().lower()
-            if any(lbl in label for lbl in row_labels):
-                nums = []
-                for raw in cells[1:]:
-                    cleaned = raw.replace(",", "").replace("%", "").strip()
-                    try:
-                        nums.append(float(cleaned))
-                    except ValueError:
-                        pass
-                if nums:
-                    return nums
-        return []
-
     try:
         # 1. Quarterly Operating Profit Margin (OPM %) Compression
-        opm_vals = _extract_row_nums("quarters", ("opm %", "opm"))
+        opm_vals = _extract_section_row_nums(html, "quarters", ("opm %", "opm"))
         if len(opm_vals) >= 2:
             prev_opm, curr_opm = opm_vals[-2], opm_vals[-1]
             if (prev_opm - curr_opm) >= 2.5:
                 flags.append(f"QoQ OPM Compression: {prev_opm:.0f}% → {curr_opm:.0f}% (-{prev_opm - curr_opm:.0f} pp)")
 
         # 2. Borrowings / Debt Surge (Balance Sheet)
-        debt_vals = _extract_row_nums("balance-sheet", ("borrowings", "total debt"))
+        debt_vals = _extract_section_row_nums(html, "balance-sheet", ("borrowings",))
         if len(debt_vals) >= 2:
             prev_debt, curr_debt = debt_vals[-2], debt_vals[-1]
             if prev_debt > 0 and curr_debt > (prev_debt * 1.30):
@@ -979,11 +980,10 @@ def parse_html_financial_red_flags(soup, is_bank=False):
                 flags.append(f"Borrowings Surge: ₹{prev_debt:,.0f} Cr → ₹{curr_debt:,.0f} Cr (+{jump_pct:.0f}%)")
 
         # 3. Operating Cash Flow vs. Net Profit Divergence
-        ocf_vals = _extract_row_nums("cash-flow", ("cash from operating activity", "operating cash flow"))
-        pat_vals = _extract_row_nums("profit-loss", ("net profit",))
+        ocf_vals = _extract_section_row_nums(html, "cash-flow", ("cash from operating activity",))
+        pat_vals = _extract_section_row_nums(html, "profit-loss", ("net profit",))
         if ocf_vals and pat_vals:
             curr_ocf = ocf_vals[-1]
-            # Use latest annual Net Profit (excluding TTM column if present)
             curr_pat = pat_vals[-2] if len(pat_vals) >= 2 else pat_vals[-1]
             if curr_ocf < 0:
                 flags.append(f"Negative Operating Cash Flow: ₹{curr_ocf:,.0f} Cr")
@@ -992,7 +992,6 @@ def parse_html_financial_red_flags(soup, is_bank=False):
                 flags.append(f"Weak Cash Conversion: OCF is only {conv_pct:.0f}% of Net Profit (working capital stretch)")
     except Exception as e:
         print(f"HTML red flag parser warning: {e}")
-
     return flags
 
 # Generic code to fetch only NSE listed or BSE listed stock
@@ -1063,7 +1062,8 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
             print(f"BSE session API check for {base}: {e}")
 
     # Source 2: Screener.in (Consolidated -> Standalone)
-    if not out.get("price") or out.get("revGrowth") is None:
+    # if not out.get("price") or out.get("revGrowth") is None:
+    if not out.get("price") or out.get("revGrowth") is None or "riskFlags" not in out:
         sc_headers = {"User-Agent": browser_ua, "Accept": "text/html,application/xhtml+xml"}
         for slug in candidates:
             for report_type in ["consolidated", ""]:
@@ -1143,7 +1143,10 @@ def fetch_screener_india_fallback(ticker, yf_symbol=""):
                             if m_ttm:
                                 out[key] = round(float(m_ttm.group(1)), 2)
                         
-                    if out.get("price") and out.get("revGrowth") is not None:
+                    is_bank_sector = any(w in html.lower() for w in ("sector/bank", "sector/finance", "nbfc"))
+                    out["riskFlags"] = parse_html_financial_red_flags(html, is_bank=is_bank_sector)
+                    #if out.get("price") and out.get("revGrowth") is not None:
+                    if out.get("price") and out.get("revGrowth") is not None and "riskFlags" in out:
                         break
                 except Exception:
                     continue
