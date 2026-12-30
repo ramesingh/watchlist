@@ -938,7 +938,7 @@ def get_live_fx_and_cagr(from_cur, to_cur):
         pass
     return (86.0, 0.035) if (from_cur == "USD" and to_cur == "INR") else (1.0, 0.0)
 
-def _extract_section_row_nums(html, section_id, row_prefixes):
+def _extract_section_row_nums(html, section_id, row_keywords):
     sec = re.search(rf'<section id="{section_id}".*?</section>', html, re.S)
     if not sec:
         return []
@@ -947,7 +947,7 @@ def _extract_section_row_nums(html, section_id, row_prefixes):
         if len(tds) < 2:
             continue
         label = re.sub(r"<.*?>", "", tds[0]).replace("&nbsp;", " ").replace("+", "").strip().lower()
-        if any(label.startswith(p) for p in row_prefixes):
+        if any(kw in label for kw in row_keywords):
             nums = []
             for cell in tds[1:]:
                 txt = re.sub(r"<.*?>", "", cell).replace(",", "").replace("%", "").strip()
@@ -971,16 +971,18 @@ def parse_html_financial_red_flags(html, is_bank=False):
             if (prev_opm - curr_opm) >= 2.5:
                 flags.append(f"QoQ OPM Compression: {prev_opm:.0f}% → {curr_opm:.0f}% (-{prev_opm - curr_opm:.0f} pp)")
 
-        # 2. Borrowings / Debt Surge (Balance Sheet)
-        debt_vals = _extract_section_row_nums(html, "balance-sheet", ("borrowings",))
+        # 2. Borrowings / Debt Surge (Balance Sheet — catches >30% jumps or new debt from near-zero)
+        debt_vals = _extract_section_row_nums(html, "balance-sheet", ("borrowings", "total debt"))
         if len(debt_vals) >= 2:
             prev_debt, curr_debt = debt_vals[-2], debt_vals[-1]
             if prev_debt > 0 and curr_debt > (prev_debt * 1.30):
                 jump_pct = ((curr_debt / prev_debt) - 1.0) * 100.0
                 flags.append(f"Borrowings Surge: ₹{prev_debt:,.0f} Cr → ₹{curr_debt:,.0f} Cr (+{jump_pct:.0f}%)")
+            elif prev_debt <= 10 and curr_debt >= 50:
+                flags.append(f"New Debt Added: Borrowings jumped from ₹{prev_debt:,.0f} Cr to ₹{curr_debt:,.0f} Cr")
 
-        # 3. Operating Cash Flow vs. Net Profit Divergence
-        ocf_vals = _extract_section_row_nums(html, "cash-flow", ("cash from operating activity",))
+        # 3. Operating Cash Flow vs. Net Profit Divergence (Working capital / receivable stretch)
+        ocf_vals = _extract_section_row_nums(html, "cash-flow", ("cash from operating activity", "operating activity"))
         pat_vals = _extract_section_row_nums(html, "profit-loss", ("net profit",))
         if ocf_vals and pat_vals:
             curr_ocf = ocf_vals[-1]
