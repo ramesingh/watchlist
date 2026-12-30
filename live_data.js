@@ -1,24 +1,24 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "30 Dec 2026, 04:14 PM IST / 05:44 AM EST",
+  "updated_at": "30 Dec 2026, 08:06 PM IST / 09:36 AM EST",
   "us_prices": {
-    "BRK.B": 590.88,
-    "SNPS": 419.66,
-    "ANT": 150.34,
-    "GOOGL": 285.55
+    "GOOGL": 283.34,
+    "BRK.B": 591.64,
+    "SNPS": 417.63,
+    "ANT": 152.56
   },
   "india_prices": {
-    "POLYCAB": 6749.5,
-    "NESTLEIND": 1290.1,
-    "WAAREERTL": 564.75,
-    "CDSL": 1304.5,
-    "HDFCAMC": 2639.0,
-    "GILLETTE": 6970.0,
-    "ABBOTINDIA": 27100.0,
-    "DMART": 3520.0,
-    "ITC": 293.1,
-    "TCS": 2432.4,
     "MUTHOOTFIN": 2420.0,
-    "BAJFINANCE": 1115.4
+    "POLYCAB": 6749.5,
+    "WAAREERTL": 564.75,
+    "BAJFINANCE": 1115.4,
+    "HDFCAMC": 2639.0,
+    "ITC": 293.1,
+    "CDSL": 1304.5,
+    "NESTLEIND": 1290.1,
+    "GILLETTE": 6970.0,
+    "TCS": 2432.4,
+    "ABBOTINDIA": 27100.0,
+    "DMART": 3520.0
   },
   "gold_sessions": [
     {
@@ -45,34 +45,34 @@ window.LIVE_WATCHLIST_DATA = {
   "market_indices": {
     "INDIA": {
       "SENSEX": {
-        "price": 81546.42,
-        "change": -635.56
+        "price": 81642.69,
+        "change": -539.29
       },
       "NIFTY": {
         "price": 25078.65,
         "change": -196.2
       },
       "IN10Y": {
-        "price": 7.28,
+        "price": 7.27,
         "change": 0.0
       }
     },
     "US": {
       "SP500": {
-        "price": 7393.4,
-        "change": -25.57
+        "price": 7393.12,
+        "change": -0.28
       },
       "NASDAQ": {
-        "price": 24936.33,
-        "change": -154.3
+        "price": 24929.01,
+        "change": -7.32
       },
       "US10Y": {
-        "price": 5.06,
+        "price": 5.08,
         "change": 0.02
       },
       "GOLD_OZ": {
-        "price": 3559.3,
-        "change": -4.9
+        "price": 3555.0,
+        "change": -9.2
       }
     }
   },
@@ -89,15 +89,12 @@ window.LIVE_WATCHLIST_DATA = {
   },
   "dcfFundamentals": {
     "US": {
-      "GOOGL": {
-        "price": 285.55
-      },
       "SNPS": {
         "baseFcf": 3.47,
         "netCash": -7.22,
         "shares": 0.19,
         "divYield": 0.0,
-        "trailingPE": 102.11,
+        "trailingPE": 101.61,
         "growth": 15.1,
         "revGrowth": 27.2,
         "profGrowth": 41.96,
@@ -111,12 +108,31 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "riskFlags": []
       },
+      "GOOGL": {
+        "baseFcf": 112.34,
+        "netCash": 183.45,
+        "shares": 12.294,
+        "divYield": 0.31,
+        "trailingPE": 14.81,
+        "growth": 11.2,
+        "revGrowth": 19.87,
+        "profGrowth": 3.84,
+        "roic": 44.2,
+        "tangible": null,
+        "ncav": null,
+        "magicParams": {
+          "ebit": 159.56,
+          "nwc": 103.29,
+          "nfa": 261.82
+        },
+        "riskFlags": []
+      },
       "BRK.B": {
         "baseFcf": 52.47,
         "netCash": 903.66,
         "shares": 2.125,
         "divYield": 0.0,
-        "trailingPE": 16.54,
+        "trailingPE": 16.56,
         "growth": 5.0,
         "revGrowth": 5.62,
         "profGrowth": 27.0,
@@ -147,22 +163,52 @@ window.LIVE_WATCHLIST_DATA = {
       }
     },
     "INDIA": {
-      "NESTLEIND": {
-        "baseFcf": 3655.95,
-        "netCash": 1332.27,
-        "shares": 192.831,
-        "divYield": 0.93,
-        "trailingPE": 61.0,
-        "growth": 9.5,
-        "revGrowth": 17.6,
-        "profGrowth": 24.88,
-        "roic": 130.1,
-        "tangible": "\u20b94,010 Cr",
-        "ncav": "\u20b9-4,449 Cr",
+      "MUTHOOTFIN": {
+        "baseFcf": 9001.79,
+        "netCash": -160330.71,
+        "shares": 40.147,
+        "divYield": 1.2,
+        "trailingPE": 7.96,
+        "growth": 25.0,
+        "revGrowth": 45.84,
+        "profGrowth": 66.35,
+        "roic": 31.6,
+        "tangible": "\u20b939,740 Cr",
+        "ncav": null,
+        "magicParams": null,
+        "riskFlags": []
+      },
+      "BAJFINANCE": {
+        "baseFcf": null,
+        "netCash": -402276.07,
+        "shares": 633.805,
+        "divYield": 0.5,
+        "trailingPE": 32.07,
+        "growth": 18.7,
+        "revGrowth": 20.97,
+        "profGrowth": 21.42,
+        "roic": 19.0,
+        "tangible": "\u20b9115,832 Cr",
+        "ncav": null,
+        "magicParams": null,
+        "riskFlags": []
+      },
+      "POLYCAB": {
+        "baseFcf": 1908.24,
+        "netCash": 4369.6,
+        "shares": 15.07,
+        "divYield": 0.66,
+        "trailingPE": 32.02,
+        "growth": 21.8,
+        "revGrowth": 40.86,
+        "profGrowth": 48.67,
+        "roic": 37.1,
+        "tangible": "\u20b912,123 Cr",
+        "ncav": "\u20b96,311 Cr",
         "magicParams": {
-          "ebit": 4687.96,
-          "nwc": 0.0,
-          "nfa": 6838.4
+          "ebit": 3808.39,
+          "nwc": 6695.26,
+          "nfa": 5103.73
         },
         "riskFlags": []
       },
@@ -189,29 +235,10 @@ window.LIVE_WATCHLIST_DATA = {
           "Weak Cash Conversion: OCF is only 60% of Net Profit (working capital stretch)"
         ]
       },
-      "POLYCAB": {
-        "baseFcf": 1908.24,
-        "netCash": 4369.6,
-        "shares": 15.07,
-        "divYield": 0.66,
-        "trailingPE": 32.02,
-        "growth": 21.8,
-        "revGrowth": 40.86,
-        "profGrowth": 48.67,
-        "roic": 37.1,
-        "tangible": "\u20b912,123 Cr",
-        "ncav": "\u20b96,311 Cr",
-        "magicParams": {
-          "ebit": 3808.39,
-          "nwc": 6695.26,
-          "nfa": 5103.73
-        },
-        "riskFlags": []
-      },
       "HDFCAMC": {
         "baseFcf": 2537.53,
         "netCash": 6966.27,
-        "shares": 42.926,
+        "shares": 42.931,
         "divYield": 2.02,
         "trailingPE": 38.11,
         "growth": 17.1,
@@ -224,6 +251,25 @@ window.LIVE_WATCHLIST_DATA = {
           "ebit": 3722.47,
           "nwc": 2419.71,
           "nfa": 260.88
+        },
+        "riskFlags": []
+      },
+      "ITC": {
+        "baseFcf": 15217.35,
+        "netCash": 33126.69,
+        "shares": 1253.297,
+        "divYield": 5.37,
+        "trailingPE": 19.62,
+        "growth": 5.0,
+        "revGrowth": 27.01,
+        "profGrowth": -30.49,
+        "roic": 41.0,
+        "tangible": "\u20b968,604 Cr",
+        "ncav": "\u20b929,789 Cr",
+        "magicParams": {
+          "ebit": 28118.56,
+          "nwc": 34021.14,
+          "nfa": 19646.89
         },
         "riskFlags": []
       },
@@ -243,6 +289,44 @@ window.LIVE_WATCHLIST_DATA = {
           "ebit": 609.16,
           "nwc": 711.13,
           "nfa": 469.2
+        },
+        "riskFlags": []
+      },
+      "NESTLEIND": {
+        "baseFcf": 3655.95,
+        "netCash": 1332.27,
+        "shares": 192.831,
+        "divYield": 0.93,
+        "trailingPE": 61.0,
+        "growth": 9.5,
+        "revGrowth": 17.6,
+        "profGrowth": 24.88,
+        "roic": 130.1,
+        "tangible": "\u20b94,010 Cr",
+        "ncav": "\u20b9-4,449 Cr",
+        "magicParams": {
+          "ebit": 4687.96,
+          "nwc": 0.0,
+          "nfa": 6838.4
+        },
+        "riskFlags": []
+      },
+      "TCS": {
+        "baseFcf": 39459.75,
+        "netCash": 40038.0,
+        "shares": 361.809,
+        "divYield": 1.94,
+        "trailingPE": 17.05,
+        "growth": 5.0,
+        "revGrowth": 7.91,
+        "profGrowth": 5.08,
+        "roic": 74.1,
+        "tangible": "\u20b999,015 Cr",
+        "ncav": "\u20b961,811 Cr",
+        "magicParams": {
+          "ebit": 66714.0,
+          "nwc": 74791.0,
+          "nfa": 25100.0
         },
         "riskFlags": []
       },
@@ -300,74 +384,6 @@ window.LIVE_WATCHLIST_DATA = {
           "ebit": 2104.26,
           "nwc": 2294.12,
           "nfa": 333.36
-        },
-        "riskFlags": []
-      },
-      "ITC": {
-        "baseFcf": 15217.35,
-        "netCash": 33126.69,
-        "shares": 1253.297,
-        "divYield": 5.37,
-        "trailingPE": 19.62,
-        "growth": 5.0,
-        "revGrowth": 27.01,
-        "profGrowth": -30.49,
-        "roic": 41.0,
-        "tangible": "\u20b968,604 Cr",
-        "ncav": "\u20b929,789 Cr",
-        "magicParams": {
-          "ebit": 28118.56,
-          "nwc": 34021.14,
-          "nfa": 19646.89
-        },
-        "riskFlags": []
-      },
-      "MUTHOOTFIN": {
-        "baseFcf": 9001.79,
-        "netCash": -160330.71,
-        "shares": 40.147,
-        "divYield": 1.2,
-        "trailingPE": 7.96,
-        "growth": 25.0,
-        "revGrowth": 45.84,
-        "profGrowth": 66.35,
-        "roic": 31.6,
-        "tangible": "\u20b939,740 Cr",
-        "ncav": null,
-        "magicParams": null,
-        "riskFlags": []
-      },
-      "BAJFINANCE": {
-        "baseFcf": null,
-        "netCash": -402276.07,
-        "shares": 633.805,
-        "divYield": 0.5,
-        "trailingPE": 32.07,
-        "growth": 18.7,
-        "revGrowth": 20.97,
-        "profGrowth": 21.42,
-        "roic": 19.0,
-        "tangible": "\u20b9115,832 Cr",
-        "ncav": null,
-        "magicParams": null,
-        "riskFlags": []
-      },
-      "TCS": {
-        "baseFcf": 39459.75,
-        "netCash": 40038.0,
-        "shares": 361.809,
-        "divYield": 1.94,
-        "trailingPE": 17.05,
-        "growth": 5.0,
-        "revGrowth": 7.91,
-        "profGrowth": 5.08,
-        "roic": 74.1,
-        "tangible": "\u20b999,015 Cr",
-        "ncav": "\u20b961,811 Cr",
-        "magicParams": {
-          "ebit": 66714.0,
-          "nwc": 74791.0,
-          "nfa": 25100.0
         },
         "riskFlags": []
       }
