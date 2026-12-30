@@ -935,6 +935,66 @@ def get_live_fx_and_cagr(from_cur, to_cur):
         pass
     return (86.0, 0.035) if (from_cur == "USD" and to_cur == "INR") else (1.0, 0.0)
 
+def parse_html_financial_red_flags(soup, is_bank=False):
+    """Extracts Borrowings jump, OCF vs Net Profit divergence, and OPM% drop from parsed financial tables."""
+    if is_bank or soup is None:
+        return []
+    flags = []
+
+    def _extract_row_nums(section_id, row_labels):
+        sec = soup.find("section", id=section_id)
+        if not sec:
+            return []
+        for tr in sec.find_all("tr"):
+            cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+            if not cells:
+                continue
+            label = cells[0].replace("+", "").strip().lower()
+            if any(lbl in label for lbl in row_labels):
+                nums = []
+                for raw in cells[1:]:
+                    cleaned = raw.replace(",", "").replace("%", "").strip()
+                    try:
+                        nums.append(float(cleaned))
+                    except ValueError:
+                        pass
+                if nums:
+                    return nums
+        return []
+
+    try:
+        # 1. Quarterly Operating Profit Margin (OPM %) Compression
+        opm_vals = _extract_row_nums("quarters", ("opm %", "opm"))
+        if len(opm_vals) >= 2:
+            prev_opm, curr_opm = opm_vals[-2], opm_vals[-1]
+            if (prev_opm - curr_opm) >= 2.5:
+                flags.append(f"QoQ OPM Compression: {prev_opm:.0f}% → {curr_opm:.0f}% (-{prev_opm - curr_opm:.0f} pp)")
+
+        # 2. Borrowings / Debt Surge (Balance Sheet)
+        debt_vals = _extract_row_nums("balance-sheet", ("borrowings", "total debt"))
+        if len(debt_vals) >= 2:
+            prev_debt, curr_debt = debt_vals[-2], debt_vals[-1]
+            if prev_debt > 0 and curr_debt > (prev_debt * 1.30):
+                jump_pct = ((curr_debt / prev_debt) - 1.0) * 100.0
+                flags.append(f"Borrowings Surge: ₹{prev_debt:,.0f} Cr → ₹{curr_debt:,.0f} Cr (+{jump_pct:.0f}%)")
+
+        # 3. Operating Cash Flow vs. Net Profit Divergence
+        ocf_vals = _extract_row_nums("cash-flow", ("cash from operating activity", "operating cash flow"))
+        pat_vals = _extract_row_nums("profit-loss", ("net profit",))
+        if ocf_vals and pat_vals:
+            curr_ocf = ocf_vals[-1]
+            # Use latest annual Net Profit (excluding TTM column if present)
+            curr_pat = pat_vals[-2] if len(pat_vals) >= 2 else pat_vals[-1]
+            if curr_ocf < 0:
+                flags.append(f"Negative Operating Cash Flow: ₹{curr_ocf:,.0f} Cr")
+            elif curr_pat > 0 and (curr_ocf / curr_pat) < 0.65:
+                conv_pct = (curr_ocf / curr_pat) * 100.0
+                flags.append(f"Weak Cash Conversion: OCF is only {conv_pct:.0f}% of Net Profit (working capital stretch)")
+    except Exception as e:
+        print(f"HTML red flag parser warning: {e}")
+
+    return flags
+
 # Generic code to fetch only NSE listed or BSE listed stock
 def fetch_screener_india_fallback(ticker, yf_symbol=""):
     """Multi-source fallback for BSE-only (.BO) or NSE-only (.NS) stocks missing on Yahoo Finance."""
