@@ -581,6 +581,33 @@ body.private-mode .pro-only {
   </div>
 </div>
 
+<div class="modal-bg" id="riskNoteModal">
+  <div class="modal" style="max-width:460px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 id="riskNoteTitle" style="margin:0">Thesis &amp; Risk Notes</h3>
+      <button onclick="document.getElementById('riskNoteModal').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer">✕</button>
+    </div>
+    <p id="riskNoteSubtitle" style="font-size:.80rem;color:var(--muted);margin:0 0 12px">
+      Track recent acquisitions, new debt, working capital, margin pressure &amp; qualitative catalysts
+    </p>
+
+    <label style="display:flex;align-items:center;gap:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);padding:9px 11px;border-radius:8px;margin-bottom:12px;cursor:pointer;font-size:.83rem">
+      <input type="checkbox" id="riskFlagCheck" style="accent-color:#f59e0b;width:16px;height:16px">
+      <span><strong>⚠️ Flag Active Risk / Caution</strong> (Shows warning badge next to ticker)</span>
+    </label>
+
+    <textarea id="riskNoteText" rows="5" placeholder="e.g.,&#10;• New debt taken for 2 acquisitions — check interest coverage&#10;• Negative operating cash flow / working capital stretch&#10;• Watch EPC gross margin compression in next 2 quarters"
+      style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;font-family:inherit;font-size:.83rem;line-height:1.5;resize:vertical;margin-bottom:12px"></textarea>
+
+    <div id="riskQuickLinks" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:.76rem"></div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button onclick="document.getElementById('riskNoteModal').style.display='none'" style="background:transparent;border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:.82rem">Cancel</button>
+      <button onclick="saveRiskNote()" style="background:var(--accent);border:none;color:#fff;padding:7px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:.82rem">Save Notes</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg" id="customAlertModal">
   <div class="modal" style="max-width:360px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
@@ -959,6 +986,51 @@ function escHtml(val) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+let activeRiskIdx = null;
+
+function openRiskNoteModal(idx) {
+  activeRiskIdx = idx;
+  const s = state[activeTab][idx];
+  const rn = s.riskNotes || {};
+  document.getElementById("riskNoteTitle").textContent = s.ticker + " — Thesis & Risk Notes";
+  document.getElementById("riskNoteSubtitle").textContent = s.name + (rn.updated ? ` • Last updated: ${rn.updated}` : "");
+  document.getElementById("riskFlagCheck").checked = Boolean(rn.hasRedFlag);
+  document.getElementById("riskNoteText").value = rn.notes || "";
+
+  const qName = encodeURIComponent(s.name + " " + s.ticker + " stock news debt acquisition");
+  const linksEl = document.getElementById("riskQuickLinks");
+  if (linksEl) {
+    linksEl.innerHTML = activeTab === "INDIA"
+      ? `<a href="https://screener.in{encodeURIComponent(s.ticker)}/consolidated/#cash-flow" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📊 Screener Cash Flow &amp; Debt ↗</a>
+         <a href="https://bseindia.com" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📢 BSE Filings ↗</a>
+         <a href="https://google.com{qName}&hl=en-IN&gl=IN" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📰 Recent News ↗</a>`
+      : `<a href="https://yahoo.com{encodeURIComponent(s.ticker)}/cash-flow" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📊 Yahoo Cash Flow &amp; Debt ↗</a>
+         <a href="https://google.com{qName}&hl=en-US&gl=US" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📰 Recent News ↗</a>`;
+  }
+
+  document.getElementById("riskNoteModal").style.display = "flex";
+}
+
+function saveRiskNote() {
+  if (activeRiskIdx == null) return;
+  const s = state[activeTab][activeRiskIdx];
+  const hasRedFlag = document.getElementById("riskFlagCheck").checked;
+  const notes = document.getElementById("riskNoteText").value.trim();
+  const today = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+  if (!hasRedFlag && !notes) {
+    delete s.riskNotes;
+  } else {
+    s.riskNotes = { hasRedFlag, notes, updated: today };
+  }
+
+  saveState();
+  if (typeof pushToGist === "function") pushToGist(false);
+  document.getElementById("riskNoteModal").style.display = "none";
+  renderTable();
+  if (typeof showToast === "function") showToast("Saved risk & thesis notes for " + s.ticker);
 }
 
 function loadState() {
@@ -2346,6 +2418,16 @@ function renderTable() {
         ${activeTab === "INDIA"
           ? `<a class="badge-ex" href="${getScreenerUrl(s)}" target="_blank" rel="noopener noreferrer" title="Open ${escHtml(s.ticker)} on Screener.in" style="text-decoration:none">${escHtml(s.ex)}</a>`
           : `<span class="badge-ex">${escHtml(s.ex)}</span>`}
+        ${(() => {
+          const rn = s.riskNotes || {};
+          if (rn.hasRedFlag) {
+            return `<span onclick="openRiskNoteModal(${idx})" title="⚠️ RISK FLAG (${escHtml(rn.updated || 'Active')}):\n${escHtml(rn.notes || 'Click to view/edit risk notes')}" style="cursor:pointer;margin-left:5px;background:rgba(245,158,11,0.18);color:#f59e0b;border:1px solid rgba(245,158,11,0.4);border-radius:4px;padding:1px 5px;font-size:.70rem;font-weight:700">⚠️ Risk</span>`;
+          }
+          if (rn.notes) {
+            return `<span onclick="openRiskNoteModal(${idx})" title="📝 Notes (${escHtml(rn.updated || '')}):\n${escHtml(rn.notes)}" style="cursor:pointer;margin-left:5px;color:var(--accent);font-size:.75rem">📝</span>`;
+          }
+          return `<span onclick="openRiskNoteModal(${idx})" title="Add thesis or risk notes (debt, acquisitions, cash flow, margins)" style="cursor:pointer;margin-left:5px;color:var(--muted);opacity:.6;font-size:.72rem">📝</span>`;
+        })()}
         <div style="font-size:.78rem;color:var(--muted)">${escHtml(s.name)}</div>
       </td>
       <td class="editable" title="Click to edit price" onclick="editPrice(${idx})">${fmtCur(s.price, activeTab)}</td>
