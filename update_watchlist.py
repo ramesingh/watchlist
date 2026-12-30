@@ -583,14 +583,6 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
         f"Recent Headlines:\n{headlines_block}"
     )
 
-    url = urlunparse((
-        "https",
-        ".".join(["generativelanguage", "googleapis", "com"]),
-        "/v1beta/models/gemini-3.5-flash-lite:generateContent",
-        "",
-        f"key={api_key}",
-        ""
-    ))
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
@@ -600,7 +592,16 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
         }
     }
 
-    for attempt in range(2):
+    models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+    for model_name in models:
+        url = urlunparse((
+            "https",
+            ".".join(["generativelanguage", "googleapis", "com"]),
+            f"/v1beta/models/{model_name}:generateContent",
+            "",
+            f"key={api_key}",
+            ""
+        ))
         try:
             r = requests.post(url, json=payload, timeout=15)
             if r.status_code == 200:
@@ -609,23 +610,18 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
                 try:
                     bullets = json.loads(raw_txt)
                 except Exception:
-                    # Fallback: extract quoted strings or bullet lines if JSON was slightly malformed
                     bullets = re.findall(r'"([^"\n]{12,180})"', raw_txt)
                     if not bullets:
                         bullets = [ln.strip("•-* ") for ln in raw_txt.splitlines() if len(ln.strip()) > 12]
                 if isinstance(bullets, list) and bullets:
                     return [str(b).strip("•- ") for b in bullets[:4]], today_str
-            elif r.status_code in (429, 503) and attempt == 0:
-                time.sleep(2.5)
+            elif r.status_code in (429, 503):
+                time.sleep(1.5)
                 continue
             else:
-                print(f"Gemini API status {r.status_code} for {ticker}: {r.text[:160]}")
-                break
+                print(f"Gemini API status {r.status_code} ({model_name}) for {ticker}: {r.text[:160]}")
         except Exception as e:
-            if attempt == 0:
-                time.sleep(2)
-                continue
-            print(f"Dynamic risk summary warning for {ticker}: {e}")
+            print(f"Dynamic risk summary warning ({model_name}) for {ticker}: {e}")
 
     return (cached_entry or {}).get("autoRiskSummary", []), today_str
 
