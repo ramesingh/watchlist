@@ -529,6 +529,44 @@ def fetch_live_headlines(ticker, company_name, market="INDIA"):
         pass
 
     try:
+        search_term = f"{company_name} {ticker} stock news" if company_name != ticker else f"{ticker} share news"
+        q = requests.utils.quote(search_term)
+        gl, ceid = ("IN", "IN:en") if market == "INDIA" else ("US", "US:en")
+        rss_url = urlunparse((
+            "https",
+            ".".join(["news", "google", "com"]),
+            "/rss/search",
+            "",
+            f"q={q}&hl=en-{gl}&gl={gl}&ceid={ceid}",
+            ""
+        ))
+        resp = requests.get(rss_url, timeout=8, headers={"User-Agent": "Mozilla/5.0"})
+        if resp.status_code == 200 and resp.text:
+            root = ET.fromstring(resp.text)
+            for item in root.findall(".//item")[:6]:
+                t_el = item.find("title")
+                if t_el is not None and t_el.text:
+                    headlines.append(t_el.text.strip())
+    except Exception:
+        pass
+
+    return list(dict.fromkeys(headlines))[:8]
+    
+'''
+def fetch_live_headlines(ticker, company_name, market="INDIA"):
+    """Fetches recent news headlines dynamically from Yahoo Finance and Google News RSS."""
+    headlines = []
+    try:
+        yf_sym = f"{ticker}.NS" if market == "INDIA" and not ticker.endswith((".NS", ".BO")) else ticker.replace(".", "-")
+        news_items = yf.Ticker(yf_sym).news or []
+        for item in news_items[:5]:
+            title = item.get("title") or (item.get("content") or {}).get("title")
+            if title:
+                headlines.append(title.strip())
+    except Exception:
+        pass
+
+    try:
         q = requests.utils.quote(f'"{company_name}" stock (risk OR debt OR margin OR competition OR SEBI OR regulatory OR acquisition)')
         gl, ceid = ("IN", "IN:en") if market == "INDIA" else ("US", "US:en")
         rss_url = urlunparse((
@@ -596,6 +634,62 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
             bullets = json.loads(raw_txt)
             if isinstance(bullets, list) and bullets:
                 return [str(b).strip("•- ") for b in bullets[:4]], today_str
+    except Exception as e:
+        print(f"Dynamic risk summary warning for {ticker}: {e}")
+
+    return (cached_entry or {}).get("autoRiskSummary", []), today_str
+'''
+
+def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached_entry=None):
+    """Dynamically synthesizes 3-4 concise company-specific risk bullets from live news + financials."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+
+    # Reuse cached summary if less than 7 days old and quant_flags haven't changed
+    if cached_entry and cached_entry.get("autoRiskSummary") and cached_entry.get("autoRiskDate"):
+        try:
+            prev_dt = datetime.datetime.strptime(cached_entry["autoRiskDate"], "%Y-%m-%d")
+            age_days = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - prev_dt).days
+            if age_days < 7 and (cached_entry.get("riskFlags") or []) == (quant_flags or []):
+                return cached_entry["autoRiskSummary"], cached_entry["autoRiskDate"]
+        except Exception:
+            pass
+
+    if not api_key:
+        return (cached_entry or {}).get("autoRiskSummary", []), today_str
+
+    headlines = fetch_live_headlines(ticker, company_name, market)
+    headlines_block = "\n".join(f"- {h}" for h in headlines) if headlines else "- No major breaking headlines returned; focus on core business, competitive, margin, balance-sheet, and regulatory risks."
+
+    prompt = (
+        f"You are an equity research risk analyst. For {company_name} ({ticker}, {market} market), "
+        f"write 3 to 4 crisp, factual investment risk bullet points (max 18 words each) covering key business, "
+        f"competitive, balance-sheet, cash-flow, commodity/margin, or regulatory risks. "
+        f"Incorporate any relevant signals from the financial flags and recent headlines below. "
+        f"Return ONLY a JSON array of strings, no markdown.\n\n"
+        f"Financial Red Flags: {json.dumps(quant_flags or [])}\n"
+        f"Recent Headlines:\n{headlines_block}"
+    )
+
+    try:
+        url = urlunparse((
+            "https",
+            ".".join(["generativelanguage", "googleapis", "com"]),
+            "/v1beta/models/gemini-2.5-flash:generateContent",
+            "",
+            f"key={api_key}",
+            ""
+        ))
+        payload = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.2}}
+        r = requests.post(url, json=payload, timeout=15)
+        if r.status_code == 200:
+            raw_txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            raw_txt = re.sub(r"^```json\s*|\s*```$", "", raw_txt).strip()
+            bullets = json.loads(raw_txt)
+            if isinstance(bullets, list) and bullets:
+                return [str(b).strip("•- ") for b in bullets[:4]], today_str
+        else:
+            print(f"Gemini API status {r.status_code} for {ticker}: {r.text[:180]}")
     except Exception as e:
         print(f"Dynamic risk summary warning for {ticker}: {e}")
 
