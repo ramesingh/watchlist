@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 import io
 import pandas as pd
+import xml.etree.ElementTree as ET
 
 DEFAULT_US_TICKERS = [
     "AAPL", "MSFT", "NVDA", "GOOGL", "ANT", "COST", "ADBE",
@@ -512,6 +513,78 @@ def fetch_inflation_rates():
     out["INDIA"] = _scrape_te_cpi("india")
 
     return out
+
+def fetch_live_headlines(ticker, company_name, market="INDIA"):
+    """Fetches recent news headlines dynamically from Yahoo Finance and Google News RSS."""
+    headlines = []
+    try:
+        yf_sym = f"{ticker}.NS" if market == "INDIA" and not ticker.endswith((".NS", ".BO")) else ticker.replace(".", "-")
+        news_items = yf.Ticker(yf_sym).news or []
+        for item in news_items[:5]:
+            title = item.get("title") or (item.get("content") or {}).get("title")
+            if title:
+                headlines.append(title.strip())
+    except Exception:
+        pass
+
+    try:
+        q = requests.utils.quote(f'"{company_name}" stock (risk OR debt OR margin OR competition OR SEBI OR regulatory OR acquisition)')
+        gl, ceid = ("IN", "IN:en") if market == "INDIA" else ("US", "US:en")
+        rss_url = f"https://google.com{q}&hl=en-{gl}&gl={gl}&ceid={ceid}"
+        resp = requests.get(rss_url, timeout=8, headers={"User-Agent": "Mozilla/5.0"})
+        if resp.status_code == 200 and resp.text:
+            root = ET.fromstring(resp.text)
+            for item in root.findall(".//item")[:6]:
+                t_el = item.find("title")
+                if t_el is not None and t_el.text:
+                    headlines.append(t_el.text.strip())
+    except Exception:
+        pass
+
+    return list(dict.fromkeys(headlines))[:8]
+
+def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached_entry=None):
+    """Dynamically synthesizes 3-4 concise company-specific risk bullets from live news + financials."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+
+    # Reuse cached summary if less than 7 days old and quant_flags haven't changed
+    if cached_entry and cached_entry.get("autoRiskSummary") and cached_entry.get("autoRiskDate"):
+        try:
+            prev_dt = datetime.datetime.strptime(cached_entry["autoRiskDate"], "%Y-%m-%d")
+            age_days = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - prev_dt).days
+            if age_days < 7 and (cached_entry.get("riskFlags") or []) == (quant_flags or []):
+                return cached_entry["autoRiskSummary"], cached_entry["autoRiskDate"]
+        except Exception:
+            pass
+
+    headlines = fetch_live_headlines(ticker, company_name, market)
+    if not api_key or (not headlines and not quant_flags):
+        return (cached_entry or {}).get("autoRiskSummary", []), today_str
+
+    prompt = (
+        f"You are an equity research risk analyst. Based ONLY on the live headlines and financial signals below for "
+        f"{company_name} ({ticker}, {market}), write 3 to 4 crisp, factual investment risk bullet points (max 18 words each). "
+        f"Focus on concrete business, competitive, balance-sheet, cash-flow, or regulatory risks. "
+        f"Return ONLY a JSON array of strings, no markdown.\n\n"
+        f"Financial Red Flags: {json.dumps(quant_flags or [])}\n"
+        f"Recent Headlines:\n" + "\n".join(f"- {h}" for h in headlines)
+    )
+
+    try:
+        url = f"https://googleapis.com{api_key}"
+        payload = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.2}}
+        r = requests.post(url, json=payload, timeout=15)
+        if r.status_code == 200:
+            raw_txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            raw_txt = re.sub(r"^```json\s*|\s*```$", "", raw_txt).strip()
+            bullets = json.loads(raw_txt)
+            if isinstance(bullets, list) and bullets:
+                return [str(b).strip("•- ") for b in bullets[:4]], today_str
+    except Exception as e:
+        print(f"Dynamic risk summary warning for {ticker}: {e}")
+
+    return (cached_entry or {}).get("autoRiskSummary", []), today_str
 
 def main():
     # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
