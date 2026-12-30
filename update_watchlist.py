@@ -531,7 +531,7 @@ def fetch_live_headlines(ticker, company_name, market="INDIA"):
         q = requests.utils.quote(f'"{company_name}" stock (risk OR debt OR margin OR competition OR SEBI OR regulatory OR acquisition)')
         gl, ceid = ("IN", "IN:en") if market == "INDIA" else ("US", "US:en")
         rss_url = "/".join([
-            "https:/",
+            "https://",
             "https://google.com",
             "rss",
             f"search?q={q}&hl=en-{gl}&gl={gl}&ceid={ceid}"
@@ -578,7 +578,7 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
 
     try:
         url = "/".join([
-            "https:/",
+            "https://",
             "https://googleapis.com",
             "v1beta",
             "models",
