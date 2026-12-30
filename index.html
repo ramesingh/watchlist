@@ -319,6 +319,7 @@ body.private-mode .pro-only {
             <th class="pro-only" onclick="sortBy('magic')" style="cursor:pointer">Magic Formula ✎</th>
             <th class="pro-only" onclick="sortBy('ses')" style="cursor:pointer" title="Sort by Nick Sleep Scale Economies Shared Score (0-100)">Scale Econ (SES) ✎</th>
             <th class="pro-only" onclick="sortBy('fwd10y')" style="cursor:pointer" title="Sort by Bogle Forward 10Y Expected CAGR">Fwd 10Y CAGR ✎</th>
+            <th class="pro-only" onclick="sortBy('risk')" style="cursor:pointer" title="Sort by stocks with automated or manual red flags">Red Flags ✎</th>
             <th class="pro-only" onclick="sortBy('alerts')" style="cursor:pointer" title="Sort by stocks with active custom alerts">Alerts</th>
           </tr>
         </thead>
@@ -590,7 +591,7 @@ body.private-mode .pro-only {
     <p id="riskNoteSubtitle" style="font-size:.80rem;color:var(--muted);margin:0 0 12px">
       Track recent acquisitions, new debt, working capital, margin pressure &amp; qualitative catalysts
     </p>
-
+    <div id="riskAutoBox" style="display:none;background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.35);border-radius:8px;padding:9px 11px;margin-bottom:10px;font-size:.79rem;line-height:1.45"></div>
     <label style="display:flex;align-items:center;gap:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);padding:9px 11px;border-radius:8px;margin-bottom:12px;cursor:pointer;font-size:.83rem">
       <input type="checkbox" id="riskFlagCheck" style="accent-color:#f59e0b;width:16px;height:16px">
       <span><strong>⚠️ Flag Active Risk / Caution</strong> (Shows warning badge next to ticker)</span>
@@ -999,15 +1000,28 @@ function openRiskNoteModal(idx) {
   document.getElementById("riskFlagCheck").checked = Boolean(rn.hasRedFlag);
   document.getElementById("riskNoteText").value = rn.notes || "";
 
+  // Display automated quantitative red flags if detected
+  const autoBox = document.getElementById("riskAutoBox");
+  const autoFlags = Array.isArray(s.riskFlags) ? s.riskFlags : [];
+  if (autoBox) {
+    if (autoFlags.length) {
+      autoBox.style.display = "block";
+      autoBox.innerHTML = `<strong style="color:#f87171">🤖 Automated Financial Red Flags:</strong><ul style="margin:5px 0 0 16px;padding:0;color:var(--text)">${autoFlags.map(f => `<li>${escHtml(f)}</li>`).join("")}</ul>`;
+    } else {
+      autoBox.style.display = "none";
+      autoBox.innerHTML = "";
+    }
+  }
+
   const qName = encodeURIComponent(s.name + " " + s.ticker + " stock news debt acquisition");
   const linksEl = document.getElementById("riskQuickLinks");
   if (linksEl) {
     linksEl.innerHTML = activeTab === "INDIA"
       ? `<a href="https://screener.in{encodeURIComponent(s.ticker)}/consolidated/#cash-flow" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📊 Screener Cash Flow &amp; Debt ↗</a>
          <a href="https://bseindia.com" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📢 BSE Filings ↗</a>
-         <a href="https://google.com{qName}&hl=en-IN&gl=IN" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📰 Recent News ↗</a>`
+         <a href="https://google.com{qName}&hl=en-IN&gl=IN&ceid=IN:en" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📰 Recent News ↗</a>`
       : `<a href="https://yahoo.com{encodeURIComponent(s.ticker)}/cash-flow" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📊 Yahoo Cash Flow &amp; Debt ↗</a>
-         <a href="https://google.com{qName}&hl=en-US&gl=US" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📰 Recent News ↗</a>`;
+         <a href="https://google.com{qName}&hl=en-US&gl=US&ceid=US:en" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📰 Recent News ↗</a>`;
   }
 
   document.getElementById("riskNoteModal").style.display = "flex";
@@ -2418,16 +2432,6 @@ function renderTable() {
         ${activeTab === "INDIA"
           ? `<a class="badge-ex" href="${getScreenerUrl(s)}" target="_blank" rel="noopener noreferrer" title="Open ${escHtml(s.ticker)} on Screener.in" style="text-decoration:none">${escHtml(s.ex)}</a>`
           : `<span class="badge-ex">${escHtml(s.ex)}</span>`}
-        ${(() => {
-          const rn = s.riskNotes || {};
-          if (rn.hasRedFlag) {
-            return `<span onclick="openRiskNoteModal(${idx})" title="⚠️ RISK FLAG (${escHtml(rn.updated || 'Active')}):\n${escHtml(rn.notes || 'Click to view/edit risk notes')}" style="cursor:pointer;margin-left:5px;background:rgba(245,158,11,0.18);color:#f59e0b;border:1px solid rgba(245,158,11,0.4);border-radius:4px;padding:1px 5px;font-size:.70rem;font-weight:700">⚠️ Risk</span>`;
-          }
-          if (rn.notes) {
-            return `<span onclick="openRiskNoteModal(${idx})" title="📝 Notes (${escHtml(rn.updated || '')}):\n${escHtml(rn.notes)}" style="cursor:pointer;margin-left:5px;color:var(--accent);font-size:.75rem">📝</span>`;
-          }
-          return `<span onclick="openRiskNoteModal(${idx})" title="Add thesis or risk notes (debt, acquisitions, cash flow, margins)" style="cursor:pointer;margin-left:5px;color:var(--muted);opacity:.6;font-size:.72rem">📝</span>`;
-        })()}
         <div style="font-size:.78rem;color:var(--muted)">${escHtml(s.name)}</div>
       </td>
       <td class="editable" title="Click to edit price" onclick="editPrice(${idx})">${fmtCur(s.price, activeTab)}</td>
@@ -2483,6 +2487,31 @@ function renderTable() {
         return `<strong style="color:${color}">${b.total >= 0 ? "+" : ""}${b.total.toFixed(1)}%</strong>${realTag}${badge}` +
                `<div style="font-size:.70rem;color:var(--muted)">${b.invReturn.toFixed(0)}% fund ${b.specReturn >= 0 ? "+" : ""}${b.specReturn.toFixed(1)}% val</div>`;
       })()}</td>
+      <td class="editable pro-only" onclick="openRiskNoteModal(${idx})" title="${(() => {
+        const autoList = Array.isArray(s.riskFlags) ? s.riskFlags : [];
+        const rn = s.riskNotes || {};
+        const lines = [];
+        if (rn.hasRedFlag) lines.push("⚠️ MANUAL CAUTION FLAG ACTIVE");
+        if (rn.notes) lines.push("📝 Note: " + rn.notes);
+        if (autoList.length) lines.push("🤖 Auto Signals:\n• " + autoList.join("\n• "));
+        return lines.length ? escHtml(lines.join("\n\n")) : "Clean • Click to add thesis/risk notes or inspect filings";
+      })()}">
+        ${(() => {
+          const autoCount = Array.isArray(s.riskFlags) ? s.riskFlags.length : 0;
+          const rn = s.riskNotes || {};
+          const totalFlags = autoCount + (rn.hasRedFlag ? 1 : 0);
+
+          if (totalFlags > 0) {
+            const label = totalFlags === 1 ? "1 Flag" : `${totalFlags} Flags`;
+            return `<span style="background:rgba(245,158,11,0.18);color:#f59e0b;border:1px solid rgba(245,158,11,0.4);border-radius:5px;padding:2px 7px;font-size:.74rem;font-weight:700">⚠️ ${label}</span>` +
+                   (rn.notes ? ` <span style="font-size:.74rem" title="Manual note saved">📝</span>` : "");
+          }
+          if (rn.notes) {
+            return `<span style="color:var(--accent);font-size:.78rem;font-weight:600">📝 Note</span>`;
+          }
+          return `<span style="color:var(--buy);font-size:.76rem">✓ Clean</span>`;
+        })()}
+      </td>
       <td class="pro-only" style="text-align:center">
         <button onclick="openCustomAlertModal(${idx})" title="${escHtml(alertBtnTitle)}" style="background:${hasAlert ? 'rgba(99,102,241,0.18)' : 'transparent'};border:1px solid ${hasAlert ? 'var(--accent)' : 'var(--border)'};color:${hasAlert ? 'var(--accent)' : 'var(--muted)'};border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.82rem">🔔${hasAlert ? ' ✓' : ''}</button>
       </td>
@@ -3003,6 +3032,17 @@ function sortBy(k) {
       if (va == null) return 1;
       if (vb == null) return -1;
       return (va - vb) * (sortAsc ? 1 : -1);
+    });
+    saveState();
+    renderTable();
+    return;
+  }
+
+  if (k === "risk") {
+    state[activeTab].sort((a, b) => {
+      const ca = (a.riskFlags?.length || 0) + (a.riskNotes?.hasRedFlag ? 10 : (a.riskNotes?.notes ? 1 : 0));
+      const cb = (b.riskFlags?.length || 0) + (b.riskNotes?.hasRedFlag ? 10 : (b.riskNotes?.notes ? 1 : 0));
+      return (cb - ca) * (sortAsc ? 1 : -1);
     });
     saveState();
     renderTable();
