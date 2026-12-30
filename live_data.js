@@ -1,10 +1,10 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "30 Dec 2026, 09:40 PM IST / 11:10 AM EST",
+  "updated_at": "30 Dec 2026, 09:45 PM IST / 11:15 AM EST",
   "us_prices": {
-    "GOOGL": 281.54,
-    "BRK.B": 591.37,
-    "SNPS": 414.19,
-    "ANT": 148.93
+    "GOOGL": 281.88,
+    "BRK.B": 591.21,
+    "SNPS": 412.49,
+    "ANT": 149.3
   },
   "india_prices": {
     "MUTHOOTFIN": 2420.0,
@@ -59,20 +59,20 @@ window.LIVE_WATCHLIST_DATA = {
     },
     "US": {
       "SP500": {
-        "price": 7358.1,
-        "change": -35.3
+        "price": 7354.09,
+        "change": -39.31
       },
       "NASDAQ": {
-        "price": 24786.21,
-        "change": -150.12
+        "price": 24778.85,
+        "change": -157.48
       },
       "US10Y": {
         "price": 5.07,
         "change": 0.01
       },
       "GOLD_OZ": {
-        "price": 3548.7,
-        "change": -15.5
+        "price": 3543.7,
+        "change": -20.5
       }
     }
   },
@@ -106,6 +106,30 @@ window.LIVE_WATCHLIST_DATA = {
         "autoRiskSummary": [],
         "autoRiskDate": "2026-12-30"
       },
+      "SNPS": {
+        "baseFcf": 3.47,
+        "netCash": -7.22,
+        "shares": 0.19,
+        "divYield": 0.0,
+        "trailingPE": 100.36,
+        "growth": 15.1,
+        "revGrowth": 27.2,
+        "profGrowth": 41.96,
+        "roic": 4.4,
+        "tangible": "$-11.3B",
+        "ncav": "$-13.9B",
+        "magicParams": {
+          "ebit": 1.84,
+          "nwc": 2.29,
+          "nfa": 1.4
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Integration execution risks regarding the pending Ansys acquisition could pressure near-term cash flows.",
+          "Regulatory scrutiny over semiconductor design software consolidation may delay or block strategic transactions."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
       "GOOGL": {
         "baseFcf": 112.34,
         "netCash": 183.45,
@@ -124,28 +148,11 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 261.82
         },
         "riskFlags": [],
-        "autoRiskSummary": [],
-        "autoRiskDate": "2026-12-30"
-      },
-      "SNPS": {
-        "baseFcf": 3.47,
-        "netCash": -7.22,
-        "shares": 0.19,
-        "divYield": 0.0,
-        "trailingPE": 100.78,
-        "growth": 15.1,
-        "revGrowth": 27.2,
-        "profGrowth": 41.96,
-        "roic": 4.4,
-        "tangible": "$-11.3B",
-        "ncav": "$-13.9B",
-        "magicParams": {
-          "ebit": 1.84,
-          "nwc": 2.29,
-          "nfa": 1.4
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [],
+        "autoRiskSummary": [
+          "Antitrust regulatory scrutiny threatens core search monetization and could force structural business separation.",
+          "Intellectual property breaches, including recent Gemini source code theft, increase competitive security risks.",
+          "Aggressive capital expenditure in AI infrastructure may pressure near-term operating margins and free cash flow."
+        ],
         "autoRiskDate": "2026-12-30"
       },
       "ANT": {
@@ -171,6 +178,27 @@ window.LIVE_WATCHLIST_DATA = {
       }
     },
     "INDIA": {
+      "BAJFINANCE": {
+        "baseFcf": null,
+        "netCash": -402276.07,
+        "shares": 633.805,
+        "divYield": 0.5,
+        "trailingPE": 32.07,
+        "growth": 18.7,
+        "revGrowth": 20.97,
+        "profGrowth": 21.42,
+        "roic": 19.0,
+        "tangible": "\u20b9115,832 Cr",
+        "ncav": null,
+        "magicParams": null,
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Aggressive expansion into consumer payments increases near-term operational expenditure and margin pressure.",
+          "Intensifying competition in India's unsecured retail credit segment poses asset quality and NIM risks.",
+          "Tightening RBI regulations on unsecured lending could constrain loan growth and capital efficiency."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
       "MUTHOOTFIN": {
         "baseFcf": 9001.79,
         "netCash": -160330.71,
@@ -188,21 +216,29 @@ window.LIVE_WATCHLIST_DATA = {
         "autoRiskSummary": [],
         "autoRiskDate": "2026-12-30"
       },
-      "BAJFINANCE": {
-        "baseFcf": null,
-        "netCash": -402276.07,
-        "shares": 633.805,
-        "divYield": 0.5,
-        "trailingPE": 32.07,
-        "growth": 18.7,
-        "revGrowth": 20.97,
-        "profGrowth": 21.42,
-        "roic": 19.0,
-        "tangible": "\u20b9115,832 Cr",
-        "ncav": null,
-        "magicParams": null,
+      "POLYCAB": {
+        "baseFcf": 1908.24,
+        "netCash": 4369.6,
+        "shares": 15.07,
+        "divYield": 0.66,
+        "trailingPE": 32.58,
+        "growth": 21.8,
+        "revGrowth": 40.86,
+        "profGrowth": 48.67,
+        "roic": 37.1,
+        "tangible": "\u20b912,123 Cr",
+        "ncav": "\u20b96,311 Cr",
+        "magicParams": {
+          "ebit": 3808.39,
+          "nwc": 6695.26,
+          "nfa": 5103.73
+        },
         "riskFlags": [],
-        "autoRiskSummary": [],
+        "autoRiskSummary": [
+          "Vulnerability to volatile copper prices could adversely impact operating margins and profitability.",
+          "Removal from the NSE F&O segment triggered significant recent share price corrections.",
+          "Ongoing legal proceedings involving Asier Metals create potential regulatory and corporate governance uncertainties."
+        ],
         "autoRiskDate": "2026-12-30"
       },
       "WAAREERTL": {
@@ -230,27 +266,6 @@ window.LIVE_WATCHLIST_DATA = {
         "autoRiskSummary": [],
         "autoRiskDate": "2026-12-30"
       },
-      "POLYCAB": {
-        "baseFcf": 1908.24,
-        "netCash": 4369.6,
-        "shares": 15.07,
-        "divYield": 0.66,
-        "trailingPE": 32.02,
-        "growth": 21.8,
-        "revGrowth": 40.86,
-        "profGrowth": 48.67,
-        "roic": 37.1,
-        "tangible": "\u20b912,123 Cr",
-        "ncav": "\u20b96,311 Cr",
-        "magicParams": {
-          "ebit": 3808.39,
-          "nwc": 6695.26,
-          "nfa": 5103.73
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [],
-        "autoRiskDate": "2026-12-30"
-      },
       "CDSL": {
         "baseFcf": 422.1,
         "netCash": 1475.47,
@@ -269,49 +284,11 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 469.2
         },
         "riskFlags": [],
-        "autoRiskSummary": [],
-        "autoRiskDate": "2026-12-30"
-      },
-      "ITC": {
-        "baseFcf": 15217.35,
-        "netCash": 33126.69,
-        "shares": 1253.297,
-        "divYield": 5.37,
-        "trailingPE": 19.62,
-        "growth": 5.0,
-        "revGrowth": 27.01,
-        "profGrowth": -30.49,
-        "roic": 41.0,
-        "tangible": "\u20b968,604 Cr",
-        "ncav": "\u20b929,789 Cr",
-        "magicParams": {
-          "ebit": 28118.56,
-          "nwc": 34021.14,
-          "nfa": 19646.89
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [],
-        "autoRiskDate": "2026-12-30"
-      },
-      "HDFCAMC": {
-        "baseFcf": 2537.53,
-        "netCash": 6966.27,
-        "shares": 42.931,
-        "divYield": 2.02,
-        "trailingPE": 38.11,
-        "growth": 17.1,
-        "revGrowth": 15.86,
-        "profGrowth": 8.17,
-        "roic": 31.2,
-        "tangible": "\u20b99,215 Cr",
-        "ncav": "\u20b91,971 Cr",
-        "magicParams": {
-          "ebit": 3722.47,
-          "nwc": 2419.71,
-          "nfa": 260.88
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [],
+        "autoRiskSummary": [
+          "Regulatory penalties for past cybersecurity incidents create ongoing compliance and operational risks.",
+          "High market share leaves earnings vulnerable to cyclical downturns in Indian equity trading volumes.",
+          "Intense competition in the depository space could pressure fee structures and operating margins."
+        ],
         "autoRiskDate": "2026-12-30"
       },
       "NESTLEIND": {
@@ -332,28 +309,62 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 6838.4
         },
         "riskFlags": [],
-        "autoRiskSummary": [],
+        "autoRiskSummary": [
+          "Regulatory scrutiny over misleading health claims poses legal risks and potential reputational damage.",
+          "Volatile raw material costs and price hikes threaten FMCG sector margins and profitability.",
+          "Intense competitive pressures from domestic players like Tata Consumer challenge market share stability.",
+          "High valuation multiples leave the share price vulnerable to sharp corrections on earnings misses."
+        ],
         "autoRiskDate": "2026-12-30"
       },
-      "TCS": {
-        "baseFcf": 39459.75,
-        "netCash": 40038.0,
-        "shares": 361.809,
-        "divYield": 1.94,
-        "trailingPE": 17.05,
-        "growth": 5.0,
-        "revGrowth": 7.91,
-        "profGrowth": 5.08,
-        "roic": 74.1,
-        "tangible": "\u20b999,015 Cr",
-        "ncav": "\u20b961,811 Cr",
+      "HDFCAMC": {
+        "baseFcf": 2537.53,
+        "netCash": 6966.27,
+        "shares": 42.931,
+        "divYield": 2.02,
+        "trailingPE": 38.11,
+        "growth": 17.1,
+        "revGrowth": 15.86,
+        "profGrowth": 8.17,
+        "roic": 31.2,
+        "tangible": "\u20b99,215 Cr",
+        "ncav": "\u20b91,971 Cr",
         "magicParams": {
-          "ebit": 66714.0,
-          "nwc": 74791.0,
-          "nfa": 25100.0
+          "ebit": 3722.47,
+          "nwc": 2419.71,
+          "nfa": 260.88
         },
         "riskFlags": [],
-        "autoRiskSummary": [],
+        "autoRiskSummary": [
+          "Rising private market stress could impact alternative asset valuations and overall fee income growth.",
+          "Higher bond yields reshape income plays, potentially intensifying competition for retail mutual fund inflows.",
+          "Aggressive industry fee compression threatens long-term operating margins and sustained profitability growth."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
+      "ITC": {
+        "baseFcf": 15217.35,
+        "netCash": 33126.69,
+        "shares": 1253.297,
+        "divYield": 5.37,
+        "trailingPE": 19.41,
+        "growth": 5.0,
+        "revGrowth": 27.01,
+        "profGrowth": -30.49,
+        "roic": 41.0,
+        "tangible": "\u20b968,604 Cr",
+        "ncav": "\u20b929,789 Cr",
+        "magicParams": {
+          "ebit": 28118.56,
+          "nwc": 34021.14,
+          "nfa": 19646.89
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Heavy reliance on tobacco revenue exposes ITC to severe risks from unpredictable tax hikes.",
+          "Shares have dropped 35 percent over two years amid sluggish cigarette earnings recovery.",
+          "Stringent tobacco regulations threaten volume growth and long-term operating margin stability."
+        ],
         "autoRiskDate": "2026-12-30"
       },
       "DMART": {
@@ -361,7 +372,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": -4064.74,
         "shares": 65.233,
         "divYield": 0.0,
-        "trailingPE": 74.01,
+        "trailingPE": 73.61,
         "growth": 11.4,
         "revGrowth": 16.87,
         "profGrowth": 2.94,
@@ -377,25 +388,29 @@ window.LIVE_WATCHLIST_DATA = {
         "autoRiskSummary": [],
         "autoRiskDate": "2026-12-30"
       },
-      "GILLETTE": {
-        "baseFcf": 687.78,
-        "netCash": 597.99,
-        "shares": 3.259,
-        "divYield": 2.45,
-        "trailingPE": 33.23,
-        "growth": 8.3,
-        "revGrowth": 11.03,
-        "profGrowth": 34.84,
-        "roic": 187.6,
-        "tangible": "\u20b9946 Cr",
-        "ncav": "\u20b9335 Cr",
+      "TCS": {
+        "baseFcf": 39459.75,
+        "netCash": 40038.0,
+        "shares": null,
+        "divYield": 1.94,
+        "trailingPE": 17.05,
+        "growth": 5.0,
+        "revGrowth": 7.91,
+        "profGrowth": 5.08,
+        "roic": 74.1,
+        "tangible": "\u20b999,015 Cr",
+        "ncav": "\u20b961,811 Cr",
         "magicParams": {
-          "ebit": 892.4,
-          "nwc": 444.07,
-          "nfa": 350.81
+          "ebit": 66714.0,
+          "nwc": 74791.0,
+          "nfa": 25100.0
         },
         "riskFlags": [],
-        "autoRiskSummary": [],
+        "autoRiskSummary": [
+          "Potential margin pressure from rising competition from captive technology centers transitioning into commercial service providers.",
+          "Vulnerability to shifting macroeconomic trade policies and potential US tariff implementations impacting client IT spending.",
+          "Risk of client budget constraints and deal-scaling delays amid broader tech sector crowding and valuation adjustments."
+        ],
         "autoRiskDate": "2026-12-30"
       },
       "ABBOTINDIA": {
@@ -416,7 +431,36 @@ window.LIVE_WATCHLIST_DATA = {
           "nfa": 333.36
         },
         "riskFlags": [],
-        "autoRiskSummary": [],
+        "autoRiskSummary": [
+          "Stringent government price controls on essential pharmaceutical formulations directly impact domestic revenue growth and margins.",
+          "Heavy reliance on imported active pharmaceutical ingredients exposes the company to foreign exchange volatility and supply shocks.",
+          "Intense competition in the Indian branded generics market exerts continuous pressure on pricing power and market share."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
+      "GILLETTE": {
+        "baseFcf": 687.78,
+        "netCash": 597.99,
+        "shares": 3.259,
+        "divYield": 2.45,
+        "trailingPE": 33.23,
+        "growth": 8.3,
+        "revGrowth": 11.03,
+        "profGrowth": 34.84,
+        "roic": 187.6,
+        "tangible": "\u20b9946 Cr",
+        "ncav": "\u20b9335 Cr",
+        "magicParams": {
+          "ebit": 892.4,
+          "nwc": 444.07,
+          "nfa": 350.81
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Technical weakness indicated by a negative breakout closing below its 200-day moving average.",
+          "Independent ratings remain unfavorable with a current sell recommendation despite steady profit growth.",
+          "Intense competition in the grooming segment creates ongoing pressure on operating margins."
+        ],
         "autoRiskDate": "2026-12-30"
       }
     }
