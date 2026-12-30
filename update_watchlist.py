@@ -552,94 +552,6 @@ def fetch_live_headlines(ticker, company_name, market="INDIA"):
 
     return list(dict.fromkeys(headlines))[:8]
     
-'''
-def fetch_live_headlines(ticker, company_name, market="INDIA"):
-    """Fetches recent news headlines dynamically from Yahoo Finance and Google News RSS."""
-    headlines = []
-    try:
-        yf_sym = f"{ticker}.NS" if market == "INDIA" and not ticker.endswith((".NS", ".BO")) else ticker.replace(".", "-")
-        news_items = yf.Ticker(yf_sym).news or []
-        for item in news_items[:5]:
-            title = item.get("title") or (item.get("content") or {}).get("title")
-            if title:
-                headlines.append(title.strip())
-    except Exception:
-        pass
-
-    try:
-        q = requests.utils.quote(f'"{company_name}" stock (risk OR debt OR margin OR competition OR SEBI OR regulatory OR acquisition)')
-        gl, ceid = ("IN", "IN:en") if market == "INDIA" else ("US", "US:en")
-        rss_url = urlunparse((
-            "https",
-            ".".join(["news", "google", "com"]),
-            "/rss/search",
-            "",
-            f"q={q}&hl=en-{gl}&gl={gl}&ceid={ceid}",
-            ""
-        ))
-        resp = requests.get(rss_url, timeout=8, headers={"User-Agent": "Mozilla/5.0"})
-        if resp.status_code == 200 and resp.text:
-            root = ET.fromstring(resp.text)
-            for item in root.findall(".//item")[:6]:
-                t_el = item.find("title")
-                if t_el is not None and t_el.text:
-                    headlines.append(t_el.text.strip())
-    except Exception:
-        pass
-
-    return list(dict.fromkeys(headlines))[:8]
-
-def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached_entry=None):
-    """Dynamically synthesizes 3-4 concise company-specific risk bullets from live news + financials."""
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
-
-    # Reuse cached summary if less than 7 days old and quant_flags haven't changed
-    if cached_entry and cached_entry.get("autoRiskSummary") and cached_entry.get("autoRiskDate"):
-        try:
-            prev_dt = datetime.datetime.strptime(cached_entry["autoRiskDate"], "%Y-%m-%d")
-            age_days = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - prev_dt).days
-            if age_days < 7 and (cached_entry.get("riskFlags") or []) == (quant_flags or []):
-                return cached_entry["autoRiskSummary"], cached_entry["autoRiskDate"]
-        except Exception:
-            pass
-
-    headlines = fetch_live_headlines(ticker, company_name, market)
-    if not api_key or (not headlines and not quant_flags):
-        return (cached_entry or {}).get("autoRiskSummary", []), today_str
-
-    prompt = (
-        f"You are an equity research risk analyst. Based ONLY on the live headlines and financial signals below for "
-        f"{company_name} ({ticker}, {market}), write 3 to 4 crisp, factual investment risk bullet points (max 18 words each). "
-        f"Focus on concrete business, competitive, balance-sheet, cash-flow, or regulatory risks. "
-        f"Return ONLY a JSON array of strings, no markdown.\n\n"
-        f"Financial Red Flags: {json.dumps(quant_flags or [])}\n"
-        f"Recent Headlines:\n" + "\n".join(f"- {h}" for h in headlines)
-    )
-
-    try:
-        url = urlunparse((
-            "https",
-            ".".join(["generativelanguage", "googleapis", "com"]),
-            "/v1beta/models/gemini-2.5-flash:generateContent",
-            "",
-            f"key={api_key}",
-            ""
-        ))
-        payload = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.2}}
-        r = requests.post(url, json=payload, timeout=15)
-        if r.status_code == 200:
-            raw_txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-            raw_txt = re.sub(r"^```json\s*|\s*```$", "", raw_txt).strip()
-            bullets = json.loads(raw_txt)
-            if isinstance(bullets, list) and bullets:
-                return [str(b).strip("•- ") for b in bullets[:4]], today_str
-    except Exception as e:
-        print(f"Dynamic risk summary warning for {ticker}: {e}")
-
-    return (cached_entry or {}).get("autoRiskSummary", []), today_str
-'''
-
 def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached_entry=None):
     """Dynamically synthesizes 3-4 concise company-specific risk bullets from live news + financials."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -659,148 +571,64 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
         return (cached_entry or {}).get("autoRiskSummary", []), today_str
 
     headlines = fetch_live_headlines(ticker, company_name, market)
-    headlines_block = "\n".join(f"- {h}" for h in headlines) if headlines else "- No major breaking headlines returned; focus on core business, competitive, margin, balance-sheet, and regulatory risks."
+    headlines_block = "\n".join(f"- {h}" for h in headlines) if headlines else "- Focus on core business, competitive, margin, balance-sheet, and regulatory risks."
 
     prompt = (
         f"You are an equity research risk analyst. For {company_name} ({ticker}, {market} market), "
-        f"write 3 to 4 crisp, factual investment risk bullet points (max 18 words each) covering key business, "
+        f"write 3 to 4 crisp, factual investment risk bullet points (10 to 16 words each) covering key business, "
         f"competitive, balance-sheet, cash-flow, commodity/margin, or regulatory risks. "
         f"Incorporate any relevant signals from the financial flags and recent headlines below. "
-        f"Return ONLY a JSON array of strings, no markdown.\n\n"
+        f"Return ONLY a JSON array of strings.\n\n"
         f"Financial Red Flags: {json.dumps(quant_flags or [])}\n"
         f"Recent Headlines:\n{headlines_block}"
     )
 
-    try:
-        url = urlunparse((
-            "https",
-            ".".join(["generativelanguage", "googleapis", "com"]),
-            "/v1beta/models/gemini-3.5-flash-lite:generateContent",
-            "",
-            f"key={api_key}",
-            ""
-        ))
-        payload = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.2}}
-        r = requests.post(url, json=payload, timeout=15)
-        if r.status_code == 200:
-            raw_txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-            raw_txt = re.sub(r"^```json\s*|\s*```$", "", raw_txt).strip()
-            bullets = json.loads(raw_txt)
-            if isinstance(bullets, list) and bullets:
-                return [str(b).strip("•- ") for b in bullets[:4]], today_str
-        else:
-            print(f"Gemini API status {r.status_code} for {ticker}: {r.text[:180]}")
-    except Exception as e:
-        print(f"Dynamic risk summary warning for {ticker}: {e}")
+    url = urlunparse((
+        "https",
+        ".".join(["generativelanguage", "googleapis", "com"]),
+        "/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "",
+        f"key={api_key}",
+        ""
+    ))
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.2,
+            "maxOutputTokens": 400,
+            "responseMimeType": "application/json"
+        }
+    }
+
+    for attempt in range(2):
+        try:
+            r = requests.post(url, json=payload, timeout=15)
+            if r.status_code == 200:
+                raw_txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                raw_txt = re.sub(r"^```json\s*|\s*```$", "", raw_txt).strip()
+                try:
+                    bullets = json.loads(raw_txt)
+                except Exception:
+                    # Fallback: extract quoted strings or bullet lines if JSON was slightly malformed
+                    bullets = re.findall(r'"([^"\n]{12,180})"', raw_txt)
+                    if not bullets:
+                        bullets = [ln.strip("•-* ") for ln in raw_txt.splitlines() if len(ln.strip()) > 12]
+                if isinstance(bullets, list) and bullets:
+                    return [str(b).strip("•- ") for b in bullets[:4]], today_str
+            elif r.status_code in (429, 503) and attempt == 0:
+                time.sleep(2.5)
+                continue
+            else:
+                print(f"Gemini API status {r.status_code} for {ticker}: {r.text[:160]}")
+                break
+        except Exception as e:
+            if attempt == 0:
+                time.sleep(2)
+                continue
+            print(f"Dynamic risk summary warning for {ticker}: {e}")
 
     return (cached_entry or {}).get("autoRiskSummary", []), today_str
 
-'''
-def main():
-    # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
-    active_us, active_india_map = get_active_watchlist_map()
-    if not active_us and not active_india_map:
-        us_syms, active_india_map = load_custom_tickers()
-        active_us = ["BRK.B" if s == "BRK-B" else s for s in us_syms]
-
-    target_ticker = os.environ.get("TARGET_TICKER", "").strip().upper()
-    if target_ticker:
-        active_us = [t for t in active_us if t == target_ticker]
-        active_india_map = {t: sym for t, sym in active_india_map.items() if t == target_ticker}
-        print(f"Targeted single-stock refresh for: {target_ticker}")
-    else:
-        print(f"Refreshing ONLY active watchlist stocks: {len(active_us)} US & {len(active_india_map)} India...")
-
-    # 2. Fetch live prices + 50/200 DMA + 52-week high/low in one batch per market
-    us_prices, us_dma = fetch_prices_and_technicals(active_us)
-    india_prices, india_dma = fetch_prices_and_technicals(active_india_map)
-    dma_data = {"US": us_dma, "INDIA": india_dma}
-
-    # Retry .BO suffix if an .NS ticker missed in the initial batch
-    missing_ns = {t: f"{t}.BO" for t, sym in active_india_map.items() if t not in india_prices and sym.endswith(".NS")}
-    if missing_ns:
-        bo_prices, bo_dma = fetch_prices_and_technicals(missing_ns)
-        india_prices.update(bo_prices)
-        india_dma.update(bo_dma)
-
-    # 3. Fetch dynamic DCF, ROIC, Magic Formula & TTM growth in parallel for active stocks only
-    print("Fetching dynamic DCF fundamentals in parallel...")
-    dcf_fundamentals = {"US": {}, "INDIA": {}}
-
-    tasks = [("US", t, t.replace(".", "-")) for t in active_us] + [
-        ("INDIA", t, yf_sym) for t, yf_sym in active_india_map.items()
-    ]
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        futures = [
-            pool.submit(_fetch_one_fundamental, m, t, sym, us_prices, india_prices)
-            for m, t, sym in tasks
-        ]
-        for fut in as_completed(futures):
-            try:
-                m, t, data = fut.result()
-                if data:
-                    dcf_fundamentals[m][t] = data
-            except Exception as e:
-                print(f"Parallel fundamental worker warning: {e}")
-
-    if not target_ticker:
-        update_nse_symbol_catalog()
-    
-    existing_payload = {}
-    if target_ticker and os.path.exists("live_data.js"):
-        try:
-            with open("live_data.js", "r", encoding="utf-8") as f:
-                raw_js = f.read()
-            m_json = re.search(r"window\.LIVE_WATCHLIST_DATA\s*=\s*(\{.*\});", raw_js, re.S)
-            if m_json:
-                existing_payload = json.loads(m_json.group(1))
-        except Exception as e:
-            print(f"Existing live_data.js merge read warning: {e}")
-
-    if target_ticker and existing_payload:
-        final_us = existing_payload.get("us_prices", {})
-        final_us.update(us_prices)
-        final_in = existing_payload.get("india_prices", {})
-        final_in.update(india_prices)
-        final_dcf = existing_payload.get("dcfFundamentals", {"US": {}, "INDIA": {}})
-        for m_key in ("US", "INDIA"):
-            final_dcf.setdefault(m_key, {}).update(dcf_fundamentals.get(m_key, {}))
-        gold_sessions = existing_payload.get("gold_sessions", [])
-        final_indices = existing_payload.get("market_indices", {"INDIA": {}, "US": {}})
-        final_inflation = existing_payload.get("inflation", {"US": None, "INDIA": None})
-    else:
-        update_nse_symbol_catalog()
-        print("Fetching IBJA 24K Gold rates & US/India market indices...")
-        gold_sessions = fetch_ibja_gold()
-        final_indices = fetch_market_indices()
-        final_inflation = fetch_inflation_rates()
-        final_us, final_in, final_dcf = us_prices, india_prices, dcf_fundamentals
-
-    usd_inr = get_usd_inr_rate()
-    
-    #ist_now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)
-    utc_now = datetime.datetime.now(datetime.timezone.utc)
-    ist_str = utc_now.astimezone(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y, %I:%M %p IST")
-    us_str = utc_now.astimezone(ZoneInfo("America/New_York")).strftime("%I:%M %p %Z")
-    dual_timestamp = f"{ist_str} / {us_str}"
-
-    payload = {
-        "updated_at": dual_timestamp,
-        "us_prices": final_us,
-        "india_prices": final_in,
-        "gold_sessions": gold_sessions,
-        "market_indices": final_indices,
-        "usd_inr": usd_inr,
-        "inflation": final_inflation,
-        "dcfFundamentals": final_dcf
-    }
-
-    with open("live_data.js", "w", encoding="utf-8") as f:
-        f.write("window.LIVE_WATCHLIST_DATA = " + json.dumps(payload, indent=2) + ";\n")
-
-    send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals, dma_data)
-    print(f"Done! Updated {len(us_prices)} US stocks and {len(india_prices)} India stocks.")
-'''
 def main():
     # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
     active_us, active_india_map = get_active_watchlist_map()
