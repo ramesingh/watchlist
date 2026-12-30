@@ -1361,25 +1361,34 @@ function calcMetrics(s) {
   const roic = s.roic != null ? Number(s.roic) : null;
   const profGrowth = s.profGrowth != null ? Number(s.profGrowth) : 0;
 
-  const isCompounder = !isBank && s.roic != null && s.roic >= 20 && ((s.profGrowth != null && s.profGrowth > 0) || (s.revGrowth != null && s.revGrowth >= 15));
-  const buyThreshold = isCompounder ? (activeTab === "US" ? 0 : -10) : (activeTab === "US" ? 35 : 30);
-  const sellThreshold = isCompounder ? -100 : -50;
-  const roicBreach = !isBank && s.roic != null && s.roic < (wacc - 3) && (s.profGrowth != null && s.profGrowth < 0);
+  const ses = typeof computeNickSleepSES === "function" ? computeNickSleepSES(s) : { valid: false, score: 0 };
+  const isSesFlywheel = !isBank && ses.valid && ses.score >= 70;
+  const isRoicCompounder = !isBank && roic != null && roic >= 20 && (profGrowth > 0 || (s.revGrowth != null && s.revGrowth >= 15));
+  const isCompounder = isRoicCompounder || isSesFlywheel;
+
+  const buyThreshold = isCompounder
+    ? (activeTab === "US" ? 5 : 0)
+    : (activeTab === "US" ? 25 : 20);
+
+  const sellThreshold = isCompounder
+    ? (activeTab === "US" ? -25 : -30)
+    : -15;
+
+  const roicBreach = !isBank && roic != null && roic < (wacc - 3) && profGrowth < 0;
+
+  const buyStr = (buyThreshold >= 0 ? "+" : "") + buyThreshold + "%";
+  const bandSummary = `Undervalued: ≥ ${buyStr} | Fair Value: ${sellThreshold}% to ${buyStr} | Overvalued: ≤ ${sellThreshold}%`;
 
   let signal = "HOLD";
-  let reason = isCompounder
-    ? "Compounder Fair Value Band (ROIC " + roic + "%, runway down to " + sellThreshold + "% MOS)"
-    : "Fair Value Band (" + sellThreshold + "% to +" + buyThreshold + "% MOS)";
+  let reason = bandSummary;
 
   if (roicBreach) {
     signal = "SELL";
-    reason = "Capital Decay Risk: ROIC (" + roic + "%) well below WACC (" + wacc + "%)";
+    reason = `Capital Decay Risk (ROIC ${roic}% < WACC - 3%) • ${bandSummary}`;
   } else if (mos <= sellThreshold) {
     signal = "SELL";
-    reason = "Overvalued Zone: Price exceeds upper ceiling (" + mos.toFixed(1) + "% MOS vs " + sellThreshold + "% limit)";
   } else if (mos >= buyThreshold) {
     signal = "BUY";
-    reason = "Undervalued Zone: Margin of Safety ≥ " + buyThreshold + "% (" + (mos >= 0 ? "+" : "") + mos.toFixed(1) + "%)";
   }
 
   return { mos, signal, roicBreach, reason };
