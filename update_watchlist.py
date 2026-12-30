@@ -12,6 +12,7 @@ import yfinance as yf
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 import io
+import pandas as pd
 
 DEFAULT_US_TICKERS = [
     "AAPL", "MSFT", "NVDA", "GOOGL", "ANT", "COST", "ADBE",
@@ -1186,6 +1187,79 @@ def fetch_us_ipo_fallback(ticker):
 
     return out
 
+def compute_auto_risk_flags(ticker_obj, is_bank=False, base_fcf=None):
+    """Detects early-warning quantitative red flags from cash flow, balance sheet, and quarterly margins."""
+    if is_bank:
+        return []
+    flags = []
+
+    try:
+        cf = ticker_obj.cashflow
+        inc = ticker_obj.income_stmt
+        bs = ticker_obj.balance_sheet
+
+        # 1. Profit-to-Cash Divergence & Negative FCF (Working capital / receivable stretch)
+        ocf = None
+        net_inc = None
+        if cf is not None and not cf.empty:
+            for k in ("Operating Cash Flow", "Total Cash From Operating Activities"):
+                if k in cf.index and pd.notna(cf.loc[k].iloc[0]):
+                    ocf = float(cf.loc[k].iloc[0])
+                    break
+        if inc is not None and not inc.empty:
+            for k in ("Net Income", "Net Income Common Stockholders"):
+                if k in inc.index and pd.notna(inc.loc[k].iloc[0]):
+                    net_inc = float(inc.loc[k].iloc[0])
+                    break
+
+        if base_fcf is not None and base_fcf < 0:
+            flags.append("Negative Free Cash Flow (FCF < 0)")
+        elif ocf is not None and net_inc is not None and net_inc > 0:
+            if ocf < 0:
+                flags.append("Negative Operating Cash Flow despite positive accounting profit")
+            elif (ocf / net_inc) < 0.65:
+                flags.append(f"Weak Cash Conversion: OCF is only {(ocf / net_inc) * 100:.0f}% of Net Profit (working capital stretch)")
+
+        # 2. High Debt Load or YoY Debt Surge (Debt-funded acquisitions / capex strain)
+        if bs is not None and not bs.empty:
+            tot_debt = None
+            prev_debt = None
+            equity = None
+            for k in ("Total Debt", "Long Term Debt"):
+                if k in bs.index and pd.notna(bs.loc[k].iloc[0]):
+                    tot_debt = float(bs.loc[k].iloc[0])
+                    if bs.shape[1] >= 2 and pd.notna(bs.loc[k].iloc[1]):
+                        prev_debt = float(bs.loc[k].iloc[1])
+                    break
+            for k in ("Stockholders Equity", "Total Equity Gross Minority Interest"):
+                if k in bs.index and pd.notna(bs.loc[k].iloc[0]):
+                    equity = float(bs.loc[k].iloc[0])
+                    break
+
+            if tot_debt is not None and equity is not None and equity > 0 and (tot_debt / equity) > 0.85:
+                flags.append(f"Elevated Leverage: Debt/Equity at {(tot_debt / equity):.2f}x")
+            if tot_debt is not None and prev_debt is not None and prev_debt > 0 and tot_debt > (prev_debt * 1.35):
+                pct_jump = ((tot_debt / prev_debt) - 1.0) * 100.0
+                flags.append(f"Debt Surge: Total Debt jumped +{pct_jump:.0f}% YoY")
+
+        # 3. Operating Margin Compression (Latest quarter vs prior quarter)
+        q_inc = ticker_obj.quarterly_income_stmt
+        if q_inc is not None and not q_inc.empty and q_inc.shape[1] >= 2:
+            op_inc_row = next((k for k in ("Operating Income", "EBIT") if k in q_inc.index), None)
+            rev_row = next((k for k in ("Total Revenue", "Operating Revenue") if k in q_inc.index), None)
+            if op_inc_row and rev_row:
+                r0, r1 = q_inc.loc[rev_row].iloc[0], q_inc.loc[rev_row].iloc[1]
+                o0, o1 = q_inc.loc[op_inc_row].iloc[0], q_inc.loc[op_inc_row].iloc[1]
+                if pd.notna(r0) and pd.notna(r1) and pd.notna(o0) and pd.notna(o1) and r0 > 0 and r1 > 0:
+                    m0 = (float(o0) / float(r0)) * 100.0
+                    m1 = (float(o1) / float(r1)) * 100.0
+                    if (m1 - m0) >= 2.5:
+                        flags.append(f"QoQ Operating Margin Compression: {m1:.1f}% → {m0:.1f}% (-{m1 - m0:.1f} pp)")
+    except Exception as e:
+        print(f"Auto risk flag warning: {e}")
+
+    return flags
+
 def fetch_dynamic_dcf_inputs(yf_symbol, market):
     expected_cur = "USD" if market == "US" else "INR"
     scale = 1e9 if market == "US" else 1e7  # $ Billions for US, ₹ Crores for India
@@ -1505,6 +1579,12 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                 ncav_val = ((ca - tot_liab) * fx_mult) / scale
                 ncav_str = f"${ncav_val:,.1f}B" if market == "US" else f"₹{ncav_val:,.0f} Cr"
 
+        is_bank_flag = bool(is_bank) if "is_bank" in locals() else bool(magic_params and magic_params.get("isBank"))
+        auto_risk_flags = compute_auto_risk_flags(
+            tk,
+            is_bank=is_bank_flag,
+            base_fcf=base_fcf
+        )
         return {
             "baseFcf": base_fcf,
             "netCash": net_cash,
@@ -1517,7 +1597,8 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             "roic": roic_val,
             "tangible": tangible_str,
             "ncav": ncav_str,
-            "magicParams": magic_out
+            "magicParams": magic_out,
+            "riskFlags": auto_risk_flags
         }
         
     except Exception as e:
