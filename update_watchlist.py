@@ -1187,6 +1187,12 @@ def fetch_us_ipo_fallback(ticker):
 
     return out
 
+def _is_valid_num(v):
+    try:
+        return v is not None and not math.isnan(float(v))
+    except Exception:
+        return False
+
 def compute_auto_risk_flags(ticker_obj, is_bank=False, base_fcf=None):
     """Detects early-warning quantitative red flags from cash flow, balance sheet, and quarterly margins."""
     if is_bank:
@@ -1203,12 +1209,12 @@ def compute_auto_risk_flags(ticker_obj, is_bank=False, base_fcf=None):
         net_inc = None
         if cf is not None and not cf.empty:
             for k in ("Operating Cash Flow", "Total Cash From Operating Activities"):
-                if k in cf.index and pd.notna(cf.loc[k].iloc[0]):
+                if k in cf.index and _is_valid_num(cf.loc[k].iloc[0]):
                     ocf = float(cf.loc[k].iloc[0])
                     break
         if inc is not None and not inc.empty:
             for k in ("Net Income", "Net Income Common Stockholders"):
-                if k in inc.index and pd.notna(inc.loc[k].iloc[0]):
+                if k in inc.index and _is_valid_num(inc.loc[k].iloc[0]):
                     net_inc = float(inc.loc[k].iloc[0])
                     break
 
@@ -1226,13 +1232,13 @@ def compute_auto_risk_flags(ticker_obj, is_bank=False, base_fcf=None):
             prev_debt = None
             equity = None
             for k in ("Total Debt", "Long Term Debt"):
-                if k in bs.index and pd.notna(bs.loc[k].iloc[0]):
+                if k in bs.index and _is_valid_num(bs.loc[k].iloc[0]):
                     tot_debt = float(bs.loc[k].iloc[0])
-                    if bs.shape[1] >= 2 and pd.notna(bs.loc[k].iloc[1]):
+                    if bs.shape[1] >= 2 and _is_valid_num(bs.loc[k].iloc[1]):
                         prev_debt = float(bs.loc[k].iloc[1])
                     break
             for k in ("Stockholders Equity", "Total Equity Gross Minority Interest"):
-                if k in bs.index and pd.notna(bs.loc[k].iloc[0]):
+                if k in bs.index and _is_valid_num(bs.loc[k].iloc[0]):
                     equity = float(bs.loc[k].iloc[0])
                     break
 
@@ -1250,7 +1256,7 @@ def compute_auto_risk_flags(ticker_obj, is_bank=False, base_fcf=None):
             if op_inc_row and rev_row:
                 r0, r1 = q_inc.loc[rev_row].iloc[0], q_inc.loc[rev_row].iloc[1]
                 o0, o1 = q_inc.loc[op_inc_row].iloc[0], q_inc.loc[op_inc_row].iloc[1]
-                if pd.notna(r0) and pd.notna(r1) and pd.notna(o0) and pd.notna(o1) and r0 > 0 and r1 > 0:
+                if _is_valid_num(r0) and _is_valid_num(r1) and _is_valid_num(o0) and _is_valid_num(o1) and float(r0) > 0 and float(r1) > 0:
                     m0 = (float(o0) / float(r0)) * 100.0
                     m1 = (float(o1) / float(r1)) * 100.0
                     if (m1 - m0) >= 2.5:
@@ -1579,9 +1585,9 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
                 ncav_val = ((ca - tot_liab) * fx_mult) / scale
                 ncav_str = f"${ncav_val:,.1f}B" if market == "US" else f"₹{ncav_val:,.0f} Cr"
 
-        is_bank_flag = bool(is_bank) if "is_bank" in locals() else bool(magic_params and magic_params.get("isBank"))
+        is_bank_flag = bool(magic_out and magic_out.get("isBank"))
         auto_risk_flags = compute_auto_risk_flags(
-            tk,
+            t,
             is_bank=is_bank_flag,
             base_fcf=base_fcf
         )
