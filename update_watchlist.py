@@ -586,6 +586,7 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
 
     return (cached_entry or {}).get("autoRiskSummary", []), today_str
 
+'''
 def main():
     # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
     active_us, active_india_map = get_active_watchlist_map()
@@ -690,6 +691,119 @@ def main():
 
     send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals, dma_data)
     print(f"Done! Updated {len(us_prices)} US stocks and {len(india_prices)} India stocks.")
+'''
+def main():
+    # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
+    active_us, active_india_map = get_active_watchlist_map()
+    if not active_us and not active_india_map:
+        us_syms, active_india_map = load_custom_tickers()
+        active_us = ["BRK.B" if s == "BRK-B" else s for s in us_syms]
+
+    target_ticker = os.environ.get("TARGET_TICKER", "").strip().upper()
+    if target_ticker:
+        active_us = [t for t in active_us if t == target_ticker]
+        active_india_map = {t: sym for t, sym in active_india_map.items() if t == target_ticker}
+        print(f"Targeted single-stock refresh for: {target_ticker}")
+    else:
+        print(f"Refreshing ONLY active watchlist stocks: {len(active_us)} US & {len(active_india_map)} India...")
+
+    # 2. Fetch live prices + 50/200 DMA + 52-week high/low in one batch per market
+    us_prices, us_dma = fetch_prices_and_technicals(active_us)
+    india_prices, india_dma = fetch_prices_and_technicals(active_india_map)
+    dma_data = {"US": us_dma, "INDIA": india_dma}
+
+    # Retry .BO suffix if an .NS ticker missed in the initial batch
+    missing_ns = {t: f"{t}.BO" for t, sym in active_india_map.items() if t not in india_prices and sym.endswith(".NS")}
+    if missing_ns:
+        bo_prices, bo_dma = fetch_prices_and_technicals(missing_ns)
+        india_prices.update(bo_prices)
+        india_dma.update(bo_dma)
+
+    # 3. Fetch dynamic DCF, ROIC, Magic Formula & TTM growth in parallel for active stocks only
+    print("Fetching dynamic DCF fundamentals in parallel...")
+    dcf_fundamentals = {"US": {}, "INDIA": {}}
+
+    tasks = [("US", t, t.replace(".", "-")) for t in active_us] + [
+        ("INDIA", t, yf_sym) for t, yf_sym in active_india_map.items()
+    ]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = [
+            pool.submit(_fetch_one_fundamental, m, t, sym, us_prices, india_prices)
+            for m, t, sym in tasks
+        ]
+        for fut in as_completed(futures):
+            try:
+                m, t, data = fut.result()
+                if data:
+                    dcf_fundamentals[m][t] = data
+            except Exception as e:
+                print(f"Parallel fundamental worker warning: {e}")
+
+    # Load existing live_data.js so we can reuse 7-day cached AI risk summaries and merge single-ticker runs
+    existing_payload = {}
+    if os.path.exists("live_data.js"):
+        try:
+            with open("live_data.js", "r", encoding="utf-8") as f:
+                raw_js = f.read()
+            m_json = re.search(r"window\.LIVE_WATCHLIST_DATA\s*=\s*(\{.*\});", raw_js, re.S)
+            if m_json:
+                existing_payload = json.loads(m_json.group(1))
+        except Exception as e:
+            print(f"Existing live_data.js read warning: {e}")
+
+    # 4. Synthesize live news-aware qualitative risk bullets (cached for 7 days unless quant flags change)
+    print("Updating dynamic qualitative risk summaries...")
+    for m_key in ("US", "INDIA"):
+        for t_sym, d_obj in dcf_fundamentals.get(m_key, {}).items():
+            prev_entry = ((existing_payload.get("dcfFundamentals") or {}).get(m_key) or {}).get(t_sym)
+            c_name = d_obj.get("name") or t_sym
+            bullets, r_date = fetch_dynamic_risk_bullets(t_sym, c_name, m_key, d_obj.get("riskFlags"), prev_entry)
+            d_obj["autoRiskSummary"] = bullets
+            d_obj["autoRiskDate"] = r_date
+
+    if target_ticker and existing_payload:
+        final_us = existing_payload.get("us_prices", {})
+        final_us.update(us_prices)
+        final_in = existing_payload.get("india_prices", {})
+        final_in.update(india_prices)
+        final_dcf = existing_payload.get("dcfFundamentals", {"US": {}, "INDIA": {}})
+        for m_key in ("US", "INDIA"):
+            final_dcf.setdefault(m_key, {}).update(dcf_fundamentals.get(m_key, {}))
+        gold_sessions = existing_payload.get("gold_sessions", [])
+        final_indices = existing_payload.get("market_indices", {"INDIA": {}, "US": {}})
+        final_inflation = existing_payload.get("inflation", {"US": None, "INDIA": None})
+    else:
+        update_nse_symbol_catalog()
+        print("Fetching IBJA 24K Gold rates & US/India market indices...")
+        gold_sessions = fetch_ibja_gold()
+        final_indices = fetch_market_indices()
+        final_inflation = fetch_inflation_rates()
+        final_us, final_in, final_dcf = us_prices, india_prices, dcf_fundamentals
+
+    usd_inr = get_usd_inr_rate()
+
+    utc_now = datetime.datetime.now(datetime.timezone.utc)
+    ist_str = utc_now.astimezone(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y, %I:%M %p IST")
+    us_str = utc_now.astimezone(ZoneInfo("America/New_York")).strftime("%I:%M %p %Z")
+    dual_timestamp = f"{ist_str} / {us_str}"
+
+    payload = {
+        "updated_at": dual_timestamp,
+        "us_prices": final_us,
+        "india_prices": final_in,
+        "gold_sessions": gold_sessions,
+        "market_indices": final_indices,
+        "usd_inr": usd_inr,
+        "inflation": final_inflation,
+        "dcfFundamentals": final_dcf
+    }
+
+    with open("live_data.js", "w", encoding="utf-8") as f:
+        f.write("window.LIVE_WATCHLIST_DATA = " + json.dumps(payload, indent=2) + ";\n")
+
+    send_ntfy_alerts({"US": us_prices, "INDIA": india_prices}, dcf_fundamentals, dma_data)
+    print(f"Done! Updated {len(us_prices)} US stocks and {len(india_prices)} India stocks.")
+
 
 def compute_dcf_per_share(dp):
     base_fcf = float(dp.get("baseFcf") or 0)
