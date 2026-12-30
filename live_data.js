@@ -1,10 +1,10 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "30 Dec 2026, 08:06 PM IST / 09:36 AM EST",
+  "updated_at": "30 Dec 2026, 08:39 PM IST / 10:09 AM EST",
   "us_prices": {
-    "GOOGL": 283.34,
-    "BRK.B": 591.64,
-    "SNPS": 417.63,
-    "ANT": 152.56
+    "GOOGL": 283.95,
+    "BRK.B": 591.76,
+    "SNPS": 417.05,
+    "ANT": 152.52
   },
   "india_prices": {
     "MUTHOOTFIN": 2420.0,
@@ -59,20 +59,20 @@ window.LIVE_WATCHLIST_DATA = {
     },
     "US": {
       "SP500": {
-        "price": 7393.12,
-        "change": -0.28
+        "price": 7391.42,
+        "change": -1.98
       },
       "NASDAQ": {
-        "price": 24929.01,
-        "change": -7.32
+        "price": 24947.15,
+        "change": 10.82
       },
       "US10Y": {
-        "price": 5.08,
-        "change": 0.02
+        "price": 5.06,
+        "change": 0.0
       },
       "GOLD_OZ": {
-        "price": 3555.0,
-        "change": -9.2
+        "price": 3566.8,
+        "change": 2.6
       }
     }
   },
@@ -94,7 +94,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": -7.22,
         "shares": 0.19,
         "divYield": 0.0,
-        "trailingPE": 101.61,
+        "trailingPE": 101.47,
         "growth": 15.1,
         "revGrowth": 27.2,
         "profGrowth": 41.96,
@@ -106,14 +106,16 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 2.29,
           "nfa": 1.4
         },
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       },
       "GOOGL": {
         "baseFcf": 112.34,
         "netCash": 183.45,
         "shares": 12.294,
         "divYield": 0.31,
-        "trailingPE": 14.81,
+        "trailingPE": 14.83,
         "growth": 11.2,
         "revGrowth": 19.87,
         "profGrowth": 3.84,
@@ -125,22 +127,9 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 103.29,
           "nfa": 261.82
         },
-        "riskFlags": []
-      },
-      "BRK.B": {
-        "baseFcf": 52.47,
-        "netCash": 903.66,
-        "shares": 2.125,
-        "divYield": 0.0,
-        "trailingPE": 16.56,
-        "growth": 5.0,
-        "revGrowth": 5.62,
-        "profGrowth": 27.0,
-        "roic": 15.2,
-        "tangible": "$602.8B",
-        "ncav": null,
-        "magicParams": null,
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       },
       "ANT": {
         "baseFcf": 4.47,
@@ -159,25 +148,29 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 20.93,
           "nfa": 0.27
         },
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
+      },
+      "BRK.B": {
+        "baseFcf": 52.47,
+        "netCash": 903.66,
+        "shares": 2.125,
+        "divYield": 0.0,
+        "trailingPE": 16.56,
+        "growth": 5.0,
+        "revGrowth": 5.62,
+        "profGrowth": 27.0,
+        "roic": 15.2,
+        "tangible": "$602.8B",
+        "ncav": null,
+        "magicParams": null,
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       }
     },
     "INDIA": {
-      "MUTHOOTFIN": {
-        "baseFcf": 9001.79,
-        "netCash": -160330.71,
-        "shares": 40.147,
-        "divYield": 1.2,
-        "trailingPE": 7.96,
-        "growth": 25.0,
-        "revGrowth": 45.84,
-        "profGrowth": 66.35,
-        "roic": 31.6,
-        "tangible": "\u20b939,740 Cr",
-        "ncav": null,
-        "magicParams": null,
-        "riskFlags": []
-      },
       "BAJFINANCE": {
         "baseFcf": null,
         "netCash": -402276.07,
@@ -191,14 +184,16 @@ window.LIVE_WATCHLIST_DATA = {
         "tangible": "\u20b9115,832 Cr",
         "ncav": null,
         "magicParams": null,
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       },
       "POLYCAB": {
         "baseFcf": 1908.24,
         "netCash": 4369.6,
         "shares": 15.07,
         "divYield": 0.66,
-        "trailingPE": 32.02,
+        "trailingPE": 32.58,
         "growth": 21.8,
         "revGrowth": 40.86,
         "profGrowth": 48.67,
@@ -210,7 +205,26 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 6695.26,
           "nfa": 5103.73
         },
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
+      },
+      "MUTHOOTFIN": {
+        "baseFcf": 9001.79,
+        "netCash": -160330.71,
+        "shares": 40.147,
+        "divYield": 1.2,
+        "trailingPE": 7.96,
+        "growth": 25.0,
+        "revGrowth": 45.84,
+        "profGrowth": 66.35,
+        "roic": 31.6,
+        "tangible": "\u20b939,740 Cr",
+        "ncav": null,
+        "magicParams": null,
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       },
       "WAAREERTL": {
         "baseFcf": 406.89,
@@ -233,7 +247,9 @@ window.LIVE_WATCHLIST_DATA = {
           "QoQ OPM Compression: 19% \u2192 15% (-4 pp)",
           "Borrowings Surge: \u20b9146 Cr \u2192 \u20b91,493 Cr (+923%)",
           "Weak Cash Conversion: OCF is only 60% of Net Profit (working capital stretch)"
-        ]
+        ],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       },
       "HDFCAMC": {
         "baseFcf": 2537.53,
@@ -252,14 +268,16 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 2419.71,
           "nfa": 260.88
         },
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       },
       "ITC": {
         "baseFcf": 15217.35,
         "netCash": 33126.69,
         "shares": 1253.297,
         "divYield": 5.37,
-        "trailingPE": 19.62,
+        "trailingPE": 19.41,
         "growth": 5.0,
         "revGrowth": 27.01,
         "profGrowth": -30.49,
@@ -271,7 +289,9 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 34021.14,
           "nfa": 19646.89
         },
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       },
       "CDSL": {
         "baseFcf": 422.1,
@@ -290,7 +310,9 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 711.13,
           "nfa": 469.2
         },
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       },
       "NESTLEIND": {
         "baseFcf": 3655.95,
@@ -309,12 +331,14 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 0.0,
           "nfa": 6838.4
         },
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       },
       "TCS": {
         "baseFcf": 39459.75,
         "netCash": 40038.0,
-        "shares": 361.809,
+        "shares": null,
         "divYield": 1.94,
         "trailingPE": 17.05,
         "growth": 5.0,
@@ -328,14 +352,16 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 74791.0,
           "nfa": 25100.0
         },
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       },
       "DMART": {
         "baseFcf": null,
         "netCash": -4064.74,
         "shares": 65.233,
         "divYield": 0.0,
-        "trailingPE": 74.01,
+        "trailingPE": 73.61,
         "growth": 11.4,
         "revGrowth": 16.87,
         "profGrowth": 2.94,
@@ -347,7 +373,9 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 3695.52,
           "nfa": 21268.32
         },
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       },
       "GILLETTE": {
         "baseFcf": 687.78,
@@ -366,7 +394,9 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 444.07,
           "nfa": 350.81
         },
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       },
       "ABBOTINDIA": {
         "baseFcf": 1319.22,
@@ -385,7 +415,9 @@ window.LIVE_WATCHLIST_DATA = {
           "nwc": 2294.12,
           "nfa": 333.36
         },
-        "riskFlags": []
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
       }
     }
   }
