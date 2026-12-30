@@ -675,7 +675,7 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
         url = urlunparse((
             "https",
             ".".join(["generativelanguage", "googleapis", "com"]),
-            "/v1beta/models/gemini-2.5-flash:generateContent",
+            "/v1beta/models/gemini-3.5-flash-lite:generateContent",
             "",
             f"key={api_key}",
             ""
