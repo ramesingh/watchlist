@@ -971,15 +971,21 @@ def parse_html_financial_red_flags(html, is_bank=False):
             if (prev_opm - curr_opm) >= 2.5:
                 flags.append(f"QoQ OPM Compression: {prev_opm:.0f}% → {curr_opm:.0f}% (-{prev_opm - curr_opm:.0f} pp)")
 
-        # 2. Borrowings / Debt Surge (Balance Sheet — catches >30% jumps or new debt from near-zero)
+        # 2. Borrowings / Debt Surge (Balance Sheet — ignores low-leverage lease liabilities where Debt/Equity < 0.25x)
         debt_vals = _extract_section_row_nums(html, "balance-sheet", ("borrowings", "total debt"))
+        eq_cap_vals = _extract_section_row_nums(html, "balance-sheet", ("equity capital",))
+        res_vals = _extract_section_row_nums(html, "balance-sheet", ("reserves",))
+        curr_equity = ((eq_cap_vals[-1] if eq_cap_vals else 0.0) + (res_vals[-1] if res_vals else 0.0))
+
         if len(debt_vals) >= 2:
             prev_debt, curr_debt = debt_vals[-2], debt_vals[-1]
-            if prev_debt > 0 and curr_debt > (prev_debt * 1.30):
-                jump_pct = ((curr_debt / prev_debt) - 1.0) * 100.0
-                flags.append(f"Borrowings Surge: ₹{prev_debt:,.0f} Cr → ₹{curr_debt:,.0f} Cr (+{jump_pct:.0f}%)")
-            elif prev_debt <= 10 and curr_debt >= 50:
-                flags.append(f"New Debt Added: Borrowings jumped from ₹{prev_debt:,.0f} Cr to ₹{curr_debt:,.0f} Cr")
+            de_ratio = (curr_debt / curr_equity) if curr_equity > 0 else 1.0
+            if de_ratio >= 0.25:
+                if prev_debt > 0 and curr_debt > (prev_debt * 1.30):
+                    jump_pct = ((curr_debt / prev_debt) - 1.0) * 100.0
+                    flags.append(f"Borrowings Surge: ₹{prev_debt:,.0f} Cr → ₹{curr_debt:,.0f} Cr (+{jump_pct:.0f}%)")
+                elif prev_debt <= 10 and curr_debt >= 50:
+                    flags.append(f"New Debt Added: Borrowings jumped from ₹{prev_debt:,.0f} Cr to ₹{curr_debt:,.0f} Cr")
 
         # 3. Operating Cash Flow vs. Net Profit Divergence (Working capital / receivable stretch)
         ocf_vals = _extract_section_row_nums(html, "cash-flow", ("cash from operating activity", "operating activity"))
