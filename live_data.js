@@ -1,10 +1,10 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "30 Dec 2026, 10:05 PM IST / 11:35 AM EST",
+  "updated_at": "30 Dec 2026, 11:10 PM IST / 12:40 PM EST",
   "us_prices": {
-    "GOOGL": 281.38,
-    "BRK.B": 591.71,
-    "SNPS": 411.44,
-    "ANT": 151.29
+    "GOOGL": 281.91,
+    "BRK.B": 591.12,
+    "ANT": 152.47,
+    "SNPS": 411.75
   },
   "india_prices": {
     "MUTHOOTFIN": 2420.0,
@@ -59,12 +59,12 @@ window.LIVE_WATCHLIST_DATA = {
     },
     "US": {
       "SP500": {
-        "price": 7352.29,
-        "change": -41.11
+        "price": 7342.49,
+        "change": -50.91
       },
       "NASDAQ": {
-        "price": 24783.71,
-        "change": -152.62
+        "price": 24753.76,
+        "change": -182.57
       },
       "US10Y": {
         "price": 5.06,
@@ -86,23 +86,7 @@ window.LIVE_WATCHLIST_DATA = {
   "dcfFundamentals": {
     "US": {
       "SNPS": {
-        "baseFcf": 3.47,
-        "netCash": -7.22,
-        "shares": 0.19,
-        "divYield": 0.0,
-        "trailingPE": 100.11,
-        "growth": 15.1,
-        "revGrowth": 27.2,
-        "profGrowth": 41.96,
-        "roic": 4.4,
-        "tangible": "$-11.3B",
-        "ncav": "$-13.9B",
-        "magicParams": {
-          "ebit": 1.84,
-          "nwc": 2.29,
-          "nfa": 1.4
-        },
-        "riskFlags": [],
+        "price": 411.75,
         "autoRiskSummary": [
           "Integration execution risks regarding the pending Ansys acquisition could pressure near-term cash flows.",
           "Regulatory scrutiny over semiconductor design software consolidation may delay or block strategic transactions."
@@ -114,7 +98,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": 903.66,
         "shares": 2.125,
         "divYield": 0.0,
-        "trailingPE": 16.56,
+        "trailingPE": 16.54,
         "growth": 5.0,
         "revGrowth": 5.62,
         "profGrowth": 27.0,
@@ -127,31 +111,6 @@ window.LIVE_WATCHLIST_DATA = {
           "Heavy concentration in a few major equities limits portfolio diversification and heightens sector exposure risks.",
           "Sustaining historical performance becomes increasingly difficult given Berkshire Hathaway's massive and growing market capitalization scale.",
           "Key man risk remains prominent as succession planning for Warren Buffett creates long term leadership uncertainty."
-        ],
-        "autoRiskDate": "2026-12-30"
-      },
-      "GOOGL": {
-        "baseFcf": 112.34,
-        "netCash": 183.45,
-        "shares": 12.294,
-        "divYield": 0.31,
-        "trailingPE": 14.7,
-        "growth": 11.2,
-        "revGrowth": 19.87,
-        "profGrowth": 3.84,
-        "roic": 44.2,
-        "tangible": null,
-        "ncav": null,
-        "magicParams": {
-          "ebit": 159.56,
-          "nwc": 103.29,
-          "nfa": 261.82
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [
-          "Antitrust regulatory scrutiny threatens core search monetization and could force structural business separation.",
-          "Intellectual property breaches, including recent Gemini source code theft, increase competitive security risks.",
-          "Aggressive capital expenditure in AI infrastructure may pressure near-term operating margins and free cash flow."
         ],
         "autoRiskDate": "2026-12-30"
       },
@@ -179,60 +138,34 @@ window.LIVE_WATCHLIST_DATA = {
           "Valuation depends heavily on aggressive growth expectations within the rapidly evolving generative artificial intelligence sector."
         ],
         "autoRiskDate": "2026-12-30"
+      },
+      "GOOGL": {
+        "baseFcf": 112.34,
+        "netCash": 183.45,
+        "shares": 12.294,
+        "divYield": 0.31,
+        "trailingPE": 14.72,
+        "growth": 11.2,
+        "revGrowth": 19.87,
+        "profGrowth": 3.84,
+        "roic": 44.2,
+        "tangible": null,
+        "ncav": null,
+        "magicParams": {
+          "ebit": 159.56,
+          "nwc": 103.29,
+          "nfa": 261.82
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Antitrust regulatory scrutiny threatens core search monetization and could force structural business separation.",
+          "Intellectual property breaches, including recent Gemini source code theft, increase competitive security risks.",
+          "Aggressive capital expenditure in AI infrastructure may pressure near-term operating margins and free cash flow."
+        ],
+        "autoRiskDate": "2026-12-30"
       }
     },
     "INDIA": {
-      "BAJFINANCE": {
-        "baseFcf": null,
-        "netCash": -402276.07,
-        "shares": 633.805,
-        "divYield": 0.5,
-        "trailingPE": 32.07,
-        "growth": 18.7,
-        "revGrowth": 20.97,
-        "profGrowth": 21.42,
-        "roic": 19.0,
-        "tangible": "\u20b9115,832 Cr",
-        "ncav": null,
-        "magicParams": null,
-        "riskFlags": [],
-        "autoRiskSummary": [
-          "Aggressive expansion into consumer payments increases near-term operational expenditure and margin pressure.",
-          "Intensifying competition in India's unsecured retail credit segment poses asset quality and NIM risks.",
-          "Tightening RBI regulations on unsecured lending could constrain loan growth and capital efficiency."
-        ],
-        "autoRiskDate": "2026-12-30"
-      },
-      "WAAREERTL": {
-        "baseFcf": 406.89,
-        "netCash": -1086.96,
-        "shares": 10.438,
-        "divYield": 0.0,
-        "trailingPE": 12.66,
-        "growth": 25.0,
-        "revGrowth": 72.52,
-        "profGrowth": 36.21,
-        "roic": 23.3,
-        "tangible": "\u20b9931 Cr",
-        "ncav": "\u20b9350 Cr",
-        "magicParams": {
-          "ebit": 644.0,
-          "nwc": 460.76,
-          "nfa": 449.49
-        },
-        "riskFlags": [
-          "QoQ OPM Compression: 19% \u2192 15% (-4 pp)",
-          "Borrowings Surge: \u20b9146 Cr \u2192 \u20b91,493 Cr (+923%)",
-          "Weak Cash Conversion: OCF is only 60% of Net Profit (working capital stretch)"
-        ],
-        "autoRiskSummary": [
-          "Operating profit margins compressed significantly from 19 percent to 15 percent due to rising costs.",
-          "Total borrowings surged drastically by 923 percent from 146 crores to 1,493 crores recently.",
-          "Operating cash flow represents only 60 percent of net profit, indicating working capital strain.",
-          "Share price volatility remains high with frequent declines despite intermittent large order wins."
-        ],
-        "autoRiskDate": "2026-12-30"
-      },
       "MUTHOOTFIN": {
         "baseFcf": 9001.79,
         "netCash": -160330.71,
@@ -277,6 +210,82 @@ window.LIVE_WATCHLIST_DATA = {
           "Vulnerability to volatile copper prices could adversely impact operating margins and profitability.",
           "Removal from the NSE F&O segment triggered significant recent share price corrections.",
           "Ongoing legal proceedings involving Asier Metals create potential regulatory and corporate governance uncertainties."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
+      "WAAREERTL": {
+        "baseFcf": 406.89,
+        "netCash": -1086.96,
+        "shares": 10.438,
+        "divYield": 0.0,
+        "trailingPE": 12.66,
+        "growth": 25.0,
+        "revGrowth": 72.52,
+        "profGrowth": 36.21,
+        "roic": 23.3,
+        "tangible": "\u20b9931 Cr",
+        "ncav": "\u20b9350 Cr",
+        "magicParams": {
+          "ebit": 644.0,
+          "nwc": 460.76,
+          "nfa": 449.49
+        },
+        "riskFlags": [
+          "QoQ OPM Compression: 19% \u2192 15% (-4 pp)",
+          "Borrowings Surge: \u20b9146 Cr \u2192 \u20b91,493 Cr (+923%)",
+          "Weak Cash Conversion: OCF is only 60% of Net Profit (working capital stretch)"
+        ],
+        "autoRiskSummary": [
+          "Operating profit margins compressed significantly from 19 percent to 15 percent due to rising costs.",
+          "Total borrowings surged drastically by 923 percent from 146 crores to 1,493 crores recently.",
+          "Operating cash flow represents only 60 percent of net profit, indicating working capital strain.",
+          "Share price volatility remains high with frequent declines despite intermittent large order wins."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
+      "BAJFINANCE": {
+        "baseFcf": null,
+        "netCash": -402276.07,
+        "shares": 633.805,
+        "divYield": 0.5,
+        "trailingPE": 32.07,
+        "growth": 18.7,
+        "revGrowth": 20.97,
+        "profGrowth": 21.42,
+        "roic": 19.0,
+        "tangible": "\u20b9115,832 Cr",
+        "ncav": null,
+        "magicParams": null,
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Aggressive expansion into consumer payments increases near-term operational expenditure and margin pressure.",
+          "Intensifying competition in India's unsecured retail credit segment poses asset quality and NIM risks.",
+          "Tightening RBI regulations on unsecured lending could constrain loan growth and capital efficiency."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
+      "HDFCAMC": {
+        "baseFcf": 2537.53,
+        "netCash": 6966.27,
+        "shares": 42.931,
+        "divYield": 2.02,
+        "trailingPE": 38.11,
+        "growth": 17.1,
+        "revGrowth": 15.86,
+        "profGrowth": 8.17,
+        "roic": 31.2,
+        "tangible": "\u20b99,215 Cr",
+        "ncav": "\u20b91,971 Cr",
+        "magicParams": {
+          "ebit": 3722.47,
+          "nwc": 2419.71,
+          "nfa": 260.88
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Rising private market stress could impact alternative asset valuations and overall fee income growth.",
+          "Higher bond yields reshape income plays, potentially intensifying competition for retail mutual fund inflows.",
+          "Aggressive industry fee compression threatens long-term operating margins and sustained profitability growth."
         ],
         "autoRiskDate": "2026-12-30"
       },
@@ -327,31 +336,6 @@ window.LIVE_WATCHLIST_DATA = {
           "Regulatory penalties for past cybersecurity incidents create ongoing compliance and operational risks.",
           "High market share leaves earnings vulnerable to cyclical downturns in Indian equity trading volumes.",
           "Intense competition in the depository space could pressure fee structures and operating margins."
-        ],
-        "autoRiskDate": "2026-12-30"
-      },
-      "HDFCAMC": {
-        "baseFcf": 2537.53,
-        "netCash": 6966.27,
-        "shares": 42.931,
-        "divYield": 2.02,
-        "trailingPE": 38.11,
-        "growth": 17.1,
-        "revGrowth": 15.86,
-        "profGrowth": 8.17,
-        "roic": 31.2,
-        "tangible": "\u20b99,215 Cr",
-        "ncav": "\u20b91,971 Cr",
-        "magicParams": {
-          "ebit": 3722.47,
-          "nwc": 2419.71,
-          "nfa": 260.88
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [
-          "Rising private market stress could impact alternative asset valuations and overall fee income growth.",
-          "Higher bond yields reshape income plays, potentially intensifying competition for retail mutual fund inflows.",
-          "Aggressive industry fee compression threatens long-term operating margins and sustained profitability growth."
         ],
         "autoRiskDate": "2026-12-30"
       },
