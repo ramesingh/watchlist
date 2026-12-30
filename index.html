@@ -1303,6 +1303,7 @@ function applyLiveData() {
 
     if (liveDcf.tangible) row.tangible = liveDcf.tangible;
     if (liveDcf.ncav) row.ncav = liveDcf.ncav;
+    row.riskFlags = Array.isArray(liveDcf.riskFlags) ? liveDcf.riskFlags : [];
     if (liveDcf.revGrowth != null) row.revGrowth = liveDcf.revGrowth;
     if (liveDcf.profGrowth != null) row.profGrowth = liveDcf.profGrowth;
     if (liveDcf.roic != null && !(row.dcfParams && row.dcfParams.roicLock)) row.roic = liveDcf.roic;
