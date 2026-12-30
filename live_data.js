@@ -1,10 +1,10 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "30 Dec 2026, 08:59 PM IST / 10:29 AM EST",
+  "updated_at": "30 Dec 2026, 09:05 PM IST / 10:35 AM EST",
   "us_prices": {
-    "GOOGL": 283.6,
-    "BRK.B": 591.91,
-    "SNPS": 416.1,
-    "ANT": 151.21
+    "GOOGL": 282.67,
+    "BRK.B": 591.79,
+    "SNPS": 414.11,
+    "ANT": 148.62
   },
   "india_prices": {
     "MUTHOOTFIN": 2420.0,
@@ -59,20 +59,20 @@ window.LIVE_WATCHLIST_DATA = {
     },
     "US": {
       "SP500": {
-        "price": 7385.76,
-        "change": -7.64
+        "price": 7373.67,
+        "change": -19.73
       },
       "NASDAQ": {
-        "price": 24921.68,
-        "change": -14.65
+        "price": 24843.7,
+        "change": -92.63
       },
       "US10Y": {
         "price": 5.07,
         "change": 0.01
       },
       "GOLD_OZ": {
-        "price": 3560.4,
-        "change": -3.8
+        "price": 3559.6,
+        "change": -4.6
       }
     }
   },
@@ -94,7 +94,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": 903.66,
         "shares": 2.125,
         "divYield": 0.0,
-        "trailingPE": 16.57,
+        "trailingPE": 16.56,
         "growth": 5.0,
         "revGrowth": 5.62,
         "profGrowth": 27.0,
@@ -106,33 +106,12 @@ window.LIVE_WATCHLIST_DATA = {
         "autoRiskSummary": [],
         "autoRiskDate": "2026-12-30"
       },
-      "GOOGL": {
-        "baseFcf": 112.34,
-        "netCash": 183.45,
-        "shares": 12.294,
-        "divYield": 0.31,
-        "trailingPE": 14.82,
-        "growth": 11.2,
-        "revGrowth": 19.87,
-        "profGrowth": 3.84,
-        "roic": 44.2,
-        "tangible": null,
-        "ncav": null,
-        "magicParams": {
-          "ebit": 159.56,
-          "nwc": 103.29,
-          "nfa": 261.82
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [],
-        "autoRiskDate": "2026-12-30"
-      },
       "SNPS": {
         "baseFcf": 3.47,
         "netCash": -7.22,
         "shares": 0.19,
         "divYield": 0.0,
-        "trailingPE": 101.24,
+        "trailingPE": 100.76,
         "growth": 15.1,
         "revGrowth": 27.2,
         "profGrowth": 41.96,
@@ -143,6 +122,27 @@ window.LIVE_WATCHLIST_DATA = {
           "ebit": 1.84,
           "nwc": 2.29,
           "nfa": 1.4
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
+      },
+      "GOOGL": {
+        "baseFcf": 112.34,
+        "netCash": 183.45,
+        "shares": 12.294,
+        "divYield": 0.31,
+        "trailingPE": 14.76,
+        "growth": 11.2,
+        "revGrowth": 19.87,
+        "profGrowth": 3.84,
+        "roic": 44.2,
+        "tangible": null,
+        "ncav": null,
+        "magicParams": {
+          "ebit": 159.56,
+          "nwc": 103.29,
+          "nfa": 261.82
         },
         "riskFlags": [],
         "autoRiskSummary": [],
@@ -171,6 +171,31 @@ window.LIVE_WATCHLIST_DATA = {
       }
     },
     "INDIA": {
+      "WAAREERTL": {
+        "baseFcf": 406.89,
+        "netCash": -1086.96,
+        "shares": 10.438,
+        "divYield": 0.0,
+        "trailingPE": 12.66,
+        "growth": 25.0,
+        "revGrowth": 72.52,
+        "profGrowth": 36.21,
+        "roic": 23.3,
+        "tangible": "\u20b9931 Cr",
+        "ncav": "\u20b9350 Cr",
+        "magicParams": {
+          "ebit": 644.0,
+          "nwc": 460.76,
+          "nfa": 449.49
+        },
+        "riskFlags": [
+          "QoQ OPM Compression: 19% \u2192 15% (-4 pp)",
+          "Borrowings Surge: \u20b9146 Cr \u2192 \u20b91,493 Cr (+923%)",
+          "Weak Cash Conversion: OCF is only 60% of Net Profit (working capital stretch)"
+        ],
+        "autoRiskSummary": [],
+        "autoRiskDate": "2026-12-30"
+      },
       "BAJFINANCE": {
         "baseFcf": null,
         "netCash": -402276.07,
@@ -210,7 +235,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": 4369.6,
         "shares": 15.07,
         "divYield": 0.66,
-        "trailingPE": 32.02,
+        "trailingPE": 32.58,
         "growth": 21.8,
         "revGrowth": 40.86,
         "profGrowth": 48.67,
@@ -226,28 +251,24 @@ window.LIVE_WATCHLIST_DATA = {
         "autoRiskSummary": [],
         "autoRiskDate": "2026-12-30"
       },
-      "WAAREERTL": {
-        "baseFcf": 406.89,
-        "netCash": -1086.96,
-        "shares": 10.438,
-        "divYield": 0.0,
-        "trailingPE": 12.66,
-        "growth": 25.0,
-        "revGrowth": 72.52,
-        "profGrowth": 36.21,
-        "roic": 23.3,
-        "tangible": "\u20b9931 Cr",
-        "ncav": "\u20b9350 Cr",
+      "HDFCAMC": {
+        "baseFcf": 2537.53,
+        "netCash": 6966.27,
+        "shares": 42.931,
+        "divYield": 2.02,
+        "trailingPE": 38.11,
+        "growth": 17.1,
+        "revGrowth": 15.86,
+        "profGrowth": 8.17,
+        "roic": 31.2,
+        "tangible": "\u20b99,215 Cr",
+        "ncav": "\u20b91,971 Cr",
         "magicParams": {
-          "ebit": 644.0,
-          "nwc": 460.76,
-          "nfa": 449.49
+          "ebit": 3722.47,
+          "nwc": 2419.71,
+          "nfa": 260.88
         },
-        "riskFlags": [
-          "QoQ OPM Compression: 19% \u2192 15% (-4 pp)",
-          "Borrowings Surge: \u20b9146 Cr \u2192 \u20b91,493 Cr (+923%)",
-          "Weak Cash Conversion: OCF is only 60% of Net Profit (working capital stretch)"
-        ],
+        "riskFlags": [],
         "autoRiskSummary": [],
         "autoRiskDate": "2026-12-30"
       },
@@ -256,7 +277,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": 33126.69,
         "shares": 1253.297,
         "divYield": 5.37,
-        "trailingPE": 19.62,
+        "trailingPE": 19.41,
         "growth": 5.0,
         "revGrowth": 27.01,
         "profGrowth": -30.49,
@@ -293,27 +314,6 @@ window.LIVE_WATCHLIST_DATA = {
         "autoRiskSummary": [],
         "autoRiskDate": "2026-12-30"
       },
-      "HDFCAMC": {
-        "baseFcf": 2537.53,
-        "netCash": 6966.27,
-        "shares": 42.931,
-        "divYield": 2.02,
-        "trailingPE": 38.11,
-        "growth": 17.1,
-        "revGrowth": 15.86,
-        "profGrowth": 8.17,
-        "roic": 31.2,
-        "tangible": "\u20b99,215 Cr",
-        "ncav": "\u20b91,971 Cr",
-        "magicParams": {
-          "ebit": 3722.47,
-          "nwc": 2419.71,
-          "nfa": 260.88
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [],
-        "autoRiskDate": "2026-12-30"
-      },
       "NESTLEIND": {
         "baseFcf": 3655.95,
         "netCash": 1332.27,
@@ -340,7 +340,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": -4064.74,
         "shares": 65.233,
         "divYield": 0.0,
-        "trailingPE": 74.01,
+        "trailingPE": 73.61,
         "growth": 11.4,
         "revGrowth": 16.87,
         "profGrowth": 2.94,
@@ -359,7 +359,7 @@ window.LIVE_WATCHLIST_DATA = {
       "TCS": {
         "baseFcf": 39459.75,
         "netCash": 40038.0,
-        "shares": 361.809,
+        "shares": null,
         "divYield": 1.94,
         "trailingPE": 17.05,
         "growth": 5.0,
