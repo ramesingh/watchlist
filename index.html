@@ -990,50 +990,6 @@ function escHtml(val) {
 }
 
 let activeRiskIdx = null;
-
-/*function openRiskNoteModal(idx) {
-  activeRiskIdx = idx;
-  const s = state[activeTab][idx];
-  const rn = s.riskNotes || {};
-  document.getElementById("riskNoteTitle").textContent = s.ticker + " — Thesis & Risk Notes";
-  document.getElementById("riskNoteSubtitle").textContent = s.name + (rn.updated ? ` • Last updated: ${rn.updated}` : "");
-  document.getElementById("riskFlagCheck").checked = Boolean(rn.hasRedFlag);
-  document.getElementById("riskNoteText").value = rn.notes || "";
-
-  // Display automated quantitative red flags if detected
-  const autoBox = document.getElementById("riskAutoBox");
-  const autoFlags = Array.isArray(s.riskFlags) ? s.riskFlags : [];
-  const autoBullets = Array.isArray(s.autoRiskSummary) ? s.autoRiskSummary : [];
-  if (autoBox) {
-    if (autoFlags.length || autoBullets.length) {
-      let htmlParts = [];
-      if (autoFlags.length) {
-        htmlParts.push(`<strong style="color:#f87171">🤖 Financial Red Flags:</strong><ul style="margin:4px 0 8px 16px;padding:0">${autoFlags.map(f => `<li>${escHtml(f)}</li>`).join("")}</ul>`);
-      }
-      if (autoBullets.length) {
-        htmlParts.push(`<strong style="color:#60a5fa">📰 Live Key Risks (Auto-Extracted):</strong><ul style="margin:4px 0 0 16px;padding:0">${autoBullets.map(b => `<li>${escHtml(b)}</li>`).join("")}</ul>`);
-      }
-      autoBox.style.display = "block";
-      autoBox.innerHTML = htmlParts.join("");
-    } else {
-      autoBox.style.display = "none";
-      autoBox.innerHTML = "";
-    }
-  }
-
-  const qName = encodeURIComponent(s.name + " " + s.ticker + " stock news debt acquisition");
-  const linksEl = document.getElementById("riskQuickLinks");
-  if (linksEl) {
-    linksEl.innerHTML = activeTab === "INDIA"
-      ? `<a href="https://screener.in{encodeURIComponent(s.ticker)}/consolidated/#cash-flow" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📊 Screener Cash Flow &amp; Debt ↗</a>
-         <a href="https://bseindia.com" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📢 BSE Filings ↗</a>
-         <a href="https://google.com{qName}&hl=en-IN&gl=IN&ceid=IN:en" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📰 Recent News ↗</a>`
-      : `<a href="https://yahoo.com{encodeURIComponent(s.ticker)}/cash-flow" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📊 Yahoo Cash Flow &amp; Debt ↗</a>
-         <a href="https://google.com{qName}&hl=en-US&gl=US&ceid=US:en" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📰 Recent News ↗</a>`;
-  }
-
-  document.getElementById("riskNoteModal").style.display = "flex";
-}*/
 function openRiskNoteModal(idx) {
   activeRiskIdx = idx;
   const s = state[activeTab][idx];
