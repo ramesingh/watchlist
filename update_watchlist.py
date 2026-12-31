@@ -255,6 +255,13 @@ def _fetch_one_fundamental(market, ticker, yf_sym, us_prices, india_prices):
             existing_flags = data.get("riskFlags") or []
             fb_flags = fb.get("riskFlags") or []
             data["riskFlags"] = list(dict.fromkeys(existing_flags + fb_flags))
+
+        is_bank_ind = bool((data.get("magicParams") or {}).get("isBank"))
+        data.setdefault("riskFlags", [])
+        if not is_bank_ind and data.get("baseFcf") is not None and float(data["baseFcf"]) < 0:
+            fcf_flag = f"Negative Free Cash Flow (₹{float(data['baseFcf']):,.0f} Cr)"
+            if not any("Negative Free Cash Flow" in f for f in data["riskFlags"]):
+                data["riskFlags"].insert(0, fcf_flag)
         return market, ticker, data
         
 def fetch_prices_and_technicals(ticker_map, chunk_size=150):
@@ -1458,8 +1465,8 @@ def compute_auto_risk_flags(ticker_obj, is_bank=False, base_fcf=None):
         if net_inc is None and _is_valid_num(info.get("netIncomeToCommon")):
             net_inc = float(info["netIncomeToCommon"])
 
-        if base_fcf is not None and base_fcf < 0:
-            flags.append("Negative Free Cash Flow (FCF < 0)")
+        if base_fcf is not None and float(base_fcf) < 0:
+            flags.append(f"Negative Free Cash Flow ({float(base_fcf):,.1f})")
         elif ocf is not None and net_inc is not None and net_inc > 0:
             if ocf < 0:
                 flags.append("Negative Operating Cash Flow despite positive accounting profit")
