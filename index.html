@@ -1060,30 +1060,27 @@ function openRiskNoteModal(idx) {
   const autoRewards = Array.isArray(thesis.rewards) ? thesis.rewards : [];
   const autoRisks = Array.isArray(thesis.risks) ? thesis.risks : [];
 
+  const refreshBtnHtml = `<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <span style="font-size:.73rem;color:var(--muted)">${(priceDriver || autoFlags.length || autoRewards.length || autoRisks.length) ? "Want latest breaking news &amp; catalysts?" : "No AI thesis or financial flags fetched yet."}</span>
+    <button type="button" onclick="document.getElementById('riskNoteModal').style.display='none'; if (typeof refreshLivePrices === 'function') refreshLivePrices('${escHtml(s.ticker)}', true);" style="background:var(--accent);border:none;color:#fff;padding:5px 10px;border-radius:6px;font-size:.75rem;font-weight:600;cursor:pointer">↻ Fetch Live Thesis Now</button>
+  </div>`;
   if (autoBox) {
-    if (priceDriver || autoFlags.length || autoRewards.length || autoRisks.length) {
-      const htmlParts = [];
-      if (priceDriver) {
-        htmlParts.push(`<div style="background:rgba(96,165,250,0.12);border-left:3px solid #60a5fa;padding:6px 9px;border-radius:4px;margin-bottom:8px"><strong style="color:#60a5fa">📈 Recent Price Move Driver:</strong> ${escHtml(priceDriver)}</div>`);
-      }
-      if (autoFlags.length) {
-        htmlParts.push(`<strong style="color:#f87171">🤖 Automated Financial Red Flags:</strong><ul style="margin:4px 0 8px 16px;padding:0">${autoFlags.map(f => `<li>${escHtml(f)}</li>`).join("")}</ul>`);
-      }
-      if (autoRewards.length) {
-        htmlParts.push(`<strong style="color:var(--buy)">🚀 Key Rewards &amp; Catalysts (Bull Case):</strong><ul style="margin:4px 0 8px 16px;padding:0">${autoRewards.map(b => `<li>${escHtml(b)}</li>`).join("")}</ul>`);
-      }
-      if (autoRisks.length) {
-        htmlParts.push(`<strong style="color:#f59e0b">⚠️ Key Risks &amp; Headwinds (Bear Case):</strong><ul style="margin:4px 0 0 16px;padding:0">${autoRisks.map(b => `<li>${escHtml(b)}</li>`).join("")}</ul>`);
-      }
-      autoBox.style.display = "block";
-      autoBox.innerHTML = htmlParts.join("");
-    } else {
-      autoBox.style.display = "block";
-      autoBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <span style="color:var(--muted)">No AI thesis or financial flags fetched yet for <strong>${escHtml(s.ticker)}</strong>.</span>
-        <button type="button" onclick="triggerSingleTickerRefresh('${escHtml(s.ticker)}')" style="background:var(--accent);border:none;color:#fff;padding:5px 10px;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer">↻ Fetch Live Thesis Now</button>
-      </div>`;
+    const htmlParts = [];
+    if (priceDriver) {
+      htmlParts.push(`<div style="background:rgba(96,165,250,0.12);border-left:3px solid #60a5fa;padding:6px 9px;border-radius:4px;margin-bottom:8px"><strong style="color:#60a5fa">📈 Recent Price Move Driver:</strong> ${escHtml(priceDriver)}</div>`);
     }
+    if (autoFlags.length) {
+      htmlParts.push(`<strong style="color:#f87171">🤖 Automated Financial Red Flags:</strong><ul style="margin:4px 0 8px 16px;padding:0">${autoFlags.map(f => `<li>${escHtml(f)}</li>`).join("")}</ul>`);
+    }
+    if (autoRewards.length) {
+      htmlParts.push(`<strong style="color:var(--buy)">🚀 Key Rewards &amp; Catalysts (Bull Case):</strong><ul style="margin:4px 0 8px 16px;padding:0">${autoRewards.map(b => `<li>${escHtml(b)}</li>`).join("")}</ul>`);
+    }
+    if (autoRisks.length) {
+      htmlParts.push(`<strong style="color:#f59e0b">⚠️ Key Risks &amp; Headwinds (Bear Case):</strong><ul style="margin:4px 0 0 16px;padding:0">${autoRisks.map(b => `<li>${escHtml(b)}</li>`).join("")}</ul>`);
+    }
+    htmlParts.push(refreshBtnHtml);
+    autoBox.style.display = "block";
+    autoBox.innerHTML = htmlParts.join("");
   }
 
   const qName = encodeURIComponent(s.name + " " + s.ticker + " stock news debt acquisition");
@@ -1450,7 +1447,7 @@ async function fetchLatestLiveDataJs() {
   });
 }
 
-async function refreshLivePrices(targetTicker = "") {
+async function refreshLivePrices(targetTicker = "", forceRefresh = false) {
   if (document.activeElement) document.activeElement.blur();
   const btn = document.getElementById("refreshBtn");
   const pill = document.getElementById("syncStatus");
@@ -1462,6 +1459,8 @@ async function refreshLivePrices(targetTicker = "") {
   if (cfg && cfg.token) {
     try {
       pill.textContent = targetTicker ? `Fetching ${targetTicker} in cloud...` : "Starting cloud update...";
+      if (typeof pushToGist === "function") await pushToGist(false);
+
       const baseApi = [window.location.protocol + "/", "api." + "github.com", "repos", "ramesingh", "watchlist", "actions"].join("/");
       const headers = {
         "Accept": "application/vnd.github+json",
@@ -1470,7 +1469,7 @@ async function refreshLivePrices(targetTicker = "") {
 
       const startTime = Date.now() - 5000;
       const bodyPayload = targetTicker
-        ? { ref: "main", inputs: { target_ticker: targetTicker } }
+        ? { ref: "main", inputs: { target_ticker: targetTicker, force_refresh: forceRefresh ? "true" : "false" } }
         : { ref: "main" };
 
       const res = await fetch(baseApi + "/workflows/update.yml/dispatches", {
@@ -1500,13 +1499,13 @@ async function refreshLivePrices(targetTicker = "") {
         }
       }
 
-      if (!targetTicker && typeof fetchLatestLiveDataJs === "function") await fetchLatestLiveDataJs();
+      if (typeof fetchLatestLiveDataJs === "function") await fetchLatestLiveDataJs();
       if (typeof pullFromGist === "function") await pullFromGist(false);
       renderTable();
       if (typeof renderMarketTracker === "function") renderMarketTracker();
       showToast((targetTicker || "Live prices") + " updated in " + (elapsed / 1000).toFixed(1) + "s!");
     } catch (err) {
-      if (!targetTicker && typeof fetchLatestLiveDataJs === "function") await fetchLatestLiveDataJs();
+      if (typeof fetchLatestLiveDataJs === "function") await fetchLatestLiveDataJs();
       renderTable();
       showToast("Cloud trigger failed (" + err.message + ")");
     }
