@@ -551,80 +551,7 @@ def fetch_live_headlines(ticker, company_name, market="INDIA"):
         pass
 
     return list(dict.fromkeys(headlines))[:8]
-''' 
-def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached_entry=None):
-    """Dynamically synthesizes 3-4 concise company-specific risk bullets from live news + financials."""
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
 
-    # Reuse cached summary if less than 7 days old and quant_flags haven't changed
-    if cached_entry and cached_entry.get("autoRiskSummary") and cached_entry.get("autoRiskDate"):
-        try:
-            prev_dt = datetime.datetime.strptime(cached_entry["autoRiskDate"], "%Y-%m-%d")
-            age_days = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - prev_dt).days
-            if age_days < 7 and (cached_entry.get("riskFlags") or []) == (quant_flags or []):
-                return cached_entry["autoRiskSummary"], cached_entry["autoRiskDate"]
-        except Exception:
-            pass
-
-    if not api_key:
-        return (cached_entry or {}).get("autoRiskSummary", []), today_str
-
-    headlines = fetch_live_headlines(ticker, company_name, market)
-    headlines_block = "\n".join(f"- {h}" for h in headlines) if headlines else "- Focus on core business, competitive, margin, balance-sheet, and regulatory risks."
-
-    prompt = (
-        f"You are an equity research risk analyst. For {company_name} ({ticker}, {market} market), "
-        f"write 3 to 4 crisp, factual investment risk bullet points (10 to 16 words each) covering key business, "
-        f"competitive, balance-sheet, cash-flow, commodity/margin, or regulatory risks. "
-        f"Incorporate any relevant signals from the financial flags and recent headlines below. "
-        f"Return ONLY a JSON array of strings.\n\n"
-        f"Financial Red Flags: {json.dumps(quant_flags or [])}\n"
-        f"Recent Headlines:\n{headlines_block}"
-    )
-
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 0.2,
-            "maxOutputTokens": 400,
-            "responseMimeType": "application/json"
-        }
-    }
-
-    models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
-    for model_name in models:
-        url = urlunparse((
-            "https",
-            ".".join(["generativelanguage", "googleapis", "com"]),
-            f"/v1beta/models/{model_name}:generateContent",
-            "",
-            f"key={api_key}",
-            ""
-        ))
-        try:
-            r = requests.post(url, json=payload, timeout=15)
-            if r.status_code == 200:
-                raw_txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                raw_txt = re.sub(r"^```json\s*|\s*```$", "", raw_txt).strip()
-                try:
-                    bullets = json.loads(raw_txt)
-                except Exception:
-                    bullets = re.findall(r'"([^"\n]{12,180})"', raw_txt)
-                    if not bullets:
-                        bullets = [ln.strip("•-* ") for ln in raw_txt.splitlines() if len(ln.strip()) > 12]
-                if isinstance(bullets, list) and bullets:
-                    return [str(b).strip("•- ") for b in bullets[:4]], today_str
-            elif r.status_code in (429, 503):
-                time.sleep(1.5)
-                continue
-            else:
-                print(f"Gemini API status {r.status_code} ({model_name}) for {ticker}: {r.text[:160]}")
-        except Exception as e:
-            print(f"Dynamic risk summary warning ({model_name}) for {ticker}: {e}")
-
-    return (cached_entry or {}).get("autoRiskSummary", []), today_str
-'''
 def _get_recent_price_move_context(ticker, market="INDIA"):
     """Checks 5-day and 1-month return to provide price-swing context when movement is large."""
     try:
@@ -712,8 +639,6 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
             r = requests.post(url, json=payload, timeout=15)
             if r.status_code == 200:
                 raw_txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                if ticker == "WAAREERTL":
-                    print(f"DEBUG WAAREERTL raw Gemini ({model_name}): {raw_txt[:300]}")
                 raw_txt = re.sub(r"^```json\s*|\s*```$", "", raw_txt).strip()
                 parsed = json.loads(raw_txt)
                 if isinstance(parsed, dict) and (parsed.get("rewards") or parsed.get("risks")):
@@ -731,8 +656,6 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
         except Exception as e:
             print(f"Dynamic thesis summary warning ({model_name}) for {ticker}: {e}")
 
-    if ticker == "WAAREERTL":
-        print(f"DEBUG WAAREERTL fell through to fallback_out={fallback_out}, valid_cache={bool(valid_cache)}")
     return fallback_out, today_str
 
 
