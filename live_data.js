@@ -1,10 +1,10 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "31 Dec 2026, 08:17 PM IST / 09:47 AM EST",
+  "updated_at": "31 Dec 2026, 11:24 PM IST / 12:54 PM EST",
   "us_prices": {
-    "CDNS": 271.15,
-    "GOOGL": 280.9,
-    "BRK.B": 588.78,
-    "SNPS": 407.84
+    "CDNS": 266.67,
+    "GOOGL": 278.38,
+    "BRK.B": 584.7,
+    "SNPS": 404.21
   },
   "india_prices": {
     "WAAREERTL": 545.05,
@@ -60,16 +60,16 @@ window.LIVE_WATCHLIST_DATA = {
     },
     "US": {
       "SP500": {
-        "price": 7289.55,
-        "change": -41.89
+        "price": 7220.57,
+        "change": -110.87
       },
       "NASDAQ": {
-        "price": 24557.54,
-        "change": -172.28
+        "price": 24293.9,
+        "change": -435.92
       },
       "US10Y": {
-        "price": 5.18,
-        "change": 0.12
+        "price": 5.19,
+        "change": 0.13
       }
     }
   },
@@ -86,13 +86,43 @@ window.LIVE_WATCHLIST_DATA = {
   },
   "dcfFundamentals": {
     "US": {
+      "BRK.B": {
+        "name": "Berkshire Hathaway Inc.",
+        "baseFcf": 52.47,
+        "netCash": 903.66,
+        "shares": 2.125,
+        "divYield": 0.0,
+        "trailingPE": 16.36,
+        "growth": 5.0,
+        "revGrowth": 5.62,
+        "profGrowth": 27.0,
+        "roic": 15.2,
+        "tangible": "$602.8B",
+        "ncav": null,
+        "magicParams": null,
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "",
+          "rewards": [
+            "Massive cash reserves provide immense flexibility for opportunistic capital deployment during market dislocations.",
+            "Concentrated equity portfolio generates substantial annual dividend income to fund ongoing operational expansion.",
+            "Diverse operating subsidiaries spanning insurance, rail, and energy deliver resilient, defensive cash flows."
+          ],
+          "risks": [
+            "Key person risk remains high as succession plans transition day-to-day operations away from Warren Buffett.",
+            "Enormous conglomerate scale inherently restricts future percentage returns compared to smaller, agile competitors.",
+            "Property and casualty insurance segments face ongoing exposure to catastrophic weather and climate volatility."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
       "SNPS": {
         "name": "Synopsys, Inc.",
         "baseFcf": 3.47,
         "netCash": -7.22,
         "shares": 0.19,
         "divYield": 0.0,
-        "trailingPE": 99.23,
+        "trailingPE": 98.35,
         "growth": 15.1,
         "revGrowth": 27.2,
         "profGrowth": 41.96,
@@ -120,47 +150,13 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
-      "CDNS": {
-        "name": "Cadence Design Systems, Inc.",
-        "baseFcf": 1.75,
-        "netCash": -1.2,
-        "shares": 0.274,
-        "divYield": 0.0,
-        "trailingPE": 53.91,
-        "growth": 10.2,
-        "revGrowth": 18.06,
-        "profGrowth": 2.99,
-        "roic": 17.7,
-        "tangible": "$2.0B",
-        "ncav": "$-0.0B",
-        "magicParams": {
-          "ebit": 1.64,
-          "nwc": 3.03,
-          "nfa": 0.69
-        },
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "",
-          "rewards": [
-            "Expanding artificial intelligence infrastructure demand drives massive adoption of advanced semiconductor design and verification tools.",
-            "Strong recurring revenue model provides exceptional financial visibility and robust operating margin expansion over time.",
-            "Dominant market position in electronic design automation creates high switching costs and a wide competitive moat."
-          ],
-          "risks": [
-            "Broad macroeconomic tech-sector selloffs can compress valuation multiples despite strong underlying fundamental performance.",
-            "Emerging generative artificial intelligence capabilities in chip design could eventually disrupt traditional electronic design automation software workflows.",
-            "Geopolitical tensions and strict semiconductor export controls may limit addressable market growth in key overseas regions."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
       "GOOGL": {
         "name": "Alphabet Inc.",
         "baseFcf": 112.34,
         "netCash": 183.45,
         "shares": 12.294,
         "divYield": 0.31,
-        "trailingPE": 14.67,
+        "trailingPE": 14.54,
         "growth": 11.2,
         "revGrowth": 19.87,
         "profGrowth": 3.84,
@@ -190,32 +186,36 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
-      "BRK.B": {
-        "name": "Berkshire Hathaway Inc.",
-        "baseFcf": 52.47,
-        "netCash": 903.66,
-        "shares": 2.125,
+      "CDNS": {
+        "name": "Cadence Design Systems, Inc.",
+        "baseFcf": 1.75,
+        "netCash": -1.2,
+        "shares": 0.274,
         "divYield": 0.0,
-        "trailingPE": 16.48,
-        "growth": 5.0,
-        "revGrowth": 5.62,
-        "profGrowth": 27.0,
-        "roic": 15.2,
-        "tangible": "$602.8B",
-        "ncav": null,
-        "magicParams": null,
+        "trailingPE": 53.01,
+        "growth": 10.2,
+        "revGrowth": 18.06,
+        "profGrowth": 2.99,
+        "roic": 17.7,
+        "tangible": "$2.0B",
+        "ncav": "$-0.0B",
+        "magicParams": {
+          "ebit": 1.64,
+          "nwc": 3.03,
+          "nfa": 0.69
+        },
         "riskFlags": [],
         "autoRiskSummary": {
           "priceDriver": "",
           "rewards": [
-            "Massive cash reserves provide immense flexibility for opportunistic capital deployment during market dislocations.",
-            "Concentrated equity portfolio generates substantial annual dividend income to fund ongoing operational expansion.",
-            "Diverse operating subsidiaries spanning insurance, rail, and energy deliver resilient, defensive cash flows."
+            "Expanding artificial intelligence infrastructure demand drives massive adoption of advanced semiconductor design and verification tools.",
+            "Strong recurring revenue model provides exceptional financial visibility and robust operating margin expansion over time.",
+            "Dominant market position in electronic design automation creates high switching costs and a wide competitive moat."
           ],
           "risks": [
-            "Key person risk remains high as succession plans transition day-to-day operations away from Warren Buffett.",
-            "Enormous conglomerate scale inherently restricts future percentage returns compared to smaller, agile competitors.",
-            "Property and casualty insurance segments face ongoing exposure to catastrophic weather and climate volatility."
+            "Broad macroeconomic tech-sector selloffs can compress valuation multiples despite strong underlying fundamental performance.",
+            "Emerging generative artificial intelligence capabilities in chip design could eventually disrupt traditional electronic design automation software workflows.",
+            "Geopolitical tensions and strict semiconductor export controls may limit addressable market growth in key overseas regions."
           ]
         },
         "autoRiskDate": "2026-12-31"
@@ -296,40 +296,6 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
-      "TCS": {
-        "name": "Tata Consultancy Services Limited",
-        "baseFcf": 39459.75,
-        "netCash": 40038.0,
-        "shares": null,
-        "divYield": 1.97,
-        "trailingPE": 17.66,
-        "growth": 5.0,
-        "revGrowth": 7.91,
-        "profGrowth": 5.08,
-        "roic": 74.1,
-        "tangible": "\u20b999,015 Cr",
-        "ncav": "\u20b961,811 Cr",
-        "magicParams": {
-          "ebit": 66714.0,
-          "nwc": 74791.0,
-          "nfa": 25100.0
-        },
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "TCS share price jumped over four percent as the Nifty IT index hit a ten-month high amid sector-wide recovery.",
-          "rewards": [
-            "Transformation of captive technology centres into billion-dollar strategic deals drives robust enterprise revenue growth.",
-            "Strong competitive moat and resilience against emerging United States tariffs protect core operating margins.",
-            "Growing investor interest as capital rotates away from overcrowded artificial intelligence trades into stable technology leaders."
-          ],
-          "risks": [
-            "Macroeconomic volatility and discretionary spending cuts from key North American and European enterprise clients.",
-            "Intense margin pressures stemming from wage inflation and increasing pricing competition among Indian IT giants.",
-            "Regulatory headwinds and potential changes in visa policies impacting offshore delivery and talent mobility."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
       "ITC": {
         "name": "ITC Limited",
         "baseFcf": 15217.35,
@@ -364,36 +330,36 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
-      "BSE": {
-        "name": "BSE Limited",
-        "baseFcf": 3375.73,
-        "netCash": 10491.95,
-        "shares": 40.613,
-        "divYield": 0.25,
-        "trailingPE": 55.47,
-        "growth": 25.0,
-        "revGrowth": 48.78,
-        "profGrowth": 66.61,
-        "roic": 38.7,
-        "tangible": "\u20b96,672 Cr",
-        "ncav": "\u20b91,566 Cr",
+      "POLYCAB": {
+        "name": "Polycab India Limited",
+        "baseFcf": 1908.24,
+        "netCash": 4369.6,
+        "shares": 15.07,
+        "divYield": 0.7,
+        "trailingPE": 35.23,
+        "growth": 21.8,
+        "revGrowth": 40.86,
+        "profGrowth": 48.67,
+        "roic": 37.1,
+        "tangible": "\u20b912,123 Cr",
+        "ncav": "\u20b96,311 Cr",
         "magicParams": {
-          "ebit": 3299.3,
-          "nwc": 2846.65,
-          "nfa": 595.14
+          "ebit": 3808.39,
+          "nwc": 6695.26,
+          "nfa": 5103.73
         },
         "riskFlags": [],
         "autoRiskSummary": {
-          "priceDriver": "BSE shares recently slipped about 6.3 percent amid year-end profit booking and broader market weakness.",
+          "priceDriver": "Recent share price decline driven primarily by the NSE removing the stock from its Futures and Options segment.",
           "rewards": [
-            "Delivered a stellar 53 percent profit surge driven by a record initial public offering haul.",
-            "Strengthened competitive moat through expanding market share in equity derivatives and electronic platforms.",
-            "Benefiting from robust retail investor participation and increasing transaction volumes across financial market segments."
+            "Benefiting significantly from the structural global supply chain shift towards India via China Plus One.",
+            "Delivered robust record revenue growth supported by strong operational execution in recent quarterly earnings calls.",
+            "Strong market position in wires and cables bolstered by favorable rebound trends in underlying copper prices."
           ],
           "risks": [
-            "Vulnerability to sudden profit booking and broader market volatility driven by global macroeconomic factors.",
-            "Potential regulatory changes impacting transaction charges, market infrastructure pricing, or derivatives trading volumes.",
-            "Intense competition from rival exchanges like NSE in key segments such as equity derivatives and listings."
+            "Recent exclusion from the NSE Futures and Options segment could temporarily impact trading liquidity and sentiment.",
+            "Ongoing legal proceedings involving the Asier Metals appeal before the NCLAT create potential regulatory uncertainties.",
+            "Vulnerability to raw material price volatility, particularly copper and aluminum fluctuations impacting operating margins."
           ]
         },
         "autoRiskDate": "2026-12-31"
@@ -432,36 +398,70 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
-      "POLYCAB": {
-        "name": "Polycab India Limited",
-        "baseFcf": 1908.24,
-        "netCash": 4369.6,
-        "shares": 15.07,
-        "divYield": 0.7,
-        "trailingPE": 35.23,
-        "growth": 21.8,
-        "revGrowth": 40.86,
-        "profGrowth": 48.67,
-        "roic": 37.1,
-        "tangible": "\u20b912,123 Cr",
-        "ncav": "\u20b96,311 Cr",
+      "TCS": {
+        "name": "Tata Consultancy Services Limited",
+        "baseFcf": 39459.75,
+        "netCash": 40038.0,
+        "shares": null,
+        "divYield": 1.97,
+        "trailingPE": 17.66,
+        "growth": 5.0,
+        "revGrowth": 7.91,
+        "profGrowth": 5.08,
+        "roic": 74.1,
+        "tangible": "\u20b999,015 Cr",
+        "ncav": "\u20b961,811 Cr",
         "magicParams": {
-          "ebit": 3808.39,
-          "nwc": 6695.26,
-          "nfa": 5103.73
+          "ebit": 66714.0,
+          "nwc": 74791.0,
+          "nfa": 25100.0
         },
         "riskFlags": [],
         "autoRiskSummary": {
-          "priceDriver": "Recent share price decline driven primarily by the NSE removing the stock from its Futures and Options segment.",
+          "priceDriver": "TCS share price jumped over four percent as the Nifty IT index hit a ten-month high amid sector-wide recovery.",
           "rewards": [
-            "Benefiting significantly from the structural global supply chain shift towards India via China Plus One.",
-            "Delivered robust record revenue growth supported by strong operational execution in recent quarterly earnings calls.",
-            "Strong market position in wires and cables bolstered by favorable rebound trends in underlying copper prices."
+            "Transformation of captive technology centres into billion-dollar strategic deals drives robust enterprise revenue growth.",
+            "Strong competitive moat and resilience against emerging United States tariffs protect core operating margins.",
+            "Growing investor interest as capital rotates away from overcrowded artificial intelligence trades into stable technology leaders."
           ],
           "risks": [
-            "Recent exclusion from the NSE Futures and Options segment could temporarily impact trading liquidity and sentiment.",
-            "Ongoing legal proceedings involving the Asier Metals appeal before the NCLAT create potential regulatory uncertainties.",
-            "Vulnerability to raw material price volatility, particularly copper and aluminum fluctuations impacting operating margins."
+            "Macroeconomic volatility and discretionary spending cuts from key North American and European enterprise clients.",
+            "Intense margin pressures stemming from wage inflation and increasing pricing competition among Indian IT giants.",
+            "Regulatory headwinds and potential changes in visa policies impacting offshore delivery and talent mobility."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
+      "BSE": {
+        "name": "BSE Limited",
+        "baseFcf": 3375.73,
+        "netCash": 10491.95,
+        "shares": 40.613,
+        "divYield": 0.25,
+        "trailingPE": 55.47,
+        "growth": 25.0,
+        "revGrowth": 48.78,
+        "profGrowth": 66.61,
+        "roic": 38.7,
+        "tangible": "\u20b96,672 Cr",
+        "ncav": "\u20b91,566 Cr",
+        "magicParams": {
+          "ebit": 3299.3,
+          "nwc": 2846.65,
+          "nfa": 595.14
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "BSE shares recently slipped about 6.3 percent amid year-end profit booking and broader market weakness.",
+          "rewards": [
+            "Delivered a stellar 53 percent profit surge driven by a record initial public offering haul.",
+            "Strengthened competitive moat through expanding market share in equity derivatives and electronic platforms.",
+            "Benefiting from robust retail investor participation and increasing transaction volumes across financial market segments."
+          ],
+          "risks": [
+            "Vulnerability to sudden profit booking and broader market volatility driven by global macroeconomic factors.",
+            "Potential regulatory changes impacting transaction charges, market infrastructure pricing, or derivatives trading volumes.",
+            "Intense competition from rival exchanges like NSE in key segments such as equity derivatives and listings."
           ]
         },
         "autoRiskDate": "2026-12-31"
