@@ -1173,7 +1173,14 @@ def parse_html_financial_red_flags(html, is_bank=False):
             if prev_fa > 0 and curr_fa < (prev_fa * 0.95) and sales_yoy < 6.0:
                 fa_drop = (1.0 - (curr_fa / prev_fa)) * 100.0
                 flags.append(f"Asset Base Shrinking: Net Fixed Assets fell -{fa_drop:.0f}% YoY with {sales_yoy:.1f}% sales growth (under-investing)")
-
+                
+        # 5. Receivable Bloat / Rising Debtor Days (Screener Ratios section)
+        debtor_days = _extract_section_row_nums(html, "ratios", ("debtor days",))
+        if len(debtor_days) >= 2:
+            prev_dd, curr_dd = debtor_days[-2], debtor_days[-1]
+            # Flag if Debtor Days exceed 60 days AND jumped by >= 15 days (or >= 25%) YoY
+            if curr_dd >= 60 and (curr_dd - prev_dd) >= 15 and prev_dd > 0 and (curr_dd / prev_dd) >= 1.25:
+                flags.append(f"Receivable Stretch: Debtor Days jumped from {prev_dd:.0f}d → {curr_dd:.0f}d YoY (working capital bloat)")
     except Exception as e:
         print(f"HTML red flag parser warning: {e}")
     return flags
@@ -1534,6 +1541,17 @@ def compute_auto_risk_flags(ticker_obj, is_bank=False, base_fcf=None):
         if gw_val is not None and equity is not None and equity > 0 and (gw_val / equity) > 0.45:
             gw_pct = (gw_val / equity) * 100.0
             flags.append(f"Intangible-Heavy Balance Sheet: Goodwill & Intangibles at {gw_pct:.0f}% of Equity (impairment risk)")
+
+        # 6. Working Capital / Receivable Bloat (Channel Stuffing Check)
+        rec_curr = _first_valid_row(bs, ("Accounts Receivable", "Receivables", "Net Receivables"), 0)
+        rec_prev = _first_valid_row(bs, ("Accounts Receivable", "Receivables", "Net Receivables"), 1)
+        if rec_curr is not None and rec_prev is not None and rec_prev > 0 and rev_curr and rev_prev and rev_prev > 0:
+            rec_growth = ((rec_curr / rec_prev) - 1.0) * 100.0
+            rev_yoy = ((rev_curr / rev_prev) - 1.0) * 100.0
+            rec_to_sales = (rec_curr / rev_curr) * 100.0
+            # Trigger only if receivables are material (>12% of sales) and grew >25 percentage points faster than revenue
+            if rec_to_sales > 12.0 and (rec_growth - rev_yoy) >= 25.0:
+                flags.append(f"Receivable Bloat: Receivables grew +{rec_growth:.0f}% vs +{rev_yoy:.0f}% sales growth (channel stuffing risk)")
 
     except Exception as e:
         print(f"Auto risk flag warning: {e}")
