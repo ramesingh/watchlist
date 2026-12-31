@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "31 Dec 2026, 09:47 AM IST / 11:17 PM EST",
+  "updated_at": "31 Dec 2026, 01:28 PM IST / 02:58 AM EST",
   "us_prices": {
     "CDNS": 272.15,
     "GOOGL": 282.05,
@@ -19,7 +19,8 @@ window.LIVE_WATCHLIST_DATA = {
     "CDSL": 1314.2,
     "DMART": 3491.9,
     "MUTHOOTFIN": 2431.1,
-    "BAJFINANCE": 1092.2
+    "BAJFINANCE": 1092.2,
+    "BSE": 4118.0
   },
   "gold_sessions": [
     {
@@ -73,7 +74,7 @@ window.LIVE_WATCHLIST_DATA = {
       }
     }
   },
-  "usd_inr": 93.6496,
+  "usd_inr": 93.7658,
   "inflation": {
     "US": {
       "rate": 3.68,
@@ -667,6 +668,40 @@ window.LIVE_WATCHLIST_DATA = {
             "Intense competition in the Indian consumer lending sector could compress future net interest margins.",
             "Heightened regulatory scrutiny on unsecured retail lending practices may increase compliance costs significantly.",
             "Macroeconomic shocks or rising inflation could elevate non-performing asset levels within the consumer portfolio."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
+      "BSE": {
+        "name": "BSE Limited",
+        "baseFcf": 3375.73,
+        "netCash": 10491.95,
+        "shares": 40.613,
+        "divYield": 0.25,
+        "trailingPE": 55.04,
+        "growth": 25.0,
+        "revGrowth": 48.78,
+        "profGrowth": 66.61,
+        "roic": 38.7,
+        "tangible": "\u20b96,672 Cr",
+        "ncav": "\u20b91,566 Cr",
+        "magicParams": {
+          "ebit": 3299.3,
+          "nwc": 2846.65,
+          "nfa": 595.14
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "BSE shares recently slipped about 6.3 percent amid year-end profit booking and broader market weakness.",
+          "rewards": [
+            "Delivered a stellar 53 percent profit surge driven by a record initial public offering haul.",
+            "Strengthened competitive moat through expanding market share in equity derivatives and electronic platforms.",
+            "Benefiting from robust retail investor participation and increasing transaction volumes across financial market segments."
+          ],
+          "risks": [
+            "Vulnerability to sudden profit booking and broader market volatility driven by global macroeconomic factors.",
+            "Potential regulatory changes impacting transaction charges, market infrastructure pricing, or derivatives trading volumes.",
+            "Intense competition from rival exchanges like NSE in key segments such as equity derivatives and listings."
           ]
         },
         "autoRiskDate": "2026-12-31"
