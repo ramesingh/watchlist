@@ -1161,6 +1161,19 @@ def parse_html_financial_red_flags(html, is_bank=False):
             elif curr_pat > 0 and (curr_ocf / curr_pat) < 0.65:
                 conv_pct = (curr_ocf / curr_pat) * 100.0
                 flags.append(f"Weak Cash Conversion: OCF is only {conv_pct:.0f}% of Net Profit (working capital stretch)")
+
+        # 4. Shrinking Fixed Assets / "Milking the Cow" (Fixed Assets declining YoY + low sales growth)
+        fa_vals = _extract_section_row_nums(html, "balance-sheet", ("fixed assets", "net block"))
+        sales_vals = _extract_section_row_nums(html, "profit-loss", ("sales", "revenue"))
+        if len(fa_vals) >= 2 and len(sales_vals) >= 3:
+            prev_fa, curr_fa = fa_vals[-2], fa_vals[-1]
+            # Compare latest annual sales against prior annual sales (excluding TTM column)
+            prev_sales, curr_sales = sales_vals[-3], sales_vals[-2]
+            sales_yoy = ((curr_sales / prev_sales) - 1.0) * 100.0 if prev_sales > 0 else 0.0
+            if prev_fa > 0 and curr_fa < (prev_fa * 0.95) and sales_yoy < 6.0:
+                fa_drop = (1.0 - (curr_fa / prev_fa)) * 100.0
+                flags.append(f"Asset Base Shrinking: Net Fixed Assets fell -{fa_drop:.0f}% YoY with {sales_yoy:.1f}% sales growth (under-investing)")
+
     except Exception as e:
         print(f"HTML red flag parser warning: {e}")
     return flags
@@ -1502,6 +1515,26 @@ def compute_auto_risk_flags(ticker_obj, is_bank=False, base_fcf=None):
                 m1 = (o1 / r1) * 100.0
                 if (m1 - m0) >= 2.0:
                     flags.append(f"QoQ Operating Margin Compression: {m1:.1f}% → {m0:.1f}% (-{m1 - m0:.1f} pp)")
+
+        # 4. Asset Obsolescence / "Milking the Cow" Check (Capex < 70% of Depreciation + Stagnant Sales)
+        capex_raw = _first_valid_row(cf, ("Capital Expenditure", "Purchase Of PPE", "Capital Expenditures"), 0)
+        depr_raw = _first_valid_row(cf, ("Depreciation And Amortization", "Depreciation", "Reconciled Depreciation"), 0)
+        rev_curr = _first_valid_row(inc, ("Total Revenue", "Operating Revenue"), 0)
+        rev_prev = _first_valid_row(inc, ("Total Revenue", "Operating Revenue"), 1)
+
+        if capex_raw is not None and depr_raw is not None and depr_raw > 0:
+            capex_abs = abs(float(capex_raw))
+            rev_yoy = ((rev_curr / rev_prev) - 1.0) * 100.0 if (rev_curr and rev_prev and rev_prev > 0) else None
+            if capex_abs < (0.70 * float(depr_raw)) and (rev_yoy is None or rev_yoy < 6.0):
+                ratio_pct = (capex_abs / float(depr_raw)) * 100.0
+                flags.append(f"Asset Under-Investment: Capex is only {ratio_pct:.0f}% of Depreciation (milking legacy assets)")
+
+        # 5. Bloated Goodwill & Intangibles (Acquisition-padded balance sheet > 45% of Equity)
+        gw_val = _first_valid_row(bs, ("Goodwill And Other Intangible Assets", "Goodwill"), 0)
+        if gw_val is not None and equity is not None and equity > 0 and (gw_val / equity) > 0.45:
+            gw_pct = (gw_val / equity) * 100.0
+            flags.append(f"Intangible-Heavy Balance Sheet: Goodwill & Intangibles at {gw_pct:.0f}% of Equity (impairment risk)")
+
     except Exception as e:
         print(f"Auto risk flag warning: {e}")
 
