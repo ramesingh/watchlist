@@ -583,7 +583,7 @@ body.private-mode .pro-only {
 </div>
 
 <div class="modal-bg" id="riskNoteModal">
-  <div class="modal" style="max-width:460px">
+  <div class="modal" style="width:92vw;max-width:540px;max-height:85vh;overflow-y:auto;box-sizing:border-box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
       <h3 id="riskNoteTitle" style="margin:0">Thesis &amp; Risk Notes</h3>
       <button onclick="document.getElementById('riskNoteModal').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer">✕</button>
@@ -991,7 +991,7 @@ function escHtml(val) {
 
 let activeRiskIdx = null;
 
-function openRiskNoteModal(idx) {
+/*function openRiskNoteModal(idx) {
   activeRiskIdx = idx;
   const s = state[activeTab][idx];
   const rn = s.riskNotes || {};
@@ -1012,6 +1012,66 @@ function openRiskNoteModal(idx) {
       }
       if (autoBullets.length) {
         htmlParts.push(`<strong style="color:#60a5fa">📰 Live Key Risks (Auto-Extracted):</strong><ul style="margin:4px 0 0 16px;padding:0">${autoBullets.map(b => `<li>${escHtml(b)}</li>`).join("")}</ul>`);
+      }
+      autoBox.style.display = "block";
+      autoBox.innerHTML = htmlParts.join("");
+    } else {
+      autoBox.style.display = "none";
+      autoBox.innerHTML = "";
+    }
+  }
+
+  const qName = encodeURIComponent(s.name + " " + s.ticker + " stock news debt acquisition");
+  const linksEl = document.getElementById("riskQuickLinks");
+  if (linksEl) {
+    linksEl.innerHTML = activeTab === "INDIA"
+      ? `<a href="https://screener.in{encodeURIComponent(s.ticker)}/consolidated/#cash-flow" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📊 Screener Cash Flow &amp; Debt ↗</a>
+         <a href="https://bseindia.com" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📢 BSE Filings ↗</a>
+         <a href="https://google.com{qName}&hl=en-IN&gl=IN&ceid=IN:en" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📰 Recent News ↗</a>`
+      : `<a href="https://yahoo.com{encodeURIComponent(s.ticker)}/cash-flow" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📊 Yahoo Cash Flow &amp; Debt ↗</a>
+         <a href="https://google.com{qName}&hl=en-US&gl=US&ceid=US:en" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">📰 Recent News ↗</a>`;
+  }
+
+  document.getElementById("riskNoteModal").style.display = "flex";
+}*/
+function openRiskNoteModal(idx) {
+  activeRiskIdx = idx;
+  const s = state[activeTab][idx];
+  const rn = s.riskNotes || {};
+  document.getElementById("riskNoteTitle").textContent = s.ticker + " — Thesis: Rewards & Risks";
+  document.getElementById("riskNoteSubtitle").textContent = s.name + (rn.updated ? ` • Last updated: ${rn.updated}` : "");
+  document.getElementById("riskFlagCheck").checked = Boolean(rn.hasRedFlag);
+  document.getElementById("riskNoteText").value = rn.notes || "";
+
+  // Display Recent Price Move Driver, Automated Financial Red Flags, Rewards (Bull), and Risks (Bear)
+  const autoBox = document.getElementById("riskAutoBox");
+  const autoFlags = Array.isArray(s.riskFlags) ? s.riskFlags : [];
+  const thesis = (s.autoRiskSummary && !Array.isArray(s.autoRiskSummary) && typeof s.autoRiskSummary === "object")
+    ? s.autoRiskSummary
+    : {
+        priceDriver: "",
+        rewards: [],
+        risks: Array.isArray(s.autoRiskSummary) ? s.autoRiskSummary : []
+      };
+
+  const priceDriver = (thesis.priceDriver || "").trim();
+  const autoRewards = Array.isArray(thesis.rewards) ? thesis.rewards : [];
+  const autoRisks = Array.isArray(thesis.risks) ? thesis.risks : [];
+
+  if (autoBox) {
+    if (priceDriver || autoFlags.length || autoRewards.length || autoRisks.length) {
+      const htmlParts = [];
+      if (priceDriver) {
+        htmlParts.push(`<div style="background:rgba(96,165,250,0.12);border-left:3px solid #60a5fa;padding:6px 9px;border-radius:4px;margin-bottom:8px"><strong style="color:#60a5fa">📈 Recent Price Move Driver:</strong> ${escHtml(priceDriver)}</div>`);
+      }
+      if (autoFlags.length) {
+        htmlParts.push(`<strong style="color:#f87171">🤖 Automated Financial Red Flags:</strong><ul style="margin:4px 0 8px 16px;padding:0">${autoFlags.map(f => `<li>${escHtml(f)}</li>`).join("")}</ul>`);
+      }
+      if (autoRewards.length) {
+        htmlParts.push(`<strong style="color:var(--buy)">🚀 Key Rewards &amp; Catalysts (Bull Case):</strong><ul style="margin:4px 0 8px 16px;padding:0">${autoRewards.map(b => `<li>${escHtml(b)}</li>`).join("")}</ul>`);
+      }
+      if (autoRisks.length) {
+        htmlParts.push(`<strong style="color:#f59e0b">⚠️ Key Risks &amp; Headwinds (Bear Case):</strong><ul style="margin:4px 0 0 16px;padding:0">${autoRisks.map(b => `<li>${escHtml(b)}</li>`).join("")}</ul>`);
       }
       autoBox.style.display = "block";
       autoBox.innerHTML = htmlParts.join("");
@@ -1310,7 +1370,15 @@ function applyLiveData() {
     if (liveDcf.tangible) row.tangible = liveDcf.tangible;
     if (liveDcf.ncav) row.ncav = liveDcf.ncav;
     row.riskFlags = Array.isArray(liveDcf.riskFlags) ? liveDcf.riskFlags : [];
-    row.autoRiskSummary = Array.isArray(liveDcf.autoRiskSummary) ? liveDcf.autoRiskSummary : [];
+    //row.autoRiskSummary = Array.isArray(liveDcf.autoRiskSummary) ? liveDcf.autoRiskSummary : [];
+    const rawAuto = liveDcf.autoRiskSummary;
+    row.autoRiskSummary = (rawAuto && !Array.isArray(rawAuto) && typeof rawAuto === "object")
+      ? {
+          priceDriver: rawAuto.priceDriver || "",
+          rewards: Array.isArray(rawAuto.rewards) ? rawAuto.rewards : [],
+          risks: Array.isArray(rawAuto.risks) ? rawAuto.risks : []
+        }
+      : { priceDriver: "", rewards: [], risks: [] };
     if (liveDcf.revGrowth != null) row.revGrowth = liveDcf.revGrowth;
     if (liveDcf.profGrowth != null) row.profGrowth = liveDcf.profGrowth;
     if (liveDcf.roic != null && !(row.dcfParams && row.dcfParams.roicLock)) row.roic = liveDcf.roic;
