@@ -1,5 +1,5 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "31 Dec 2026, 09:00 AM IST / 10:30 PM EST",
+  "updated_at": "31 Dec 2026, 09:06 AM IST / 10:36 PM EST",
   "us_prices": {
     "CDNS": 272.15,
     "GOOGL": 282.05,
@@ -86,36 +86,66 @@ window.LIVE_WATCHLIST_DATA = {
   },
   "dcfFundamentals": {
     "US": {
-      "SNPS": {
-        "name": "Synopsys, Inc.",
-        "baseFcf": 3.47,
-        "netCash": -7.22,
-        "shares": 0.19,
+      "BRK.B": {
+        "name": "Berkshire Hathaway Inc.",
+        "baseFcf": 52.47,
+        "netCash": 903.66,
+        "shares": 2.125,
         "divYield": 0.0,
-        "trailingPE": 100.1,
-        "growth": 15.1,
-        "revGrowth": 27.2,
-        "profGrowth": 41.96,
-        "roic": 4.4,
-        "tangible": "$-11.3B",
-        "ncav": "$-13.9B",
+        "trailingPE": 16.55,
+        "growth": 5.0,
+        "revGrowth": 5.62,
+        "profGrowth": 27.0,
+        "roic": 15.2,
+        "tangible": "$602.8B",
+        "ncav": null,
+        "magicParams": null,
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "",
+          "rewards": [
+            "Massive cash reserves provide immense flexibility for opportunistic capital deployment during market dislocations.",
+            "Concentrated equity portfolio generates substantial annual dividend income to fund ongoing operational expansion.",
+            "Diverse operating subsidiaries spanning insurance, rail, and energy deliver resilient, defensive cash flows."
+          ],
+          "risks": [
+            "Key person risk remains high as succession plans transition day-to-day operations away from Warren Buffett.",
+            "Enormous conglomerate scale inherently restricts future percentage returns compared to smaller, agile competitors.",
+            "Property and casualty insurance segments face ongoing exposure to catastrophic weather and climate volatility."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
+      "CDNS": {
+        "name": "Cadence Design Systems, Inc.",
+        "baseFcf": 1.75,
+        "netCash": -1.2,
+        "shares": 0.274,
+        "divYield": 0.0,
+        "trailingPE": 54.11,
+        "growth": 10.2,
+        "revGrowth": 18.06,
+        "profGrowth": 2.99,
+        "roic": 17.7,
+        "tangible": "$2.0B",
+        "ncav": "$-0.0B",
         "magicParams": {
-          "ebit": 1.84,
-          "nwc": 2.29,
-          "nfa": 1.4
+          "ebit": 1.64,
+          "nwc": 3.03,
+          "nfa": 0.69
         },
         "riskFlags": [],
         "autoRiskSummary": {
           "priceDriver": "",
           "rewards": [
-            "Strong fourth-quarter financial results and robust forward guidance exceeded consensus Wall Street estimates significantly.",
-            "Anticipated integration of Ansys is expected to create substantial cross-selling synergies and market expansion.",
-            "Dominant position in electronic design automation provides an unassailable competitive moat and high retention."
+            "Expanding artificial intelligence infrastructure demand drives massive adoption of advanced semiconductor design and verification tools.",
+            "Strong recurring revenue model provides exceptional financial visibility and robust operating margin expansion over time.",
+            "Dominant market position in electronic design automation creates high switching costs and a wide competitive moat."
           ],
           "risks": [
-            "Regulatory scrutiny regarding the pending Ansys acquisition could delay closure or alter financial benefits.",
-            "Macroeconomic uncertainty may temper semiconductor capital expenditure budgets and slow enterprise software deployment cycles.",
-            "Intense competition from rival electronic design automation providers threatens pricing power and margin expansion."
+            "Broad macroeconomic tech-sector selloffs can compress valuation multiples despite strong underlying fundamental performance.",
+            "Emerging generative artificial intelligence capabilities in chip design could eventually disrupt traditional electronic design automation software workflows.",
+            "Geopolitical tensions and strict semiconductor export controls may limit addressable market growth in key overseas regions."
           ]
         },
         "autoRiskDate": "2026-12-31"
@@ -156,36 +186,36 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
-      "CDNS": {
-        "name": "Cadence Design Systems, Inc.",
-        "baseFcf": 1.75,
-        "netCash": -1.2,
-        "shares": 0.274,
+      "SNPS": {
+        "name": "Synopsys, Inc.",
+        "baseFcf": 3.47,
+        "netCash": -7.22,
+        "shares": 0.19,
         "divYield": 0.0,
-        "trailingPE": 54.11,
-        "growth": 10.2,
-        "revGrowth": 18.06,
-        "profGrowth": 2.99,
-        "roic": 17.7,
-        "tangible": "$2.0B",
-        "ncav": "$-0.0B",
+        "trailingPE": 100.1,
+        "growth": 15.1,
+        "revGrowth": 27.2,
+        "profGrowth": 41.96,
+        "roic": 4.4,
+        "tangible": "$-11.3B",
+        "ncav": "$-13.9B",
         "magicParams": {
-          "ebit": 1.64,
-          "nwc": 3.03,
-          "nfa": 0.69
+          "ebit": 1.84,
+          "nwc": 2.29,
+          "nfa": 1.4
         },
         "riskFlags": [],
         "autoRiskSummary": {
           "priceDriver": "",
           "rewards": [
-            "Expanding artificial intelligence infrastructure demand drives massive adoption of advanced semiconductor design and verification tools.",
-            "Strong recurring revenue model provides exceptional financial visibility and robust operating margin expansion over time.",
-            "Dominant market position in electronic design automation creates high switching costs and a wide competitive moat."
+            "Strong fourth-quarter financial results and robust forward guidance exceeded consensus Wall Street estimates significantly.",
+            "Anticipated integration of Ansys is expected to create substantial cross-selling synergies and market expansion.",
+            "Dominant position in electronic design automation provides an unassailable competitive moat and high retention."
           ],
           "risks": [
-            "Broad macroeconomic tech-sector selloffs can compress valuation multiples despite strong underlying fundamental performance.",
-            "Emerging generative artificial intelligence capabilities in chip design could eventually disrupt traditional electronic design automation software workflows.",
-            "Geopolitical tensions and strict semiconductor export controls may limit addressable market growth in key overseas regions."
+            "Regulatory scrutiny regarding the pending Ansys acquisition could delay closure or alter financial benefits.",
+            "Macroeconomic uncertainty may temper semiconductor capital expenditure budgets and slow enterprise software deployment cycles.",
+            "Intense competition from rival electronic design automation providers threatens pricing power and margin expansion."
           ]
         },
         "autoRiskDate": "2026-12-31"
@@ -215,66 +245,36 @@ window.LIVE_WATCHLIST_DATA = {
           "risks": []
         },
         "autoRiskDate": "2026-12-31"
-      },
-      "BRK.B": {
-        "name": "Berkshire Hathaway Inc.",
-        "baseFcf": 52.47,
-        "netCash": 903.66,
-        "shares": 2.125,
-        "divYield": 0.0,
-        "trailingPE": 16.55,
-        "growth": 5.0,
-        "revGrowth": 5.62,
-        "profGrowth": 27.0,
-        "roic": 15.2,
-        "tangible": "$602.8B",
+      }
+    },
+    "INDIA": {
+      "MUTHOOTFIN": {
+        "name": "Muthoot Finance Limited",
+        "baseFcf": 9001.79,
+        "netCash": -160330.71,
+        "shares": 40.147,
+        "divYield": 1.2,
+        "trailingPE": 7.96,
+        "growth": 25.0,
+        "revGrowth": 45.84,
+        "profGrowth": 66.35,
+        "roic": 31.6,
+        "tangible": "\u20b939,740 Cr",
         "ncav": null,
         "magicParams": null,
         "riskFlags": [],
         "autoRiskSummary": {
-          "priceDriver": "",
+          "priceDriver": "Shares faced selling pressure following weaker sequential Q1 results and sharp declines in underlying gold prices impacting volumes.",
           "rewards": [
-            "Massive cash reserves provide immense flexibility for opportunistic capital deployment during market dislocations.",
-            "Concentrated equity portfolio generates substantial annual dividend income to fund ongoing operational expansion.",
-            "Diverse operating subsidiaries spanning insurance, rail, and energy deliver resilient, defensive cash flows."
+            "Assets under management delivered remarkable multi-quarter growth driven by strong gold loan demand.",
+            "Established market leadership position provides a powerful competitive moat in organized gold financing.",
+            "Strategic branch expansion initiatives continue to improve geographical penetration and customer acquisition velocity."
           ],
           "risks": [
-            "Key person risk remains high as succession plans transition day-to-day operations away from Warren Buffett.",
-            "Enormous conglomerate scale inherently restricts future percentage returns compared to smaller, agile competitors.",
-            "Property and casualty insurance segments face ongoing exposure to catastrophic weather and climate volatility."
+            "Sharp volatility in underlying gold prices directly threatens collateral values and lending margins.",
+            "Weaker sequential financial results highlight potential vulnerabilities in short-term operational execution.",
+            "Regulatory tightening by central authorities could restrict aggressive lending practices and fee structures."
           ]
-        },
-        "autoRiskDate": "2026-12-31"
-      }
-    },
-    "INDIA": {
-      "WAAREERTL": {
-        "name": "Waaree Renewable Technologies Limited",
-        "baseFcf": 406.89,
-        "netCash": -1086.96,
-        "shares": 10.438,
-        "divYield": 0.0,
-        "trailingPE": 12.66,
-        "growth": 25.0,
-        "revGrowth": 72.52,
-        "profGrowth": 36.21,
-        "roic": 23.3,
-        "tangible": "\u20b9931 Cr",
-        "ncav": "\u20b9350 Cr",
-        "magicParams": {
-          "ebit": 644.0,
-          "nwc": 460.76,
-          "nfa": 449.49
-        },
-        "riskFlags": [
-          "QoQ OPM Compression: 19% \u2192 15% (-4 pp)",
-          "Borrowings Surge: \u20b9146 Cr \u2192 \u20b91,493 Cr (+923%)",
-          "Weak Cash Conversion: OCF is only 60% of Net Profit (working capital stretch)"
-        ],
-        "autoRiskSummary": {
-          "priceDriver": "",
-          "rewards": [],
-          "risks": []
         },
         "autoRiskDate": "2026-12-31"
       },
@@ -312,54 +312,50 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
-      "MUTHOOTFIN": {
-        "name": "Muthoot Finance Limited",
-        "baseFcf": 9001.79,
-        "netCash": -160330.71,
-        "shares": 40.147,
-        "divYield": 1.2,
-        "trailingPE": 7.96,
+      "WAAREERTL": {
+        "name": "Waaree Renewable Technologies Limited",
+        "baseFcf": 406.89,
+        "netCash": -1086.96,
+        "shares": 10.438,
+        "divYield": 0.0,
+        "trailingPE": 12.66,
         "growth": 25.0,
-        "revGrowth": 45.84,
-        "profGrowth": 66.35,
-        "roic": 31.6,
-        "tangible": "\u20b939,740 Cr",
-        "ncav": null,
-        "magicParams": null,
-        "riskFlags": [],
+        "revGrowth": 72.52,
+        "profGrowth": 36.21,
+        "roic": 23.3,
+        "tangible": "\u20b9931 Cr",
+        "ncav": "\u20b9350 Cr",
+        "magicParams": {
+          "ebit": 644.0,
+          "nwc": 460.76,
+          "nfa": 449.49
+        },
+        "riskFlags": [
+          "QoQ OPM Compression: 19% \u2192 15% (-4 pp)",
+          "Borrowings Surge: \u20b9146 Cr \u2192 \u20b91,493 Cr (+923%)",
+          "Weak Cash Conversion: OCF is only 60% of Net Profit (working capital stretch)"
+        ],
         "autoRiskSummary": {
-          "priceDriver": "Shares faced selling pressure following weaker sequential Q1 results and sharp declines in underlying gold prices impacting volumes.",
-          "rewards": [
-            "Assets under management delivered remarkable multi-quarter growth driven by strong gold loan demand.",
-            "Established market leadership position provides a powerful competitive moat in organized gold financing.",
-            "Strategic branch expansion initiatives continue to improve geographical penetration and customer acquisition velocity."
-          ],
-          "risks": [
-            "Sharp volatility in underlying gold prices directly threatens collateral values and lending margins.",
-            "Weaker sequential financial results highlight potential vulnerabilities in short-term operational execution.",
-            "Regulatory tightening by central authorities could restrict aggressive lending practices and fee structures."
-          ]
+          "priceDriver": "",
+          "rewards": [],
+          "risks": []
         },
         "autoRiskDate": "2026-12-31"
       },
-      "ITC": {
-        "name": "ITC Limited",
-        "baseFcf": 15217.35,
-        "netCash": 33126.69,
-        "shares": 1253.297,
-        "divYield": 5.46,
-        "trailingPE": 19.41,
-        "growth": 5.0,
-        "revGrowth": 27.01,
-        "profGrowth": -30.49,
-        "roic": 41.0,
-        "tangible": "\u20b968,604 Cr",
-        "ncav": "\u20b929,789 Cr",
-        "magicParams": {
-          "ebit": 28118.56,
-          "nwc": 34021.14,
-          "nfa": 19646.89
-        },
+      "BAJFINANCE": {
+        "name": "Bajaj Finance Limited",
+        "baseFcf": null,
+        "netCash": -402276.07,
+        "shares": 633.805,
+        "divYield": 0.5,
+        "trailingPE": 32.07,
+        "growth": 18.7,
+        "revGrowth": 20.97,
+        "profGrowth": 21.42,
+        "roic": 19.0,
+        "tangible": "\u20b9115,832 Cr",
+        "ncav": null,
+        "magicParams": null,
         "riskFlags": [],
         "autoRiskSummary": {
           "priceDriver": "",
@@ -404,45 +400,23 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
-      "BAJFINANCE": {
-        "name": "Bajaj Finance Limited",
-        "baseFcf": null,
-        "netCash": -402276.07,
-        "shares": 633.805,
-        "divYield": 0.5,
-        "trailingPE": 32.07,
-        "growth": 18.7,
-        "revGrowth": 20.97,
-        "profGrowth": 21.42,
-        "roic": 19.0,
-        "tangible": "\u20b9115,832 Cr",
-        "ncav": null,
-        "magicParams": null,
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "",
-          "rewards": [],
-          "risks": []
-        },
-        "autoRiskDate": "2026-12-31"
-      },
-      "CDSL": {
-        "name": "Central Depository Services (India) Limited",
-        "baseFcf": 422.1,
-        "netCash": 1475.47,
-        "shares": 20.9,
-        "divYield": 0.95,
-        "trailingPE": 55.44,
-        "growth": 14.7,
-        "revGrowth": 14.75,
-        "profGrowth": 5.3,
-        "roic": 38.1,
-        "tangible": "\u20b91,964 Cr",
-        "ncav": "\u20b9665 Cr",
+      "ITC": {
+        "name": "ITC Limited",
+        "baseFcf": 15217.35,
+        "netCash": 33126.69,
+        "shares": 1253.297,
+        "divYield": 5.46,
+        "trailingPE": 19.41,
+        "growth": 5.0,
+        "revGrowth": 27.01,
+        "profGrowth": -30.49,
+        "roic": 41.0,
+        "tangible": "\u20b968,604 Cr",
+        "ncav": "\u20b929,789 Cr",
         "magicParams": {
-          "ebit": 609.16,
-          "nwc": 711.13,
-          "nfa": 469.2
+          "ebit": 28118.56,
+          "nwc": 34021.14,
+          "nfa": 19646.89
         },
         "riskFlags": [],
         "autoRiskSummary": {
@@ -469,6 +443,32 @@ window.LIVE_WATCHLIST_DATA = {
           "ebit": 4687.96,
           "nwc": 0.0,
           "nfa": 6838.4
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "",
+          "rewards": [],
+          "risks": []
+        },
+        "autoRiskDate": "2026-12-31"
+      },
+      "CDSL": {
+        "name": "Central Depository Services (India) Limited",
+        "baseFcf": 422.1,
+        "netCash": 1475.47,
+        "shares": 20.9,
+        "divYield": 0.95,
+        "trailingPE": 55.44,
+        "growth": 14.7,
+        "revGrowth": 14.75,
+        "profGrowth": 5.3,
+        "roic": 38.1,
+        "tangible": "\u20b91,964 Cr",
+        "ncav": "\u20b9665 Cr",
+        "magicParams": {
+          "ebit": 609.16,
+          "nwc": 711.13,
+          "nfa": 469.2
         },
         "riskFlags": [],
         "autoRiskSummary": {
