@@ -14,6 +14,10 @@ on:
         description: 'Optional single ticker to refresh (leave blank for full watchlist)'
         required: false
         default: ''
+      force_refresh:
+        description: 'Bypass 7-day AI thesis cache (true/false)'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -41,6 +45,7 @@ jobs:
           GIST_ID: ${{ secrets.GIST_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TARGET_TICKER: ${{ github.event.inputs.target_ticker }}
+          FORCE_REFRESH: ${{ github.event.inputs.force_refresh }}
         run: python update_watchlist.py
 
       - name: Commit updated live_data.js & nse_symbols.js
