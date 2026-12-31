@@ -551,7 +551,7 @@ def fetch_live_headlines(ticker, company_name, market="INDIA"):
         pass
 
     return list(dict.fromkeys(headlines))[:8]
-    
+''' 
 def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached_entry=None):
     """Dynamically synthesizes 3-4 concise company-specific risk bullets from live news + financials."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -624,6 +624,112 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
             print(f"Dynamic risk summary warning ({model_name}) for {ticker}: {e}")
 
     return (cached_entry or {}).get("autoRiskSummary", []), today_str
+'''
+def _get_recent_price_move_context(ticker, market="INDIA"):
+    """Checks 5-day and 1-month return to provide price-swing context when movement is large."""
+    try:
+        yf_sym = f"{ticker}.NS" if market == "INDIA" and not ticker.endswith((".NS", ".BO")) else ticker.replace(".", "-")
+        hist = yf.Ticker(yf_sym).history(period="1mo", interval="1d", auto_adjust=True)
+        if hist is None or hist.empty or len(hist) < 2:
+            return None
+        closes = [float(c) for c in hist["Close"].dropna()]
+        if len(closes) < 2:
+            return None
+        curr = closes[-1]
+        pct_1m = ((curr / closes[0]) - 1.0) * 100.0
+        pct_5d = ((curr / closes[-min(5, len(closes))]) - 1.0) * 100.0
+        if abs(pct_5d) >= 5.0 or abs(pct_1m) >= 12.0:
+            return f"Recent Price Action: {pct_5d:+.1f}% over ~5 trading days, {pct_1m:+.1f}% over ~1 month."
+    except Exception:
+        pass
+    return None
+
+def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached_entry=None):
+    """Dynamically synthesizes Rewards, Risks, and large Price-Move drivers from live news + financials."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+
+    # Cleanly discard any legacy list-based cache; reuse only valid new-schema dicts < 7 days old
+    valid_cache = (
+        cached_entry
+        if (cached_entry and isinstance(cached_entry.get("autoRiskSummary"), dict) and "rewards" in cached_entry["autoRiskSummary"])
+        else None
+    )
+    if valid_cache and valid_cache.get("autoRiskDate"):
+        try:
+            prev_dt = datetime.datetime.strptime(valid_cache["autoRiskDate"], "%Y-%m-%d")
+            age_days = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - prev_dt).days
+            if age_days < 7 and (valid_cache.get("riskFlags") or []) == (quant_flags or []):
+                return valid_cache["autoRiskSummary"], valid_cache["autoRiskDate"]
+        except Exception:
+            pass
+
+    fallback_out = valid_cache["autoRiskSummary"] if valid_cache else {"priceDriver": "", "rewards": [], "risks": []}
+    if not api_key:
+        return fallback_out, today_str
+
+    headlines = fetch_live_headlines(ticker, company_name, market)
+    headlines_block = (
+        "\n".join(f"- {h}" for h in headlines)
+        if headlines
+        else "- Focus on core business moat, growth drivers, competitive, margin, balance-sheet, and regulatory factors."
+    )
+    price_move_note = _get_recent_price_move_context(ticker, market)
+
+    prompt = (
+        f"You are an institutional equity research analyst. For {company_name} ({ticker}, {market} market), "
+        f"synthesize a crisp, objective Bull vs. Bear brief using the data and recent headlines below.\n"
+        f"Return ONLY a JSON object with these exact three keys:\n"
+        f'- "priceDriver": string (max 22 words) explaining why the stock price recently surged or dropped sharply based on the headlines/data below; set to "" if there is no large recent move.\n'
+        f'- "rewards": array of 3 to 4 crisp bullet points (10 to 16 words each) on key growth catalysts, competitive moat, order-book/product momentum, or margin tailwinds.\n'
+        f'- "risks": array of 3 to 4 crisp bullet points (10 to 16 words each) on key business, competitive, balance-sheet, cash-flow, commodity/margin, or regulatory risks.\n\n'
+        f"{price_move_note or 'Recent Price Action: Normal range (no sharp 5D/1M spike or selloff).'}\n"
+        f"Financial Red Flags: {json.dumps(quant_flags or [])}\n"
+        f"Recent Headlines:\n{headlines_block}"
+    )
+
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.2,
+            "maxOutputTokens": 650,
+            "responseMimeType": "application/json"
+        }
+    }
+
+    models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+    for model_name in models:
+        url = urlunparse((
+            "https",
+            ".".join(["generativelanguage", "googleapis", "com"]),
+            f"/v1beta/models/{model_name}:generateContent",
+            "",
+            f"key={api_key}",
+            ""
+        ))
+        try:
+            r = requests.post(url, json=payload, timeout=15)
+            if r.status_code == 200:
+                raw_txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                raw_txt = re.sub(r"^```json\s*|\s*```$", "", raw_txt).strip()
+                parsed = json.loads(raw_txt)
+                if isinstance(parsed, dict) and (parsed.get("rewards") or parsed.get("risks")):
+                    clean_obj = {
+                        "priceDriver": str(parsed.get("priceDriver") or "").strip("•- "),
+                        "rewards": [str(b).strip("•- ") for b in (parsed.get("rewards") or [])[:4]],
+                        "risks": [str(b).strip("•- ") for b in (parsed.get("risks") or [])[:4]]
+                    }
+                    return clean_obj, today_str
+            elif r.status_code in (429, 503):
+                time.sleep(1.5)
+                continue
+            else:
+                print(f"Gemini API status {r.status_code} ({model_name}) for {ticker}: {r.text[:160]}")
+        except Exception as e:
+            print(f"Dynamic thesis summary warning ({model_name}) for {ticker}: {e}")
+
+    return fallback_out, today_str
+
 
 def main():
     # 1. Load ONLY the active stocks currently listed in your watchlist (from Secret Gist, or defaults)
