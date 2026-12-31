@@ -1612,9 +1612,12 @@ function calcMetrics(s) {
     signal = "SELL";
     reason = `Overvalued (${mos.toFixed(1)}% ≤ ${sellThreshold}%) • Checklist ${passedCount}/5 • ${bandSummary}`;
   } else if (mos >= buyThreshold) {
-    if (totalRiskCount > 0) {
-      signal = "WATCH"; // Discounted on DCF, but held back by active financial/manual red flags
-      reason = `Discounted on DCF, but ${totalRiskCount} active Red Flag(s) require caution • ${bandSummary}`;
+    if (totalRiskCount > 0 || !fcfHealthy) {
+      const watchNote = totalRiskCount > 0
+        ? `${totalRiskCount} active Red Flag(s)`
+        : "Negative / Missing Free Cash Flow (FCF)";
+      signal = "WATCH";
+      reason = `Discounted on DCF, but ${watchNote} require caution • ${bandSummary}`;
     } else if (!roicHealthy && !growthHealthy) {
       signal = "HOLD"; // Cheap on DCF, but weak ROIC and weak growth (value trap check)
       reason = `Cheap on DCF, but weak ROIC & growth (${passedCount}/5 checks) • ${bandSummary}`;
