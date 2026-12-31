@@ -1,22 +1,21 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "31 Dec 2026, 06:10 PM IST / 07:40 AM EST",
+  "updated_at": "31 Dec 2026, 08:17 PM IST / 09:47 AM EST",
   "us_prices": {
-    "CDNS": 272.15,
-    "BRK.B": 591.36,
-    "SNPS": 411.41,
-    "ANT": 153.37,
-    "GOOGL": 282.05
+    "CDNS": 271.15,
+    "GOOGL": 280.9,
+    "BRK.B": 588.78,
+    "SNPS": 407.84
   },
   "india_prices": {
-    "BSE": 4149.9,
     "WAAREERTL": 545.05,
     "GILLETTE": 7185.0,
-    "ABBOTINDIA": 27390.0,
     "HDFCAMC": 2686.3,
+    "ABBOTINDIA": 27390.0,
     "ITC": 296.3,
     "TCS": 2518.9,
-    "NESTLEIND": 1283.8,
+    "BSE": 4149.9,
     "POLYCAB": 7300.0,
+    "NESTLEIND": 1283.8,
     "CDSL": 1340.0,
     "DMART": 3480.0,
     "MUTHOOTFIN": 2444.9,
@@ -47,8 +46,8 @@ window.LIVE_WATCHLIST_DATA = {
   "market_indices": {
     "INDIA": {
       "SENSEX": {
-        "price": 82249.19,
-        "change": 702.77
+        "price": 82115.24,
+        "change": 568.82
       },
       "NIFTY": {
         "price": 25309.9,
@@ -61,16 +60,16 @@ window.LIVE_WATCHLIST_DATA = {
     },
     "US": {
       "SP500": {
-        "price": 7331.44,
-        "change": -61.96
+        "price": 7289.55,
+        "change": -41.89
       },
       "NASDAQ": {
-        "price": 24729.82,
-        "change": -206.51
+        "price": 24557.54,
+        "change": -172.28
       },
       "US10Y": {
-        "price": 5.06,
-        "change": 0.0
+        "price": 5.18,
+        "change": 0.12
       }
     }
   },
@@ -87,97 +86,13 @@ window.LIVE_WATCHLIST_DATA = {
   },
   "dcfFundamentals": {
     "US": {
-      "GOOGL": {
-        "price": 282.05,
-        "name": "Alphabet Inc.",
-        "autoRiskSummary": {
-          "priceDriver": "",
-          "rewards": [
-            "Expanding artificial intelligence capabilities through advanced Gemini models drive enterprise productivity and search innovation.",
-            "Massive cloud infrastructure investments capture burgeoning enterprise demand for scalable machine learning workloads globally.",
-            "Robust digital advertising ecosystem delivers consistent cash flows supporting aggressive long-term technological development.",
-            "Leadership in proprietary silicon design optimizes computational efficiency and reduces long-term operational expenditure."
-          ],
-          "risks": [
-            "Intense competitive pressure from generative AI rivals threatens core search engine market share dominance.",
-            "Heightened regulatory scrutiny regarding data privacy and antitrust practices poses significant ongoing legal headwinds.",
-            "Recently disclosed cybersecurity vulnerabilities raise operational concerns regarding enterprise data protection and platform integrity.",
-            "Elevated capital expenditure requirements for artificial intelligence infrastructure may pressure near-term operating margins."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
-      "CDNS": {
-        "name": "Cadence Design Systems, Inc.",
-        "baseFcf": 1.75,
-        "netCash": -1.2,
-        "shares": 0.274,
-        "divYield": 0.0,
-        "trailingPE": 54.11,
-        "growth": 10.2,
-        "revGrowth": 18.06,
-        "profGrowth": 2.99,
-        "roic": 17.7,
-        "tangible": "$2.0B",
-        "ncav": "$-0.0B",
-        "magicParams": {
-          "ebit": 1.64,
-          "nwc": 3.03,
-          "nfa": 0.69
-        },
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "",
-          "rewards": [
-            "Expanding artificial intelligence infrastructure demand drives massive adoption of advanced semiconductor design and verification tools.",
-            "Strong recurring revenue model provides exceptional financial visibility and robust operating margin expansion over time.",
-            "Dominant market position in electronic design automation creates high switching costs and a wide competitive moat."
-          ],
-          "risks": [
-            "Broad macroeconomic tech-sector selloffs can compress valuation multiples despite strong underlying fundamental performance.",
-            "Emerging generative artificial intelligence capabilities in chip design could eventually disrupt traditional electronic design automation software workflows.",
-            "Geopolitical tensions and strict semiconductor export controls may limit addressable market growth in key overseas regions."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
-      "BRK.B": {
-        "name": "Berkshire Hathaway Inc.",
-        "baseFcf": 52.47,
-        "netCash": 903.66,
-        "shares": 2.125,
-        "divYield": 0.0,
-        "trailingPE": 16.55,
-        "growth": 5.0,
-        "revGrowth": 5.62,
-        "profGrowth": 27.0,
-        "roic": 15.2,
-        "tangible": "$602.8B",
-        "ncav": null,
-        "magicParams": null,
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "",
-          "rewards": [
-            "Massive cash reserves provide immense flexibility for opportunistic capital deployment during market dislocations.",
-            "Concentrated equity portfolio generates substantial annual dividend income to fund ongoing operational expansion.",
-            "Diverse operating subsidiaries spanning insurance, rail, and energy deliver resilient, defensive cash flows."
-          ],
-          "risks": [
-            "Key person risk remains high as succession plans transition day-to-day operations away from Warren Buffett.",
-            "Enormous conglomerate scale inherently restricts future percentage returns compared to smaller, agile competitors.",
-            "Property and casualty insurance segments face ongoing exposure to catastrophic weather and climate volatility."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
       "SNPS": {
         "name": "Synopsys, Inc.",
         "baseFcf": 3.47,
         "netCash": -7.22,
         "shares": 0.19,
         "divYield": 0.0,
-        "trailingPE": 100.1,
+        "trailingPE": 99.23,
         "growth": 15.1,
         "revGrowth": 27.2,
         "profGrowth": 41.96,
@@ -205,44 +120,144 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
-      "ANT": {
-        "name": "Anthropic, PBC Class A Common Stock",
-        "baseFcf": 4.47,
-        "netCash": -3.14,
-        "shares": 13.367,
+      "CDNS": {
+        "name": "Cadence Design Systems, Inc.",
+        "baseFcf": 1.75,
+        "netCash": -1.2,
+        "shares": 0.274,
         "divYield": 0.0,
-        "trailingPE": null,
-        "growth": null,
-        "revGrowth": null,
-        "profGrowth": null,
-        "roic": null,
-        "tangible": "$-50.7B",
-        "ncav": "$-51.4B",
+        "trailingPE": 53.91,
+        "growth": 10.2,
+        "revGrowth": 18.06,
+        "profGrowth": 2.99,
+        "roic": 17.7,
+        "tangible": "$2.0B",
+        "ncav": "$-0.0B",
         "magicParams": {
-          "ebit": -6.56,
-          "nwc": 20.93,
-          "nfa": 0.27
+          "ebit": 1.64,
+          "nwc": 3.03,
+          "nfa": 0.69
         },
         "riskFlags": [],
         "autoRiskSummary": {
-          "priceDriver": "Anthropic shares surged roughly forty-four percent over the past month, driven by Nasdaq-100 inclusion and strategic commercial tie-ups.",
+          "priceDriver": "",
           "rewards": [
-            "Recent Nasdaq-100 index inclusion significantly broadens institutional ownership and drives sustained passive capital inflows.",
-            "Strategic enterprise deals, such as the Tesla collaboration, validate commercial demand and accelerate top-line expansion.",
-            "Breakthrough artificial intelligence capabilities in advanced reasoning unlock lucrative new verticals in scientific and mathematical research.",
-            "Expanding enterprise adoption of frontier models reinforces competitive positioning against major industry peers and hyperscalers."
+            "Expanding artificial intelligence infrastructure demand drives massive adoption of advanced semiconductor design and verification tools.",
+            "Strong recurring revenue model provides exceptional financial visibility and robust operating margin expansion over time.",
+            "Dominant market position in electronic design automation creates high switching costs and a wide competitive moat."
           ],
           "risks": [
-            "Increasingly sophisticated cyberattack attempts targeting model infrastructure threaten proprietary technology and customer data security.",
-            "Macroeconomic headwinds, including potential Federal Reserve rate hikes, could compress high-growth technology valuation multiples significantly.",
-            "Intense competition from well-capitalized rivals may pressure pricing power and accelerate ongoing research and development expenditures.",
-            "Heightened regulatory scrutiny surrounding artificial intelligence deployment could impose costly compliance mandates or operational restrictions."
+            "Broad macroeconomic tech-sector selloffs can compress valuation multiples despite strong underlying fundamental performance.",
+            "Emerging generative artificial intelligence capabilities in chip design could eventually disrupt traditional electronic design automation software workflows.",
+            "Geopolitical tensions and strict semiconductor export controls may limit addressable market growth in key overseas regions."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
+      "GOOGL": {
+        "name": "Alphabet Inc.",
+        "baseFcf": 112.34,
+        "netCash": 183.45,
+        "shares": 12.294,
+        "divYield": 0.31,
+        "trailingPE": 14.67,
+        "growth": 11.2,
+        "revGrowth": 19.87,
+        "profGrowth": 3.84,
+        "roic": 44.2,
+        "tangible": null,
+        "ncav": null,
+        "magicParams": {
+          "ebit": 159.56,
+          "nwc": 103.29,
+          "nfa": 261.82
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "",
+          "rewards": [
+            "Expanding artificial intelligence capabilities through advanced Gemini models drive enterprise productivity and search innovation.",
+            "Massive cloud infrastructure investments capture burgeoning enterprise demand for scalable machine learning workloads globally.",
+            "Robust digital advertising ecosystem delivers consistent cash flows supporting aggressive long-term technological development.",
+            "Leadership in proprietary silicon design optimizes computational efficiency and reduces long-term operational expenditure."
+          ],
+          "risks": [
+            "Intense competitive pressure from generative AI rivals threatens core search engine market share dominance.",
+            "Heightened regulatory scrutiny regarding data privacy and antitrust practices poses significant ongoing legal headwinds.",
+            "Recently disclosed cybersecurity vulnerabilities raise operational concerns regarding enterprise data protection and platform integrity.",
+            "Elevated capital expenditure requirements for artificial intelligence infrastructure may pressure near-term operating margins."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
+      "BRK.B": {
+        "name": "Berkshire Hathaway Inc.",
+        "baseFcf": 52.47,
+        "netCash": 903.66,
+        "shares": 2.125,
+        "divYield": 0.0,
+        "trailingPE": 16.48,
+        "growth": 5.0,
+        "revGrowth": 5.62,
+        "profGrowth": 27.0,
+        "roic": 15.2,
+        "tangible": "$602.8B",
+        "ncav": null,
+        "magicParams": null,
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "",
+          "rewards": [
+            "Massive cash reserves provide immense flexibility for opportunistic capital deployment during market dislocations.",
+            "Concentrated equity portfolio generates substantial annual dividend income to fund ongoing operational expansion.",
+            "Diverse operating subsidiaries spanning insurance, rail, and energy deliver resilient, defensive cash flows."
+          ],
+          "risks": [
+            "Key person risk remains high as succession plans transition day-to-day operations away from Warren Buffett.",
+            "Enormous conglomerate scale inherently restricts future percentage returns compared to smaller, agile competitors.",
+            "Property and casualty insurance segments face ongoing exposure to catastrophic weather and climate volatility."
           ]
         },
         "autoRiskDate": "2026-12-31"
       }
     },
     "INDIA": {
+      "HDFCAMC": {
+        "name": "HDFC Asset Management Company Limited",
+        "baseFcf": 2537.53,
+        "netCash": 6966.27,
+        "shares": 42.931,
+        "divYield": 2.05,
+        "trailingPE": 38.8,
+        "growth": 17.1,
+        "revGrowth": 15.86,
+        "profGrowth": 8.17,
+        "roic": 31.2,
+        "tangible": "\u20b99,215 Cr",
+        "ncav": "\u20b91,971 Cr",
+        "magicParams": {
+          "ebit": 3722.47,
+          "nwc": 2419.71,
+          "nfa": 260.88
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "",
+          "rewards": [
+            "Strong and consistent Systematic Investment Plan (SIP) growth provides a stable, recurring revenue stream.",
+            "Successful new fund launches, like the Select Opportunities Fund, demonstrate robust product momentum.",
+            "Consistently strong quarterly profits highlight solid operational efficiency and excellent scalability in the business.",
+            "Strong brand association and parentage create a wide competitive moat in the Indian mutual fund industry."
+          ],
+          "risks": [
+            "Broad private market stress and macro headwinds could potentially impact overall investor sentiment and inflows.",
+            "Potential regulatory changes regarding fee structures and commission caps may pressure operating margins over time.",
+            "Intense competition from low-cost passive funds and new digital-first asset managers threatens market share.",
+            "Equity market volatility and profit-booking trends can cause short-term downward pressure on asset management valuations."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
       "WAAREERTL": {
         "name": "Waaree Renewable Technologies Limited",
         "baseFcf": 406.89,
@@ -281,6 +296,74 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
+      "TCS": {
+        "name": "Tata Consultancy Services Limited",
+        "baseFcf": 39459.75,
+        "netCash": 40038.0,
+        "shares": null,
+        "divYield": 1.97,
+        "trailingPE": 17.66,
+        "growth": 5.0,
+        "revGrowth": 7.91,
+        "profGrowth": 5.08,
+        "roic": 74.1,
+        "tangible": "\u20b999,015 Cr",
+        "ncav": "\u20b961,811 Cr",
+        "magicParams": {
+          "ebit": 66714.0,
+          "nwc": 74791.0,
+          "nfa": 25100.0
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "TCS share price jumped over four percent as the Nifty IT index hit a ten-month high amid sector-wide recovery.",
+          "rewards": [
+            "Transformation of captive technology centres into billion-dollar strategic deals drives robust enterprise revenue growth.",
+            "Strong competitive moat and resilience against emerging United States tariffs protect core operating margins.",
+            "Growing investor interest as capital rotates away from overcrowded artificial intelligence trades into stable technology leaders."
+          ],
+          "risks": [
+            "Macroeconomic volatility and discretionary spending cuts from key North American and European enterprise clients.",
+            "Intense margin pressures stemming from wage inflation and increasing pricing competition among Indian IT giants.",
+            "Regulatory headwinds and potential changes in visa policies impacting offshore delivery and talent mobility."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
+      "ITC": {
+        "name": "ITC Limited",
+        "baseFcf": 15217.35,
+        "netCash": 33126.69,
+        "shares": 1253.297,
+        "divYield": 5.46,
+        "trailingPE": 19.62,
+        "growth": 5.0,
+        "revGrowth": 27.01,
+        "profGrowth": -30.49,
+        "roic": 41.0,
+        "tangible": "\u20b968,604 Cr",
+        "ncav": "\u20b929,789 Cr",
+        "magicParams": {
+          "ebit": 28118.56,
+          "nwc": 34021.14,
+          "nfa": 19646.89
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "",
+          "rewards": [
+            "Consistent high dividend yields make ITC a top choice for income-focused institutional equity investors.",
+            "Strong competitive moat in the dominant cigarette business supports steady cash flow generation.",
+            "Strategic plans for the independent listing of ITC Infotech unlock hidden value for shareholders."
+          ],
+          "risks": [
+            "Potential adverse regulatory changes and sudden tax hikes on cigarettes threaten core segment profitability.",
+            "Volatile agricultural commodity prices can negatively impact margins within the fast-moving consumer goods division.",
+            "Intense competition in the hotel and paperboards businesses may constrain overall return on capital employed."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
       "BSE": {
         "name": "BSE Limited",
         "baseFcf": 3375.73,
@@ -311,182 +394,6 @@ window.LIVE_WATCHLIST_DATA = {
             "Vulnerability to sudden profit booking and broader market volatility driven by global macroeconomic factors.",
             "Potential regulatory changes impacting transaction charges, market infrastructure pricing, or derivatives trading volumes.",
             "Intense competition from rival exchanges like NSE in key segments such as equity derivatives and listings."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
-      "HDFCAMC": {
-        "name": "HDFC Asset Management Company Limited",
-        "baseFcf": 2537.53,
-        "netCash": 6966.27,
-        "shares": 42.931,
-        "divYield": 2.05,
-        "trailingPE": 38.8,
-        "growth": 17.1,
-        "revGrowth": 15.86,
-        "profGrowth": 8.17,
-        "roic": 31.2,
-        "tangible": "\u20b99,215 Cr",
-        "ncav": "\u20b91,971 Cr",
-        "magicParams": {
-          "ebit": 3722.47,
-          "nwc": 2419.71,
-          "nfa": 260.88
-        },
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "",
-          "rewards": [
-            "Strong and consistent Systematic Investment Plan (SIP) growth provides a stable, recurring revenue stream.",
-            "Successful new fund launches, like the Select Opportunities Fund, demonstrate robust product momentum.",
-            "Consistently strong quarterly profits highlight solid operational efficiency and excellent scalability in the business.",
-            "Strong brand association and parentage create a wide competitive moat in the Indian mutual fund industry."
-          ],
-          "risks": [
-            "Broad private market stress and macro headwinds could potentially impact overall investor sentiment and inflows.",
-            "Potential regulatory changes regarding fee structures and commission caps may pressure operating margins over time.",
-            "Intense competition from low-cost passive funds and new digital-first asset managers threatens market share.",
-            "Equity market volatility and profit-booking trends can cause short-term downward pressure on asset management valuations."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
-      "ITC": {
-        "name": "ITC Limited",
-        "baseFcf": 15217.35,
-        "netCash": 33126.69,
-        "shares": 1253.297,
-        "divYield": 5.46,
-        "trailingPE": 19.83,
-        "growth": 5.0,
-        "revGrowth": 27.01,
-        "profGrowth": -30.49,
-        "roic": 41.0,
-        "tangible": "\u20b968,604 Cr",
-        "ncav": "\u20b929,789 Cr",
-        "magicParams": {
-          "ebit": 28118.56,
-          "nwc": 34021.14,
-          "nfa": 19646.89
-        },
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "",
-          "rewards": [
-            "Consistent high dividend yields make ITC a top choice for income-focused institutional equity investors.",
-            "Strong competitive moat in the dominant cigarette business supports steady cash flow generation.",
-            "Strategic plans for the independent listing of ITC Infotech unlock hidden value for shareholders."
-          ],
-          "risks": [
-            "Potential adverse regulatory changes and sudden tax hikes on cigarettes threaten core segment profitability.",
-            "Volatile agricultural commodity prices can negatively impact margins within the fast-moving consumer goods division.",
-            "Intense competition in the hotel and paperboards businesses may constrain overall return on capital employed."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
-      "NESTLEIND": {
-        "name": "Nestl\u00e9 India Limited",
-        "baseFcf": 3655.95,
-        "netCash": 1332.27,
-        "shares": 192.831,
-        "divYield": 0.93,
-        "trailingPE": 60.7,
-        "growth": 9.0,
-        "revGrowth": 17.6,
-        "profGrowth": 34.18,
-        "roic": 130.1,
-        "tangible": "\u20b94,010 Cr",
-        "ncav": "\u20b9-4,449 Cr",
-        "magicParams": {
-          "ebit": 4687.96,
-          "nwc": 0.0,
-          "nfa": 6838.4
-        },
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "",
-          "rewards": [
-            "Consistent double-digit earnings per share growth driven by resilient urban and rural consumer demand.",
-            "Strong brand equity and market leadership position creating a robust competitive moat across segments.",
-            "Agile product portfolio expansion targeting health-conscious consumers and premiumization trends within India.",
-            "Strong operating cash flows supporting consistent dividend payouts and strategic capital reinvestment initiatives."
-          ],
-          "risks": [
-            "Increasing regulatory scrutiny in India over product standards and misleading health claims impacting sentiment.",
-            "Persistent commodity price volatility threatening gross margins despite selective consumer price hikes.",
-            "Intense competitive pressure from aggressive domestic and regional players within the FMCG sector.",
-            "Potential demand slowdown if broader macroeconomic inflation erodes discretionary consumer spending power."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
-      "GILLETTE": {
-        "name": "Gillette India Limited",
-        "baseFcf": 687.78,
-        "netCash": 597.99,
-        "shares": 3.259,
-        "divYield": 2.58,
-        "trailingPE": 34.25,
-        "growth": 8.3,
-        "revGrowth": 11.03,
-        "profGrowth": 34.84,
-        "roic": 187.6,
-        "tangible": "\u20b9946 Cr",
-        "ncav": "\u20b9335 Cr",
-        "magicParams": {
-          "ebit": 892.4,
-          "nwc": 444.07,
-          "nfa": 350.81
-        },
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "The stock experienced a negative breakout, dropping below its 200 DMA, compounded by regulatory concerns regarding its Bhiwadi manufacturing facility.",
-          "rewards": [
-            "Consistent net profit growth driven by sustained strong urban demand for grooming products.",
-            "Strong parental backing from Procter & Gamble provides access to superior global technology and R&D.",
-            "Established market leadership in the male grooming and blades segment creates a powerful competitive moat.",
-            "Robust operational efficiencies and pricing power continue to support steady margin expansion and cash generation."
-          ],
-          "risks": [
-            "Regulatory headwinds including recent consent revocation notices for the critical Bhiwadi manufacturing facility by RSPCB.",
-            "Intense competition from emerging direct-to-consumer digital brands and aggressive local players in personal care.",
-            "Vulnerability to volatile raw material commodity prices that could negatively impact gross profit margins over time.",
-            "Unfavorable institutional sentiment reflected by negative analyst sell ratings and recent technical breakdown indicators."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
-      "TCS": {
-        "name": "Tata Consultancy Services Limited",
-        "baseFcf": 39459.75,
-        "netCash": 40038.0,
-        "shares": 361.809,
-        "divYield": 1.97,
-        "trailingPE": 17.66,
-        "growth": 5.0,
-        "revGrowth": 7.91,
-        "profGrowth": 5.08,
-        "roic": 74.1,
-        "tangible": "\u20b999,015 Cr",
-        "ncav": "\u20b961,811 Cr",
-        "magicParams": {
-          "ebit": 66714.0,
-          "nwc": 74791.0,
-          "nfa": 25100.0
-        },
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "TCS share price jumped over four percent as the Nifty IT index hit a ten-month high amid sector-wide recovery.",
-          "rewards": [
-            "Transformation of captive technology centres into billion-dollar strategic deals drives robust enterprise revenue growth.",
-            "Strong competitive moat and resilience against emerging United States tariffs protect core operating margins.",
-            "Growing investor interest as capital rotates away from overcrowded artificial intelligence trades into stable technology leaders."
-          ],
-          "risks": [
-            "Macroeconomic volatility and discretionary spending cuts from key North American and European enterprise clients.",
-            "Intense margin pressures stemming from wage inflation and increasing pricing competition among Indian IT giants.",
-            "Regulatory headwinds and potential changes in visa policies impacting offshore delivery and talent mobility."
           ]
         },
         "autoRiskDate": "2026-12-31"
@@ -531,7 +438,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": 4369.6,
         "shares": 15.07,
         "divYield": 0.7,
-        "trailingPE": 34.63,
+        "trailingPE": 35.23,
         "growth": 21.8,
         "revGrowth": 40.86,
         "profGrowth": 48.67,
@@ -559,13 +466,85 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
+      "GILLETTE": {
+        "name": "Gillette India Limited",
+        "baseFcf": 687.78,
+        "netCash": 597.99,
+        "shares": 3.259,
+        "divYield": 2.58,
+        "trailingPE": 34.25,
+        "growth": 8.3,
+        "revGrowth": 11.03,
+        "profGrowth": 34.84,
+        "roic": 187.6,
+        "tangible": "\u20b9946 Cr",
+        "ncav": "\u20b9335 Cr",
+        "magicParams": {
+          "ebit": 892.4,
+          "nwc": 444.07,
+          "nfa": 350.81
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "The stock experienced a negative breakout, dropping below its 200 DMA, compounded by regulatory concerns regarding its Bhiwadi manufacturing facility.",
+          "rewards": [
+            "Consistent net profit growth driven by sustained strong urban demand for grooming products.",
+            "Strong parental backing from Procter & Gamble provides access to superior global technology and R&D.",
+            "Established market leadership in the male grooming and blades segment creates a powerful competitive moat.",
+            "Robust operational efficiencies and pricing power continue to support steady margin expansion and cash generation."
+          ],
+          "risks": [
+            "Regulatory headwinds including recent consent revocation notices for the critical Bhiwadi manufacturing facility by RSPCB.",
+            "Intense competition from emerging direct-to-consumer digital brands and aggressive local players in personal care.",
+            "Vulnerability to volatile raw material commodity prices that could negatively impact gross profit margins over time.",
+            "Unfavorable institutional sentiment reflected by negative analyst sell ratings and recent technical breakdown indicators."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
+      "NESTLEIND": {
+        "name": "Nestl\u00e9 India Limited",
+        "baseFcf": 3655.95,
+        "netCash": 1332.27,
+        "shares": 192.831,
+        "divYield": 0.93,
+        "trailingPE": 60.7,
+        "growth": 9.0,
+        "revGrowth": 17.6,
+        "profGrowth": 34.18,
+        "roic": 130.1,
+        "tangible": "\u20b94,010 Cr",
+        "ncav": "\u20b9-4,449 Cr",
+        "magicParams": {
+          "ebit": 4687.96,
+          "nwc": 0.0,
+          "nfa": 6838.4
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "",
+          "rewards": [
+            "Consistent double-digit earnings per share growth driven by resilient urban and rural consumer demand.",
+            "Strong brand equity and market leadership position creating a robust competitive moat across segments.",
+            "Agile product portfolio expansion targeting health-conscious consumers and premiumization trends within India.",
+            "Strong operating cash flows supporting consistent dividend payouts and strategic capital reinvestment initiatives."
+          ],
+          "risks": [
+            "Increasing regulatory scrutiny in India over product standards and misleading health claims impacting sentiment.",
+            "Persistent commodity price volatility threatening gross margins despite selective consumer price hikes.",
+            "Intense competitive pressure from aggressive domestic and regional players within the FMCG sector.",
+            "Potential demand slowdown if broader macroeconomic inflation erodes discretionary consumer spending power."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
       "CDSL": {
         "name": "Central Depository Services (India) Limited",
         "baseFcf": 422.1,
         "netCash": 1475.47,
         "shares": 20.9,
         "divYield": 0.98,
-        "trailingPE": 55.46,
+        "trailingPE": 56.95,
         "growth": 14.7,
         "revGrowth": 14.75,
         "profGrowth": 5.3,
@@ -591,6 +570,40 @@ window.LIVE_WATCHLIST_DATA = {
             "High sensitivity to equity market sentiment and cyclical trading volumes impacting transaction and settlement-related revenues.",
             "Intense regulatory scrutiny on pricing structures and charges levied on depository participants and issuers.",
             "Potential long-term margin pressures stemming from mandatory technology upgrades and enhanced cyber security investments."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
+      "DMART": {
+        "name": "Avenue Supermarts Limited",
+        "baseFcf": null,
+        "netCash": -4064.74,
+        "shares": 65.233,
+        "divYield": 0.0,
+        "trailingPE": 72.77,
+        "growth": 11.4,
+        "revGrowth": 16.87,
+        "profGrowth": 2.94,
+        "roic": 10.8,
+        "tangible": "\u20b924,348 Cr",
+        "ncav": "\u20b92,416 Cr",
+        "magicParams": {
+          "ebit": 4223.39,
+          "nwc": 3695.52,
+          "nfa": 21268.32
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "DMart shares hit a 52-week low following Q2 FY27 results, heightened quick commerce threats, and FSSAI regulatory scrutiny.",
+          "rewards": [
+            "Consistent revenue growth supported by a steady expansion of the physical store network across India.",
+            "Strong promoter backing by Radhakishan Damani provides long-term strategic stability and financial resilience.",
+            "Ongoing strategic capital investments in DMart Ready to capture the rapidly growing online grocery delivery market."
+          ],
+          "risks": [
+            "Intense competitive pressure from rapid quick commerce expansion threatens traditional grocery retail market share.",
+            "Recent regulatory headwinds and FSSAI prosecution sanctions regarding product quality could damage brand reputation.",
+            "Persistently bearish analyst sentiment may create sustained downward pressure on near-term stock valuation multiples."
           ]
         },
         "autoRiskDate": "2026-12-31"
@@ -652,40 +665,6 @@ window.LIVE_WATCHLIST_DATA = {
             "Intense competition in the Indian consumer lending sector could compress future net interest margins.",
             "Heightened regulatory scrutiny on unsecured retail lending practices may increase compliance costs significantly.",
             "Macroeconomic shocks or rising inflation could elevate non-performing asset levels within the consumer portfolio."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
-      "DMART": {
-        "name": "Avenue Supermarts Limited",
-        "baseFcf": null,
-        "netCash": -4064.74,
-        "shares": 65.233,
-        "divYield": 0.0,
-        "trailingPE": 73.17,
-        "growth": 11.4,
-        "revGrowth": 16.87,
-        "profGrowth": 2.94,
-        "roic": 10.8,
-        "tangible": "\u20b924,348 Cr",
-        "ncav": "\u20b92,416 Cr",
-        "magicParams": {
-          "ebit": 4223.39,
-          "nwc": 3695.52,
-          "nfa": 21268.32
-        },
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "DMart shares hit a 52-week low following Q2 FY27 results, heightened quick commerce threats, and FSSAI regulatory scrutiny.",
-          "rewards": [
-            "Consistent revenue growth supported by a steady expansion of the physical store network across India.",
-            "Strong promoter backing by Radhakishan Damani provides long-term strategic stability and financial resilience.",
-            "Ongoing strategic capital investments in DMart Ready to capture the rapidly growing online grocery delivery market."
-          ],
-          "risks": [
-            "Intense competitive pressure from rapid quick commerce expansion threatens traditional grocery retail market share.",
-            "Recent regulatory headwinds and FSSAI prosecution sanctions regarding product quality could damage brand reputation.",
-            "Persistently bearish analyst sentiment may create sustained downward pressure on near-term stock valuation multiples."
           ]
         },
         "autoRiskDate": "2026-12-31"
