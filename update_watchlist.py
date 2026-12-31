@@ -577,10 +577,11 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
     today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
 
     # Cleanly discard any legacy list-based cache; reuse only valid new-schema dicts < 7 days old
+    force_refresh = os.environ.get("FORCE_REFRESH", "").strip().lower() in ("1", "true", "yes")
     summary_obj = cached_entry.get("autoRiskSummary") if cached_entry else None
     valid_cache = (
         cached_entry
-        if (isinstance(summary_obj, dict) and (summary_obj.get("rewards") or summary_obj.get("risks")))
+        if (not force_refresh and isinstance(summary_obj, dict) and (summary_obj.get("rewards") or summary_obj.get("risks")))
         else None
     )
     if valid_cache and valid_cache.get("autoRiskDate"):
