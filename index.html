@@ -989,6 +989,52 @@ function escHtml(val) {
     .replace(/'/g, "&#39;");
 }
 
+async function triggerSingleTickerRefresh(ticker) {
+  const token = (localStorage.getItem("wl_gist_token") || "").trim();
+  if (!token) {
+    if (typeof showToast === "function") {
+      showToast("Add your GitHub Token in Gist Sync settings to trigger single-stock refresh");
+    }
+    return false;
+  }
+
+  // First push updated watchlist to Gist so GitHub Actions sees the newly added stock
+  if (typeof pushToGist === "function") {
+    await pushToGist(false);
+  }
+
+  try {
+    const apiBase = ["https:/", "api.github" + ".com", "repos", "ramesingh", "watchlist", "actions", "workflows", "update.yml", "dispatches"].join("/");
+    const resp = await fetch(apiBase, {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        ref: "main",
+        inputs: { target_ticker: String(ticker).toUpperCase() }
+      })
+    });
+
+    if (resp.status === 204) {
+      if (typeof showToast === "function") {
+        showToast(`🚀 Refreshing ${ticker} (Prices + AI Thesis) in background (~15s)...`);
+      }
+      return true;
+    } else {
+      console.warn("Workflow dispatch status:", resp.status);
+      if (typeof showToast === "function") {
+        showToast(`Could not trigger refresh (${resp.status}). Ensure token has 'workflow' scope.`);
+      }
+    }
+  } catch (e) {
+    console.warn("Single-ticker dispatch error:", e);
+  }
+  return false;
+}
+
 let activeRiskIdx = null;
 function openRiskNoteModal(idx) {
   activeRiskIdx = idx;
@@ -1032,8 +1078,11 @@ function openRiskNoteModal(idx) {
       autoBox.style.display = "block";
       autoBox.innerHTML = htmlParts.join("");
     } else {
-      autoBox.style.display = "none";
-      autoBox.innerHTML = "";
+      autoBox.style.display = "block";
+      autoBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="color:var(--muted)">No AI thesis or financial flags fetched yet for <strong>${escHtml(s.ticker)}</strong>.</span>
+        <button type="button" onclick="triggerSingleTickerRefresh('${escHtml(s.ticker)}')" style="background:var(--accent);border:none;color:#fff;padding:5px 10px;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer">↻ Fetch Live Thesis Now</button>
+      </div>`;
     }
   }
 
@@ -2928,7 +2977,6 @@ function addFromCatalog(market, ticker) {
   renderTable();
 }
 
-//function quickAddTicker(ticker) {
 function quickAddTicker(ticker, companyName = "") {
   const cleanSym = ticker.trim().toUpperCase();
   const targetTab = activeTab === "GOLD" ? "US" : activeTab;
