@@ -697,7 +697,7 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
         }
     }
 
-    models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash"]
     for model_name in models:
         url = urlunparse((
             "https",
