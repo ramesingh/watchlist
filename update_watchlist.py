@@ -795,7 +795,8 @@ def main():
     for m_key in ("US", "INDIA"):
         for t_sym, d_obj in dcf_fundamentals.get(m_key, {}).items():
             prev_entry = ((existing_payload.get("dcfFundamentals") or {}).get(m_key) or {}).get(t_sym)
-            c_name = d_obj.get("name") or t_sym
+            c_name = d_obj.get("name") or (prev_entry or {}).get("name") or t_sym
+            d_obj["name"] = c_name
             bullets, r_date = fetch_dynamic_risk_bullets(t_sym, c_name, m_key, d_obj.get("riskFlags"), prev_entry)
             d_obj["autoRiskSummary"] = bullets
             d_obj["autoRiskDate"] = r_date
@@ -1578,6 +1579,7 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
         t = yf.Ticker(yf_symbol)
         info = t.info or {}
         fin_cur = info.get("financialCurrency") or info.get("currency") or expected_cur
+        comp_name = (info.get("longName") or info.get("shortName") or "").strip()
         fx_spot, fx_cagr = 1.0, 0.0
 
         # 1. Diluted / Outstanding Shares (currency-independent)
@@ -1896,6 +1898,7 @@ def fetch_dynamic_dcf_inputs(yf_symbol, market):
             base_fcf=base_fcf
         )
         return {
+            "name": comp_name,
             "baseFcf": base_fcf,
             "netCash": net_cash,
             "shares": shares,
