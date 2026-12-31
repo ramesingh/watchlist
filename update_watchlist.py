@@ -712,6 +712,8 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
             r = requests.post(url, json=payload, timeout=15)
             if r.status_code == 200:
                 raw_txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                if ticker == "WAAREERTL":
+                    print(f"DEBUG WAAREERTL raw Gemini ({model_name}): {raw_txt[:300]}")
                 raw_txt = re.sub(r"^```json\s*|\s*```$", "", raw_txt).strip()
                 parsed = json.loads(raw_txt)
                 if isinstance(parsed, dict) and (parsed.get("rewards") or parsed.get("risks")):
@@ -729,6 +731,8 @@ def fetch_dynamic_risk_bullets(ticker, company_name, market, quant_flags, cached
         except Exception as e:
             print(f"Dynamic thesis summary warning ({model_name}) for {ticker}: {e}")
 
+    if ticker == "WAAREERTL":
+        print(f"DEBUG WAAREERTL fell through to fallback_out={fallback_out}, valid_cache={bool(valid_cache)}")
     return fallback_out, today_str
 
 
