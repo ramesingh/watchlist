@@ -1,26 +1,32 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "30 Dec 2026, 11:10 PM IST / 12:40 PM EST",
+  "updated_at": "31 Dec 2026, 08:05 AM IST / 09:35 PM EST",
   "us_prices": {
-    "GOOGL": 281.91,
-    "BRK.B": 591.12,
-    "ANT": 152.47,
-    "SNPS": 411.75
+    "CDNS": 279.02,
+    "GOOGL": 285.55,
+    "BRK.B": 590.88,
+    "SNPS": 419.66,
+    "ANT": 150.34
   },
   "india_prices": {
-    "MUTHOOTFIN": 2420.0,
-    "POLYCAB": 6749.5,
-    "WAAREERTL": 564.75,
-    "BAJFINANCE": 1115.4,
-    "HDFCAMC": 2639.0,
-    "ITC": 293.1,
-    "CDSL": 1304.5,
-    "NESTLEIND": 1290.1,
-    "GILLETTE": 6970.0,
-    "TCS": 2432.4,
-    "ABBOTINDIA": 27100.0,
-    "DMART": 3520.0
+    "MUTHOOTFIN": 2490.4,
+    "POLYCAB": 7112.5,
+    "WAAREERTL": 596.2,
+    "BAJFINANCE": 1090.3,
+    "HDFCAMC": 2671.0,
+    "ITC": 298.05,
+    "CDSL": 1339.5,
+    "NESTLEIND": 1288.9,
+    "GILLETTE": 7353.0,
+    "TCS": 2470.7,
+    "ABBOTINDIA": 26740.0,
+    "DMART": 3409.5
   },
   "gold_sessions": [
+    {
+      "date": "30/12/2026",
+      "am": 123766,
+      "pm": 122846
+    },
     {
       "date": "29/12/2026",
       "am": 125345,
@@ -35,36 +41,31 @@ window.LIVE_WATCHLIST_DATA = {
       "date": "24/12/2026",
       "am": 125720,
       "pm": 125452
-    },
-    {
-      "date": "23/12/2026",
-      "am": 123685,
-      "pm": 124076
     }
   ],
   "market_indices": {
     "INDIA": {
       "SENSEX": {
-        "price": 81642.69,
-        "change": -539.29
+        "price": 82181.98,
+        "change": -337.1
       },
       "NIFTY": {
-        "price": 25078.65,
-        "change": -196.2
+        "price": 25274.85,
+        "change": -115.8
       },
       "IN10Y": {
-        "price": 7.27,
+        "price": 7.28,
         "change": 0.0
       }
     },
     "US": {
       "SP500": {
-        "price": 7342.49,
-        "change": -50.91
+        "price": 7331.44,
+        "change": -61.96
       },
       "NASDAQ": {
-        "price": 24753.76,
-        "change": -182.57
+        "price": 24729.82,
+        "change": -206.51
       },
       "US10Y": {
         "price": 5.06,
@@ -85,11 +86,12 @@ window.LIVE_WATCHLIST_DATA = {
   },
   "dcfFundamentals": {
     "US": {
-      "SNPS": {
-        "price": 411.75,
+      "ANT": {
+        "price": 150.34,
         "autoRiskSummary": [
-          "Integration execution risks regarding the pending Ansys acquisition could pressure near-term cash flows.",
-          "Regulatory scrutiny over semiconductor design software consolidation may delay or block strategic transactions."
+          "Intense competition in the enterprise artificial intelligence market threatens future margin expansion and revenue growth.",
+          "Regulatory scrutiny over artificial intelligence technology development poses potential compliance challenges and operational hurdles.",
+          "Valuation depends heavily on aggressive growth expectations within the rapidly evolving generative artificial intelligence sector."
         ],
         "autoRiskDate": "2026-12-30"
       },
@@ -98,7 +100,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": 903.66,
         "shares": 2.125,
         "divYield": 0.0,
-        "trailingPE": 16.54,
+        "trailingPE": 16.55,
         "growth": 5.0,
         "revGrowth": 5.62,
         "profGrowth": 27.0,
@@ -114,28 +116,52 @@ window.LIVE_WATCHLIST_DATA = {
         ],
         "autoRiskDate": "2026-12-30"
       },
-      "ANT": {
-        "baseFcf": 4.47,
-        "netCash": -3.14,
-        "shares": 13.367,
+      "CDNS": {
+        "baseFcf": 1.75,
+        "netCash": -1.2,
+        "shares": 0.274,
         "divYield": 0.0,
-        "trailingPE": null,
-        "growth": null,
-        "revGrowth": null,
-        "profGrowth": null,
-        "roic": null,
-        "tangible": "$-50.7B",
-        "ncav": "$-51.4B",
+        "trailingPE": 54.11,
+        "growth": 10.2,
+        "revGrowth": 18.06,
+        "profGrowth": 2.99,
+        "roic": 17.7,
+        "tangible": "$2.0B",
+        "ncav": "$-0.0B",
         "magicParams": {
-          "ebit": -6.56,
-          "nwc": 20.93,
-          "nfa": 0.27
+          "ebit": 1.64,
+          "nwc": 3.03,
+          "nfa": 0.69
         },
         "riskFlags": [],
         "autoRiskSummary": [
-          "Intense competition in the enterprise artificial intelligence market threatens future margin expansion and revenue growth.",
-          "Regulatory scrutiny over artificial intelligence technology development poses potential compliance challenges and operational hurdles.",
-          "Valuation depends heavily on aggressive growth expectations within the rapidly evolving generative artificial intelligence sector."
+          "Tightening geopolitical export controls on advanced semiconductors could significantly restrict key addressable international markets.",
+          "Emerging generative AI-driven design tools from major tech competitors may disrupt traditional EDA software pricing.",
+          "Valuation multiples appear increasingly vulnerable to contraction if broader semiconductor capital expenditure growth slows down."
+        ],
+        "autoRiskDate": "2026-12-31"
+      },
+      "SNPS": {
+        "baseFcf": 3.47,
+        "netCash": -7.22,
+        "shares": 0.19,
+        "divYield": 0.0,
+        "trailingPE": 100.1,
+        "growth": 15.1,
+        "revGrowth": 27.2,
+        "profGrowth": 41.96,
+        "roic": 4.4,
+        "tangible": "$-11.3B",
+        "ncav": "$-13.9B",
+        "magicParams": {
+          "ebit": 1.84,
+          "nwc": 2.29,
+          "nfa": 1.4
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Integration execution risks regarding the pending Ansys acquisition could pressure near-term cash flows.",
+          "Regulatory scrutiny over semiconductor design software consolidation may delay or block strategic transactions."
         ],
         "autoRiskDate": "2026-12-30"
       },
@@ -144,7 +170,7 @@ window.LIVE_WATCHLIST_DATA = {
         "netCash": 183.45,
         "shares": 12.294,
         "divYield": 0.31,
-        "trailingPE": 14.72,
+        "trailingPE": 14.73,
         "growth": 11.2,
         "revGrowth": 19.87,
         "profGrowth": 3.84,
@@ -289,6 +315,32 @@ window.LIVE_WATCHLIST_DATA = {
         ],
         "autoRiskDate": "2026-12-30"
       },
+      "NESTLEIND": {
+        "baseFcf": 3655.95,
+        "netCash": 1332.27,
+        "shares": 192.831,
+        "divYield": 0.93,
+        "trailingPE": 61.0,
+        "growth": 9.0,
+        "revGrowth": 17.6,
+        "profGrowth": 34.18,
+        "roic": 130.1,
+        "tangible": "\u20b94,010 Cr",
+        "ncav": "\u20b9-4,449 Cr",
+        "magicParams": {
+          "ebit": 4687.96,
+          "nwc": 0.0,
+          "nfa": 6838.4
+        },
+        "riskFlags": [],
+        "autoRiskSummary": [
+          "Regulatory scrutiny over misleading health claims poses legal risks and potential reputational damage.",
+          "Volatile raw material costs and price hikes threaten FMCG sector margins and profitability.",
+          "Intense competitive pressures from domestic players like Tata Consumer challenge market share stability.",
+          "High valuation multiples leave the share price vulnerable to sharp corrections on earnings misses."
+        ],
+        "autoRiskDate": "2026-12-30"
+      },
       "ITC": {
         "baseFcf": 15217.35,
         "netCash": 33126.69,
@@ -336,32 +388,6 @@ window.LIVE_WATCHLIST_DATA = {
           "Regulatory penalties for past cybersecurity incidents create ongoing compliance and operational risks.",
           "High market share leaves earnings vulnerable to cyclical downturns in Indian equity trading volumes.",
           "Intense competition in the depository space could pressure fee structures and operating margins."
-        ],
-        "autoRiskDate": "2026-12-30"
-      },
-      "NESTLEIND": {
-        "baseFcf": 3655.95,
-        "netCash": 1332.27,
-        "shares": 192.831,
-        "divYield": 0.93,
-        "trailingPE": 61.0,
-        "growth": 9.5,
-        "revGrowth": 17.6,
-        "profGrowth": 24.88,
-        "roic": 130.1,
-        "tangible": "\u20b94,010 Cr",
-        "ncav": "\u20b9-4,449 Cr",
-        "magicParams": {
-          "ebit": 4687.96,
-          "nwc": 0.0,
-          "nfa": 6838.4
-        },
-        "riskFlags": [],
-        "autoRiskSummary": [
-          "Regulatory scrutiny over misleading health claims poses legal risks and potential reputational damage.",
-          "Volatile raw material costs and price hikes threaten FMCG sector margins and profitability.",
-          "Intense competitive pressures from domestic players like Tata Consumer challenge market share stability.",
-          "High valuation multiples leave the share price vulnerable to sharp corrections on earnings misses."
         ],
         "autoRiskDate": "2026-12-30"
       },
