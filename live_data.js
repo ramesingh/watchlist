@@ -1,27 +1,32 @@
 window.LIVE_WATCHLIST_DATA = {
-  "updated_at": "31 Dec 2026, 11:24 PM IST / 12:54 PM EST",
+  "updated_at": "01 Jan 2027, 08:12 AM IST / 09:42 PM EST",
   "us_prices": {
-    "CDNS": 266.67,
-    "GOOGL": 278.38,
-    "BRK.B": 584.7,
-    "SNPS": 404.21
+    "CDNS": 268.19,
+    "GOOGL": 281.25,
+    "BRK.B": 587.01,
+    "SNPS": 405.27
   },
   "india_prices": {
     "WAAREERTL": 545.05,
     "GILLETTE": 7185.0,
-    "HDFCAMC": 2686.3,
-    "ABBOTINDIA": 27390.0,
+    "HDFCAMC": 2639.0,
+    "ABBOTINDIA": 27100.0,
     "ITC": 296.3,
     "TCS": 2518.9,
     "BSE": 4149.9,
     "POLYCAB": 7300.0,
-    "NESTLEIND": 1283.8,
+    "NESTLEIND": 1290.1,
     "CDSL": 1340.0,
-    "DMART": 3480.0,
+    "DMART": 3520.0,
     "MUTHOOTFIN": 2444.9,
     "BAJFINANCE": 1104.1
   },
   "gold_sessions": [
+    {
+      "date": "31/12/2026",
+      "am": 123791,
+      "pm": 123272
+    },
     {
       "date": "30/12/2026",
       "am": 123766,
@@ -36,44 +41,39 @@ window.LIVE_WATCHLIST_DATA = {
       "date": "28/12/2026",
       "am": 124728,
       "pm": 124745
-    },
-    {
-      "date": "24/12/2026",
-      "am": 125720,
-      "pm": 125452
     }
   ],
   "market_indices": {
     "INDIA": {
       "SENSEX": {
-        "price": 82115.24,
-        "change": 568.82
+        "price": 82249.19,
+        "change": 702.77
       },
       "NIFTY": {
         "price": 25309.9,
         "change": 231.25
       },
       "IN10Y": {
-        "price": 7.3,
+        "price": 7.31,
         "change": 0.0
       }
     },
     "US": {
       "SP500": {
-        "price": 7220.57,
-        "change": -110.87
+        "price": 7265.61,
+        "change": -65.83
       },
       "NASDAQ": {
-        "price": 24293.9,
-        "change": -435.92
+        "price": 24493.17,
+        "change": -236.65
       },
       "US10Y": {
-        "price": 5.19,
-        "change": 0.13
+        "price": 5.2,
+        "change": 0.14
       }
     }
   },
-  "usd_inr": 93.7658,
+  "usd_inr": 93.6813,
   "inflation": {
     "US": {
       "rate": 3.68,
@@ -86,55 +86,9 @@ window.LIVE_WATCHLIST_DATA = {
   },
   "dcfFundamentals": {
     "US": {
-      "BRK.B": {
-        "name": "Berkshire Hathaway Inc.",
-        "baseFcf": 52.47,
-        "netCash": 903.66,
-        "shares": 2.125,
-        "divYield": 0.0,
-        "trailingPE": 16.36,
-        "growth": 5.0,
-        "revGrowth": 5.62,
-        "profGrowth": 27.0,
-        "roic": 15.2,
-        "tangible": "$602.8B",
-        "ncav": null,
-        "magicParams": null,
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "",
-          "rewards": [
-            "Massive cash reserves provide immense flexibility for opportunistic capital deployment during market dislocations.",
-            "Concentrated equity portfolio generates substantial annual dividend income to fund ongoing operational expansion.",
-            "Diverse operating subsidiaries spanning insurance, rail, and energy deliver resilient, defensive cash flows."
-          ],
-          "risks": [
-            "Key person risk remains high as succession plans transition day-to-day operations away from Warren Buffett.",
-            "Enormous conglomerate scale inherently restricts future percentage returns compared to smaller, agile competitors.",
-            "Property and casualty insurance segments face ongoing exposure to catastrophic weather and climate volatility."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
       "SNPS": {
+        "price": 405.27,
         "name": "Synopsys, Inc.",
-        "baseFcf": 3.47,
-        "netCash": -7.22,
-        "shares": 0.19,
-        "divYield": 0.0,
-        "trailingPE": 98.35,
-        "growth": 15.1,
-        "revGrowth": 27.2,
-        "profGrowth": 41.96,
-        "roic": 4.4,
-        "tangible": "$-11.3B",
-        "ncav": "$-13.9B",
-        "magicParams": {
-          "ebit": 1.84,
-          "nwc": 2.29,
-          "nfa": 1.4
-        },
-        "riskFlags": [],
         "autoRiskSummary": {
           "priceDriver": "",
           "rewards": [
@@ -150,13 +104,47 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
+      "CDNS": {
+        "name": "Cadence Design Systems, Inc.",
+        "baseFcf": 1.75,
+        "netCash": -1.2,
+        "shares": 0.274,
+        "divYield": 0.0,
+        "trailingPE": 53.32,
+        "growth": 10.2,
+        "revGrowth": 18.06,
+        "profGrowth": 2.99,
+        "roic": 17.7,
+        "tangible": "$2.0B",
+        "ncav": "$-0.0B",
+        "magicParams": {
+          "ebit": 1.64,
+          "nwc": 3.03,
+          "nfa": 0.69
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "",
+          "rewards": [
+            "Expanding artificial intelligence infrastructure demand drives massive adoption of advanced semiconductor design and verification tools.",
+            "Strong recurring revenue model provides exceptional financial visibility and robust operating margin expansion over time.",
+            "Dominant market position in electronic design automation creates high switching costs and a wide competitive moat."
+          ],
+          "risks": [
+            "Broad macroeconomic tech-sector selloffs can compress valuation multiples despite strong underlying fundamental performance.",
+            "Emerging generative artificial intelligence capabilities in chip design could eventually disrupt traditional electronic design automation software workflows.",
+            "Geopolitical tensions and strict semiconductor export controls may limit addressable market growth in key overseas regions."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
       "GOOGL": {
         "name": "Alphabet Inc.",
         "baseFcf": 112.34,
         "netCash": 183.45,
         "shares": 12.294,
         "divYield": 0.31,
-        "trailingPE": 14.54,
+        "trailingPE": 14.69,
         "growth": 11.2,
         "revGrowth": 19.87,
         "profGrowth": 3.84,
@@ -186,36 +174,32 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
-      "CDNS": {
-        "name": "Cadence Design Systems, Inc.",
-        "baseFcf": 1.75,
-        "netCash": -1.2,
-        "shares": 0.274,
+      "BRK.B": {
+        "name": "Berkshire Hathaway Inc.",
+        "baseFcf": 52.47,
+        "netCash": 903.66,
+        "shares": 2.125,
         "divYield": 0.0,
-        "trailingPE": 53.01,
-        "growth": 10.2,
-        "revGrowth": 18.06,
-        "profGrowth": 2.99,
-        "roic": 17.7,
-        "tangible": "$2.0B",
-        "ncav": "$-0.0B",
-        "magicParams": {
-          "ebit": 1.64,
-          "nwc": 3.03,
-          "nfa": 0.69
-        },
+        "trailingPE": 16.43,
+        "growth": 5.0,
+        "revGrowth": 5.62,
+        "profGrowth": 27.0,
+        "roic": 15.2,
+        "tangible": "$602.8B",
+        "ncav": null,
+        "magicParams": null,
         "riskFlags": [],
         "autoRiskSummary": {
           "priceDriver": "",
           "rewards": [
-            "Expanding artificial intelligence infrastructure demand drives massive adoption of advanced semiconductor design and verification tools.",
-            "Strong recurring revenue model provides exceptional financial visibility and robust operating margin expansion over time.",
-            "Dominant market position in electronic design automation creates high switching costs and a wide competitive moat."
+            "Massive cash reserves provide immense flexibility for opportunistic capital deployment during market dislocations.",
+            "Concentrated equity portfolio generates substantial annual dividend income to fund ongoing operational expansion.",
+            "Diverse operating subsidiaries spanning insurance, rail, and energy deliver resilient, defensive cash flows."
           ],
           "risks": [
-            "Broad macroeconomic tech-sector selloffs can compress valuation multiples despite strong underlying fundamental performance.",
-            "Emerging generative artificial intelligence capabilities in chip design could eventually disrupt traditional electronic design automation software workflows.",
-            "Geopolitical tensions and strict semiconductor export controls may limit addressable market growth in key overseas regions."
+            "Key person risk remains high as succession plans transition day-to-day operations away from Warren Buffett.",
+            "Enormous conglomerate scale inherently restricts future percentage returns compared to smaller, agile competitors.",
+            "Property and casualty insurance segments face ongoing exposure to catastrophic weather and climate volatility."
           ]
         },
         "autoRiskDate": "2026-12-31"
@@ -364,40 +348,6 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
-      "ABBOTINDIA": {
-        "name": "Abbott India Limited",
-        "baseFcf": 1319.22,
-        "netCash": 3730.55,
-        "shares": 2.125,
-        "divYield": 1.94,
-        "trailingPE": 35.21,
-        "growth": 8.4,
-        "revGrowth": 9.57,
-        "profGrowth": 9.46,
-        "roic": 46.6,
-        "tangible": "\u20b94,770 Cr",
-        "ncav": "\u20b92,043 Cr",
-        "magicParams": {
-          "ebit": 2104.26,
-          "nwc": 2294.12,
-          "nfa": 333.36
-        },
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "",
-          "rewards": [
-            "Strong parental backing from Abbott Laboratories provides access to globally trusted innovative pharmaceutical products.",
-            "Robust portfolio of leading legacy brands ensures stable cash generation and consistent market share expansion.",
-            "Exceptional return on capital employed supported by an asset-light business model and strong balance sheet."
-          ],
-          "risks": [
-            "Increasing government price controls on essential medicines could severely impact domestic operating profit margins.",
-            "High dependence on mature legacy brands limits rapid growth acceleration compared to dynamic competitors.",
-            "Stringent regulatory scrutiny by Indian health authorities poses potential compliance challenges for key product lines."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
       "TCS": {
         "name": "Tata Consultancy Services Limited",
         "baseFcf": 39459.75,
@@ -466,6 +416,40 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
+      "ABBOTINDIA": {
+        "name": "Abbott India Limited",
+        "baseFcf": 1319.22,
+        "netCash": 3730.55,
+        "shares": 2.125,
+        "divYield": 1.94,
+        "trailingPE": 35.21,
+        "growth": 8.4,
+        "revGrowth": 9.57,
+        "profGrowth": 9.46,
+        "roic": 46.6,
+        "tangible": "\u20b94,770 Cr",
+        "ncav": "\u20b92,043 Cr",
+        "magicParams": {
+          "ebit": 2104.26,
+          "nwc": 2294.12,
+          "nfa": 333.36
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "",
+          "rewards": [
+            "Strong parental backing from Abbott Laboratories provides access to globally trusted innovative pharmaceutical products.",
+            "Robust portfolio of leading legacy brands ensures stable cash generation and consistent market share expansion.",
+            "Exceptional return on capital employed supported by an asset-light business model and strong balance sheet."
+          ],
+          "risks": [
+            "Increasing government price controls on essential medicines could severely impact domestic operating profit margins.",
+            "High dependence on mature legacy brands limits rapid growth acceleration compared to dynamic competitors.",
+            "Stringent regulatory scrutiny by Indian health authorities poses potential compliance challenges for key product lines."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
       "GILLETTE": {
         "name": "Gillette India Limited",
         "baseFcf": 687.78,
@@ -498,42 +482,6 @@ window.LIVE_WATCHLIST_DATA = {
             "Intense competition from emerging direct-to-consumer digital brands and aggressive local players in personal care.",
             "Vulnerability to volatile raw material commodity prices that could negatively impact gross profit margins over time.",
             "Unfavorable institutional sentiment reflected by negative analyst sell ratings and recent technical breakdown indicators."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
-      "NESTLEIND": {
-        "name": "Nestl\u00e9 India Limited",
-        "baseFcf": 3655.95,
-        "netCash": 1332.27,
-        "shares": 192.831,
-        "divYield": 0.93,
-        "trailingPE": 60.7,
-        "growth": 9.0,
-        "revGrowth": 17.6,
-        "profGrowth": 34.18,
-        "roic": 130.1,
-        "tangible": "\u20b94,010 Cr",
-        "ncav": "\u20b9-4,449 Cr",
-        "magicParams": {
-          "ebit": 4687.96,
-          "nwc": 0.0,
-          "nfa": 6838.4
-        },
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "",
-          "rewards": [
-            "Consistent double-digit earnings per share growth driven by resilient urban and rural consumer demand.",
-            "Strong brand equity and market leadership position creating a robust competitive moat across segments.",
-            "Agile product portfolio expansion targeting health-conscious consumers and premiumization trends within India.",
-            "Strong operating cash flows supporting consistent dividend payouts and strategic capital reinvestment initiatives."
-          ],
-          "risks": [
-            "Increasing regulatory scrutiny in India over product standards and misleading health claims impacting sentiment.",
-            "Persistent commodity price volatility threatening gross margins despite selective consumer price hikes.",
-            "Intense competitive pressure from aggressive domestic and regional players within the FMCG sector.",
-            "Potential demand slowdown if broader macroeconomic inflation erodes discretionary consumer spending power."
           ]
         },
         "autoRiskDate": "2026-12-31"
@@ -574,6 +522,42 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
+      "NESTLEIND": {
+        "name": "Nestl\u00e9 India Limited",
+        "baseFcf": 3655.95,
+        "netCash": 1332.27,
+        "shares": 192.831,
+        "divYield": 0.93,
+        "trailingPE": 60.7,
+        "growth": 9.0,
+        "revGrowth": 17.6,
+        "profGrowth": 34.18,
+        "roic": 130.1,
+        "tangible": "\u20b94,010 Cr",
+        "ncav": "\u20b9-4,449 Cr",
+        "magicParams": {
+          "ebit": 4687.96,
+          "nwc": 0.0,
+          "nfa": 6838.4
+        },
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "",
+          "rewards": [
+            "Consistent double-digit earnings per share growth driven by resilient urban and rural consumer demand.",
+            "Strong brand equity and market leadership position creating a robust competitive moat across segments.",
+            "Agile product portfolio expansion targeting health-conscious consumers and premiumization trends within India.",
+            "Strong operating cash flows supporting consistent dividend payouts and strategic capital reinvestment initiatives."
+          ],
+          "risks": [
+            "Increasing regulatory scrutiny in India over product standards and misleading health claims impacting sentiment.",
+            "Persistent commodity price volatility threatening gross margins despite selective consumer price hikes.",
+            "Intense competitive pressure from aggressive domestic and regional players within the FMCG sector.",
+            "Potential demand slowdown if broader macroeconomic inflation erodes discretionary consumer spending power."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
       "DMART": {
         "name": "Avenue Supermarts Limited",
         "baseFcf": null,
@@ -608,36 +592,6 @@ window.LIVE_WATCHLIST_DATA = {
         },
         "autoRiskDate": "2026-12-31"
       },
-      "MUTHOOTFIN": {
-        "name": "Muthoot Finance Limited",
-        "baseFcf": 9001.79,
-        "netCash": -160330.71,
-        "shares": 40.147,
-        "divYield": 1.24,
-        "trailingPE": 8.05,
-        "growth": 25.0,
-        "revGrowth": 45.84,
-        "profGrowth": 66.35,
-        "roic": 31.6,
-        "tangible": "\u20b939,740 Cr",
-        "ncav": null,
-        "magicParams": null,
-        "riskFlags": [],
-        "autoRiskSummary": {
-          "priceDriver": "Shares faced selling pressure following weaker sequential Q1 results and sharp declines in underlying gold prices impacting volumes.",
-          "rewards": [
-            "Assets under management delivered remarkable multi-quarter growth driven by strong gold loan demand.",
-            "Established market leadership position provides a powerful competitive moat in organized gold financing.",
-            "Strategic branch expansion initiatives continue to improve geographical penetration and customer acquisition velocity."
-          ],
-          "risks": [
-            "Sharp volatility in underlying gold prices directly threatens collateral values and lending margins.",
-            "Weaker sequential financial results highlight potential vulnerabilities in short-term operational execution.",
-            "Regulatory tightening by central authorities could restrict aggressive lending practices and fee structures."
-          ]
-        },
-        "autoRiskDate": "2026-12-31"
-      },
       "BAJFINANCE": {
         "name": "Bajaj Finance Limited",
         "baseFcf": null,
@@ -665,6 +619,36 @@ window.LIVE_WATCHLIST_DATA = {
             "Intense competition in the Indian consumer lending sector could compress future net interest margins.",
             "Heightened regulatory scrutiny on unsecured retail lending practices may increase compliance costs significantly.",
             "Macroeconomic shocks or rising inflation could elevate non-performing asset levels within the consumer portfolio."
+          ]
+        },
+        "autoRiskDate": "2026-12-31"
+      },
+      "MUTHOOTFIN": {
+        "name": "Muthoot Finance Limited",
+        "baseFcf": 9001.79,
+        "netCash": -160330.71,
+        "shares": 40.147,
+        "divYield": 1.24,
+        "trailingPE": 8.05,
+        "growth": 25.0,
+        "revGrowth": 45.84,
+        "profGrowth": 66.35,
+        "roic": 31.6,
+        "tangible": "\u20b939,740 Cr",
+        "ncav": null,
+        "magicParams": null,
+        "riskFlags": [],
+        "autoRiskSummary": {
+          "priceDriver": "Shares faced selling pressure following weaker sequential Q1 results and sharp declines in underlying gold prices impacting volumes.",
+          "rewards": [
+            "Assets under management delivered remarkable multi-quarter growth driven by strong gold loan demand.",
+            "Established market leadership position provides a powerful competitive moat in organized gold financing.",
+            "Strategic branch expansion initiatives continue to improve geographical penetration and customer acquisition velocity."
+          ],
+          "risks": [
+            "Sharp volatility in underlying gold prices directly threatens collateral values and lending margins.",
+            "Weaker sequential financial results highlight potential vulnerabilities in short-term operational execution.",
+            "Regulatory tightening by central authorities could restrict aggressive lending practices and fee structures."
           ]
         },
         "autoRiskDate": "2026-12-31"
